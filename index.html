@@ -18,10 +18,10 @@
 <body>
 <canvas id="world" aria-label="3D新幹線ホーム"></canvas>
 <div id="hud"><div class="hud-schedule" id="schedule">12:01:00-12:01:45</div><div class="hud-clock" id="clock">12:00:00</div><div id="trainInfo"><b id="serviceName"></b><span id="freeSeats"></span><span id="schoolInfo" style="display:none"></span><span id="schoolRadio" style="display:none"></span><button id="guideButton" style="display:none">指定席誘導（I）</button></div><div id="cross"></div><div id="notice"></div><div id="radio"><small>無線連絡</small><span id="radioText"></span><div class="radio-dir"><b id="radioArrow">↑</b><span id="radioDirection">階段から</span></div></div><div id="hint"><kbd>マウス</kbd> 視点　 <kbd>B</kbd> メロディー　 <kbd>N</kbd> 乗降終了合図・3連打で再開扉　 <span id="gateKeys" style="display:none"><kbd>O</kbd> 柵開　 <kbd>P</kbd> 柵閉　 </span><kbd>M</kbd> <span id="flagHint">赤旗</span>　 <kbd>T</kbd> 時間スキップ　 <kbd>Esc</kbd> メニュー</div></div>
-<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">改良デモ版 v28</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField" hidden><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="1" selected>1番線（下り）</option><option value="2">2番線（上り）</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">赤旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
+<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">改良デモ版 v29</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">赤旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
 <div class="overlay" id="pause"><div class="panel"><h2>一時停止</h2><button class="primary" id="resume">勤務に戻る</button><button class="secondary" id="skip">次の列車までスキップ</button><button class="secondary" id="end">勤務終了</button></div></div>
 <div class="overlay" id="audioMenu" style="display:none"><div class="panel"><h2>設定</h2>
-<div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="ichinoseki">一ノ関</option><option value="ueda">上田</option><option value="omiya">大宮18番線</option><option value="mizusawa">水沢江刺</option></select></div>
+<div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="ichinoseki">一ノ関</option><option value="ueda">上田</option><option value="omiya">大宮</option><option value="mizusawa">水沢江刺</option></select></div>
 <div class="field"><label>発車メロディ</label><div id="melodyName">デフォルト</div><select id="uedaMelody" style="display:none"><option value="0">JRE-IKST-105-02</option><option value="1">JR-SH1-1</option></select></div>
 <div id="customAudio"><div class="field"><label for="melodyInput">音源を選択</label><input id="melodyInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac"></div>
 <button class="secondary" id="defaultMelody">デフォルトに戻す</button></div>
@@ -108,6 +108,9 @@ class Mesh {
  for(let i=0;i<pts.length;i++)this.tri([x,y,z],pts[i],pts[(i+1)%pts.length],col,mat)}
  upload(keep=false){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);let count=this.a.length/10,data=new Float32Array(this.a);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);this.a=[];return keep?{b,count,data}:{b,count}}
 }
+// The platform surface is aligned with the unchanged train door sill.
+const PLATFORM_RISE=.16;
+function raiseVertices(mesh,start=0){for(let i=start+1;i<mesh.a.length;i+=10)mesh.a[i]+=PLATFORM_RISE}
 function useScene(vp,eye,overlay=0){gl.useProgram(program);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.enableVertexAttribArray(loc[k]);gl.uniformMatrix4fv(loc.vp,false,vp);gl.uniform3fv(loc.eye,eye);gl.uniform1f(loc.overlay,overlay);gl.uniform1f(loc.railDirection,stationMode==='omiya'&&overlay===0?-1:1);gl.uniform1f(loc.covered,stationMode==='omiya'?2:stationMode==='ichinoseki'||isMiz()?1:0);gl.uniform1f(loc.night,nightScene()?1:0);
  let h=overlay===0?nightHeadlightInfo(sim?.train):null;
  gl.uniform3fv(loc.headlightCenter,h?h.center:[0,0,0]);gl.uniform1f(loc.headlightOn,h?1:0);gl.uniform1f(loc.headlightStrength,h?h.strength:0)
@@ -116,7 +119,7 @@ function draw(m,x=0,y=0,z=0,r=0){if(!m)return;gl.bindBuffer(gl.ARRAY_BUFFER,m.b)
 function mul(a,b){let o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
 function perspective(fov,aspect,n,f){let q=1/Math.tan(fov/2);return new Float32Array([q/aspect,0,0,0,0,q,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])}
 function view(eye,yaw,pitch){let f=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];let r=norm(cross(f,[0,1,0])),u=cross(r,f);return new Float32Array([r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-r.reduce((s,x,i)=>s+x*eye[i],0),-u.reduce((s,x,i)=>s+x*eye[i],0),f.reduce((s,x,i)=>s+x*eye[i],0),1])}
-const world=new Mesh(), trackX=[-4.3,.5,5.3,10.1],trainX=10.1,eye=[13.27,2.76,0],railLength=780,platEdge=12.15,platOuter=20.25;
+const world=new Mesh(), trackX=[-4.3,.5,5.3,10.1],trainX=10.1,eye=[13.27,2.76+PLATFORM_RISE,0],railLength=780,platEdge=12.15,platOuter=20.25;
 const cream='#d5cbb6',beamColor='#a89e8b',roofColor='#76746a',shadowGrey='#434b4a';
 const skyM=new Mesh();skyM.ellipsoid(0,0,0,700,700,700,'#a9c1d5',8,32,18);const sky=skyM.upload();
 // Viaduct deck and elevated city. Ground deliberately below rail level.
@@ -142,9 +145,9 @@ for(let p of [-1,1]){
  let x=p*16.2,L=280,platformStart=world.a.length;
  if(p===1){
   // staircase opening toward the rear of the platform, aisle remains clear.
-  for(let [cx,w] of [[14.75,5.2],[19.81,.88]])world.box(cx,.50,0,w,1.24,L,'#a8a6a0',2);
-  for(let [cz,l] of [[-75,130],[70,140]])world.box(18.31,.5,cz,1.92,1.24,l,'#a8a6a0',2);
- }else world.box(x,.50,0,8.1,1.24,L,'#a8a6a0',2);
+  for(let [cx,w] of [[14.75,5.2],[19.81,.88]])world.box(cx,.50-PLATFORM_RISE/2,0,w,1.24+PLATFORM_RISE,L,'#a8a6a0',2);
+  for(let [cz,l] of [[-75,130],[70,140]])world.box(18.31,.5-PLATFORM_RISE/2,cz,1.92,1.24+PLATFORM_RISE,l,'#a8a6a0',2);
+ }else world.box(x,.50-PLATFORM_RISE/2,0,8.1,1.24+PLATFORM_RISE,L,'#a8a6a0',2);
  world.box(p*12.155,.46,0,.10,1.00,L,'#515650',2);world.box(p*12.18,1.0,0,.14,.20,L,'#8c8d84',2);
  if(p===1){
   for(let [cx,w] of [[14.75,5.2],[19.81,.88]])world.box(cx,1.105,0,w,.04,L,'#676661',1);
@@ -209,6 +212,7 @@ for(let p of [-1,1]){
  world.box(p*16.9,4.72,13.5,.075,.50,.075,beamColor,5);world.box(p*16.9,4.13,13.5,3.24,.92,.21,'#252927',5);
  world.box(p*16.9,4.13,13.384,3.13,.83,.025,'#111515',0);
  if(p<0)for(let i=platformStart;i<world.a.length;i+=10)world.a[i]+=5.8;
+ raiseVertices(world,platformStart);
 }
 // Catenary portal gantries, insulators and catenary droppers.
 const openPortalMesh=new Mesh();
@@ -272,19 +276,19 @@ function makeMizWorld(){
  for(let p of [1,-1]){
   const X=x=>p===1?x:15.4-x;
   let sideStart=m.a.length,stairs=mizCanonicalStairs(),stairW=1.75;
-  B(X(13.94),.51,zmid,3.58,1.20,L,'#aaa9a2',2);B(X(17.44),.51,zmid,.46,1.20,L,'#aaa9a2',2);
+  B(X(13.94),.51-PLATFORM_RISE/2,zmid,3.58,1.20+PLATFORM_RISE,L,'#aaa9a2',2);B(X(17.44),.51-PLATFORM_RISE/2,zmid,.46,1.20+PLATFORM_RISE,L,'#aaa9a2',2);
   // Concrete platform with actual stair openings in the top surface.
   B(X(13.94),1.115,zmid,3.58,.035,L,'#777872',1);
   B(X(17.44),1.115,zmid,.46,.035,L,'#777872',1);
   let prev=lo;
   for(let st of [...stairs].sort((a,b)=>a.z-b.z)){
-   let a=st.z-4.8,b=st.z+4.8;if(a>prev){B(X(16.64),1.115,(a+prev)/2,1.75,.035,a-prev,'#777872',1);B(X(16.64),.51,(a+prev)/2,1.75,1.20,a-prev,'#aaa9a2',2)}prev=b;
+   let a=st.z-4.8,b=st.z+4.8;if(a>prev){B(X(16.64),1.115,(a+prev)/2,1.75,.035,a-prev,'#777872',1);B(X(16.64),.51-PLATFORM_RISE/2,(a+prev)/2,1.75,1.20+PLATFORM_RISE,a-prev,'#aaa9a2',2)}prev=b;
    for(let j=0;j<23;j++){let zz=st.z+st.dir*(-4.6+j*.4);B(X(16.64),1.04-j*.144,zz,1.72,.20,.405,'#a09e95',2)}
    for(let xx of [15.73,17.55]){B(X(xx),1.68,st.z,.10,1.10,9.6,'#b3b5ac',2);B(X(xx),2.25,st.z,.12,.07,9.7,'#858e8c',5)}
    B(X(16.65),1.69,st.z+st.dir*4.85,1.87,1.09,.12,'#b3b5ac',2);
    B(X(16.65),4.07,st.z-st.dir*5.2,1.6,.38,.10,'#d5b340',6)
   }
-  if(prev<hi){B(X(16.64),1.115,(prev+hi)/2,1.75,.035,hi-prev,'#777872',1);B(X(16.64),.51,(prev+hi)/2,1.75,1.20,hi-prev,'#aaa9a2',2)}
+  if(prev<hi){B(X(16.64),1.115,(prev+hi)/2,1.75,.035,hi-prev,'#777872',1);B(X(16.64),.51-PLATFORM_RISE/2,(prev+hi)/2,1.75,1.20+PLATFORM_RISE,hi-prev,'#aaa9a2',2)}
   B(X(12.18),.98,zmid,.12,.24,L,'#b1b1a8',2);
   B(X(12.40),1.135,zmid,.40,.025,L,'#bfc1b8',2);
   // Localized yellow tiles at train boarding points, rather than a continuous line.
@@ -318,12 +322,39 @@ function makeMizWorld(){
    }
    if(seg===half)B(X(14.9),high,seg.mid,5.9,.16,seg.len,roof,2)
   }
-  // Keep the existing box, repositioned five metres to the right of its old location.
-  const boxZ=mizCanonicalZ(MIZ_BOX_D);
-  B(X(16.60),2.43,boxZ,2.10,2.60,MIZ_BOX_LEN,'#b9bbb0',2);
-  B(X(15.535),2.77,boxZ,.04,1.50,MIZ_BOX_LEN-.35,'#677d83',4);
-  for(let a=-4;a<=4;a+=1.1)B(X(15.51),2.77,boxZ+a,.065,1.58,.06,'#c3c9c5',5);
-  B(X(15.49),2.28,boxZ,.08,2.19,1.38,'#95a8ab',4);
+  // Staff room exterior: insulated panels, opaque closed blinds and a closed service door.
+  const boxZ=mizCanonicalZ(MIZ_BOX_D),roomEnd=MIZ_BOX_LEN/2,roomWall='#b8b7ad',trim='#858b87',sill='#a1a6a1';
+  B(X(16.60),2.43,boxZ,2.10,2.60,MIZ_BOX_LEN,roomWall,2);
+  B(X(16.60),3.76,boxZ,2.16,.105,MIZ_BOX_LEN+.08,'#858a86',5);
+  B(X(15.53),1.28,boxZ,.065,.27,MIZ_BOX_LEN,trim,5);
+  B(X(15.53),3.56,boxZ,.045,.13,MIZ_BOX_LEN,trim,5);
+  // Individual metal-clad wall panels, with a continuous kickplate.
+  for(let d of [-4.37,-3.08,-1.52,0,1.53,4.38])B(X(15.535),2.43,boxZ+d,.035,2.40,.021,'#92958e',0);
+  for(let d of [-2.55,.12]){
+   let z=boxZ+d,w=1.84;
+   B(X(15.515),2.80,z,.085,1.14,w,'#697571',5);
+   B(X(15.461),2.80,z,.028,.99,w-.14,'#8f9995',0);
+   for(let j=0;j<13;j++)B(X(15.441),2.33+j*.074,z,.023,.052,w-.19,j%2?'#a5aaa1':'#b3b7ad',0);
+   // Aluminum sash with sill; blinds are solid geometry, never transparent.
+   B(X(15.43),2.80,z,.046,1.08,.045,'#aeb7b4',5);
+   for(let side of [-1,1])B(X(15.43),2.80,z+side*(w/2-.035),.05,1.11,.055,'#bfc6c1',5);
+   for(let y of [2.26,3.34])B(X(15.43),y,z,.055,.055,w,'#bfc6c1',5);
+   B(X(15.42),2.23,z,.15,.055,w+.12,sill,5)
+  }
+  let dz=boxZ+3.04;
+  B(X(15.515),2.24,dz,.10,2.19,1.20,'#7d8582',5);
+  B(X(15.448),2.24,dz,.035,2.09,1.06,'#aaa9a2',2);
+  B(X(15.42),2.83,dz,.032,.63,.51,'#667775',0);
+  B(X(15.393),2.83,dz,.028,.54,.42,'#a1aca6',0);
+  B(X(15.39),2.18,dz+.40,.10,.16,.055,'#676e6b',5);
+  B(X(15.35),2.18,dz+.36,.10,.045,.15,'#b9bdb7',5);
+  B(X(15.43),1.165,dz,.18,.055,1.20,'#8d9691',5);
+  // End panels and low ventilation grille. No room-name sign.
+  for(let d of [-roomEnd,roomEnd]){
+   B(X(16.60),1.28,boxZ+d,2.1,.27,.055,trim,5);
+   B(X(16.58),3.10,boxZ+d, .58,.33,.07,'#7c827d',5);
+   for(let j=0;j<5;j++)B(X(16.58),2.98+j*.061,boxZ+d+Math.sign(d)*.043,.51,.024,.018,'#4d5752',0)
+  }
   // Glazed waiting room: a silver aluminum frame with a visible interior.
   const wr=mizCanonicalZ(MIZ_WAIT_D),front=15.53,back=17.58,endA=wr-MIZ_WAIT_LEN/2,endB=wr+MIZ_WAIT_LEN/2,frame='#aebac0',lightFrame='#d0d5d6',glass='#a7c2c6',floorY=1.18,top=3.71;
   // Floor, ceiling and upper/lower rails. No solid front or side wall.
@@ -403,7 +434,9 @@ function makeMizWorld(){
    B(X(x),MIZ_BOARD_Y,z,w+.06,h+.06,.16,'#424848',5);
   }
   }
+  raiseVertices(m,sideStart);
  }
+ const roofStart=m.a.length;
  // Full-width roof only for the northern 12 cars. The southern five
  // retain two independent platform canopies and open sky above rails.
  B(7.7,6.85,full.mid,20.3,.18,full.len,roof,2);
@@ -411,12 +444,13 @@ function makeMizWorld(){
  for(let z=full.mid-full.len/2+4;z<full.mid+full.len/2;z+=7.5){
   B(7.7,6.47,z,20.0,.32,.26,steel,5);
   for(let x of [-1.7,17.1])m.beam([x,5.8,z],[x+(x<0?2:-2),6.45,z],.11,.14,steel,5);
-  for(let x of [5.3,10.1])m.beam([x-.9,6.40,z],[x,5.9,z],.06,.065,'#9d9c93',5)
+  for(let x of [5.3,10.1])m.beam([x-.9,6.40,z],[x,5.9-PLATFORM_RISE,z],.06,.065,'#9d9c93',5)
  }
+ raiseVertices(m,roofStart);
  for(let d=315;d<440;d+=30){let z=mizCanonicalZ(d);for(let x of [2.75,12.6])B(x,4.60,z,.15,8.1,.20,'#818b8a',5);B(7.7,8.45,z,10.1,.19,.20,'#818b8a',5)}
  // Outside scenery through the windows and at the open southern end.
  for(let side of [-1,1])for(let j=0;j<42;j++){let x=7.7+side*rand(29,95),z=rand(lo-70,hi+70),h=rand(3,9);B(x,-11.6+h/2,z,rand(4,11),h,rand(5,13),'#9a9f96',2)}
- mizRoomGlass=glassMesh.upload();return mizWorld=m.upload()
+ raiseVertices(glassMesh);mizRoomGlass=glassMesh.upload();return mizWorld=m.upload()
 }
 
 // Scale from the marked 300 m train outline on the reference plan.
@@ -450,12 +484,13 @@ function makeOmiyaWorld(){
    m.beam([tx,6.55,z+6],[tx,5.76,z+12],.024,.024,'#666866',5);
   }
  }
+ const platformStart=m.a.length;
  for(let k=0;k<islands.length;k++){
   let e=islands[k],center=e+4.675;
   // The middle aisle has openings for the stairways; continuous tile strips on either side.
   const stairs=omiyaStairLayout, sx=e+4.675, stairW=2.38, leftW=4.675-stairW/2,rightW=9.35-leftW-stairW;
-  long(e+leftW/2,.50,leftW,1.24,'#c3b5a5',2);long(e+9.35-rightW/2,.50,rightW,1.24,'#c3b5a5',2);
-  let last=-235;for(let st of stairs){long(sx,.50,stairW,1.24,'#c3b5a5',2,last,st.center-st.len/2);last=st.center+st.len/2}long(sx,.50,stairW,1.24,'#c3b5a5',2,last,255);
+  long(e+leftW/2,.50-PLATFORM_RISE/2,leftW,1.24+PLATFORM_RISE,'#c3b5a5',2);long(e+9.35-rightW/2,.50-PLATFORM_RISE/2,rightW,1.24+PLATFORM_RISE,'#c3b5a5',2);
+  let last=-235;for(let st of stairs){long(sx,.50-PLATFORM_RISE/2,stairW,1.24+PLATFORM_RISE,'#c3b5a5',2,last,st.center-st.len/2);last=st.center+st.len/2}long(sx,.50-PLATFORM_RISE/2,stairW,1.24+PLATFORM_RISE,'#c3b5a5',2,last,255);
   for(let x of [e+.02,e+9.33])long(x,.52,.10,1.18,'#64645f',2);
   for(let side of [0,1]){
    let x=e+(side?9.35:0),dir=side?-1:1;
@@ -523,6 +558,7 @@ function makeOmiyaWorld(){
  // Main departure display ahead of the fixed viewpoint.
  B(omiyaBoardX,4.72,omiyaBoardZ,.075,.50,.075,'#777571',5);B(omiyaBoardX,4.13,omiyaBoardZ,3.24,.92,.21,'#252927',5);B(omiyaBoardX,4.13,omiyaBoardZ-.116,3.13,.83,.025,'#111515',0);
  // Signal assemblies are drawn separately so their lenses never sit behind opaque housings.
+ raiseVertices(m,platformStart);
  // Curve only the rear part of the model; all long pieces were subdivided.
  for(let i=0;i<m.a.length;i+=10){let z=m.a[i+2],a=omiyaAngle(z);m.a[i]=omiyaX(m.a[i])+omiyaCurve(z);let nx=m.a[i+6],nz=m.a[i+8];m.a[i+6]=nx*Math.cos(a)+nz*Math.sin(a);m.a[i+8]=-nx*Math.sin(a)+nz*Math.cos(a)}
  return omiyaWorld=m.upload();
@@ -555,9 +591,9 @@ for(let p of [-1,1]){
  let x=p*16.2,L=330,platformStart=world.a.length;
  if(p===1){
   // staircase opening toward the rear of the platform, aisle remains clear.
-  for(let [cx,w] of [[14.75,5.2],[19.81,.88]])world.box(cx,.50,0,w,1.24,L,'#a8a6a0',2);
-  for(let [cz,l] of [[-87.5,155],[82.5,165]])world.box(18.31,.5,cz,1.92,1.24,l,'#a8a6a0',2);
- }else world.box(x,.50,0,8.1,1.24,L,'#a8a6a0',2);
+  for(let [cx,w] of [[14.75,5.2],[19.81,.88]])world.box(cx,.50-PLATFORM_RISE/2,0,w,1.24+PLATFORM_RISE,L,'#a8a6a0',2);
+  for(let [cz,l] of [[-87.5,155],[82.5,165]])world.box(18.31,.5-PLATFORM_RISE/2,cz,1.92,1.24+PLATFORM_RISE,l,'#a8a6a0',2);
+ }else world.box(x,.50-PLATFORM_RISE/2,0,8.1,1.24+PLATFORM_RISE,L,'#a8a6a0',2);
  world.box(p*12.155,.46,0,.10,1.00,L,'#515650',2);world.box(p*12.18,1.0,0,.14,.20,L,'#8c8d84',2);
  if(p===1){
   for(let [cx,w] of [[14.75,5.2],[19.81,.88]])world.box(cx,1.105,0,w,.04,L,'#676661',1);
@@ -620,7 +656,7 @@ for(let p of [-1,1]){
  world.box(p*16.9,4.72,13.5,.075,.50,.075,beamColor,5);world.box(p*16.9,4.13,13.5,3.24,.92,.21,'#252927',5);
  world.box(p*16.9,4.13,13.384,3.13,.83,.025,'#111515',0);
  for(let i=platformStart;i<world.a.length;i+=10){
-  const x=world.a[i];world.a[i]=uedaX(x)+(p<0?15.4:0);
+  const x=world.a[i];world.a[i]=uedaX(x)+(p<0?15.4:0);world.a[i+1]+=PLATFORM_RISE;
   if(Math.abs(x)>uedaWidthAnchor){const n=norm([world.a[i+6]/uedaWidthScale,world.a[i+7],world.a[i+8]]);world.a[i+6]=n[0];world.a[i+7]=n[1];world.a[i+8]=n[2]}
  }
 }
@@ -684,6 +720,7 @@ function coveredRoof(){
      m.cyl(x,5.75,z,.055,.21,'#8c8c7e','y',9);
    }
  }
+ const columnStart=m.a.length;
  // Ichinoseki-style white platform columns and light green sweeping strips.
  for(let s of [-1,1]){
    let off=s<0?5.8:0,px=s*18.65+off;
@@ -709,6 +746,7 @@ function coveredRoof(){
    }
    m.box(wallX-s*.08,3.24,0,.10,.08,L,'#a0aaab',5);
  }
+ raiseVertices(m,columnStart);
  return m.upload()
 }
 const enclosedStation=coveredRoof();
@@ -718,7 +756,7 @@ const bvs=`attribute vec3 pos;attribute vec2 uv;uniform mat4 vp;varying vec2 t;v
 const bfs=`precision mediump float;uniform sampler2D tex;varying vec2 t;void main(){gl_FragColor=texture2D(tex,t);}`;
 const boardProgram=makeProgram(bvs,bfs),bp={pos:gl.getAttribLocation(boardProgram,'pos'),uv:gl.getAttribLocation(boardProgram,'uv'),vp:gl.getUniformLocation(boardProgram,'vp'),tex:gl.getUniformLocation(boardProgram,'tex')};
 const boardBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,boardBuffer);
-let bx=16.9,bz=13.367,by=4.13,hw=1.56,hh=.412;
+let bx=16.9,bz=13.367,by=4.13+PLATFORM_RISE,hw=1.56,hh=.412;
 const boardVertices=[bx+hw,by-hh,bz,0,1,bx-hw,by-hh,bz,1,1,bx-hw,by+hh,bz,1,0,bx+hw,by-hh,bz,0,1,bx-hw,by+hh,bz,1,0,bx+hw,by+hh,bz,0,0];
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(boardVertices),gl.STATIC_DRAW);
 const uedaBoardBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,uedaBoardBuffer);
@@ -727,6 +765,7 @@ const omiyaBoardBuffer=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,omiyaBoar
 gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(boardVertices.map((v,i)=>i%5===0?omiyaX(v-bx+omiyaBoardX):i%5===3?1-v:i%5===2?-(v-bz+omiyaBoardZ-.133):v)),gl.STATIC_DRAW);
 const mizBoardBuffers={};
 function mizSignFace(x,y,w,h,z,side){
+ y+=PLATFORM_RISE;
  let b=gl.createBuffer(),l=x-w/2,r=x+w/2,lo=y-h/2,hi=y+h/2;
  if(side<0)[l,r]=[r,l];
  let front=z+.086*side;
@@ -774,7 +813,7 @@ function drawMizSigns(vp){
    cx.fillStyle='#303f40';cx.font='bold 20px sans-serif';cx.textAlign='center';cx.fillText(String(side===1?stationProfile().track:3-stationProfile().track)+'番線',384,169);
    let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
    let x=side===1?17.28:15.4-17.28;
-   for(let dz of [-40,0,40]){let z=mizFixedAnchor()+dz,a=z-1.34*side,b=z+1.34*side,y0=3.465,y1=4.06,buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,y0,a,0,1,x,y0,b,1,1,x,y1,b,1,0,x,y0,a,0,1,x,y1,b,1,0,x,y1,a,0,0]),gl.STATIC_DRAW);list.push({buf,tex})}
+   for(let dz of [-40,0,40]){let z=mizFixedAnchor()+dz,a=z-1.34*side,b=z+1.34*side,y0=3.465+PLATFORM_RISE,y1=4.06+PLATFORM_RISE,buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,y0,a,0,1,x,y0,b,1,1,x,y1,b,1,0,x,y0,a,0,1,x,y1,b,1,0,x,y1,a,0,0]),gl.STATIC_DRAW);list.push({buf,tex})}
   }
   // Small waiting-room signs mounted on the glazed side and entrance door.
   {
@@ -786,7 +825,7 @@ function drawMizSigns(vp){
     g.fillStyle='#344247';g.font='bold 42px sans-serif';g.textAlign='center';g.fillText('待合室',128,208);g.font='24px sans-serif';g.fillText('Waiting Room',128,244);
     let tex=gl.createTexture();uploadMizTexture(tex,c);
     for(let side of [1,-1]){
-     let x=side===1?15.478:15.4-15.478,z=mizZ(MIZ_WAIT_D+.66),a=z-.224*side,b=z+.224*side,y0=2.48,y1=2.96,buf=gl.createBuffer();
+     let x=side===1?15.478:15.4-15.478,z=mizZ(MIZ_WAIT_D+.66),a=z-.224*side,b=z+.224*side,y0=2.48+PLATFORM_RISE,y1=2.96+PLATFORM_RISE,buf=gl.createBuffer();
      gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,y0,a,0,1,x,y0,b,1,1,x,y1,b,1,0,x,y0,a,0,1,x,y1,b,1,0,x,y1,a,0,0]),gl.STATIC_DRAW);list.push({buf,tex});
      let endZ=mizZ(MIZ_WAIT_D-MIZ_WAIT_LEN/2),endX=side===1?17.085:15.4-17.085,face=mizDown()?1:-1;list.push({buf:mizSignFace(endX,2.72,.448,.48,endZ,face),tex});
     }
@@ -813,7 +852,7 @@ function sqLamp(on){let m=new Mesh();m.box(0,0,0,.284,.284,.016,on?'#c1f760':'#6
 const cueOff=sqLamp(false),cueOn=sqLamp(true);
 // Omiya: two hooded round repeaters and one square boarding-completion indicator.
 // Negative local Z faces the stand; the scene reflects the whole assembly consistently.
-const OMIYA_SIGNAL_X=11.96,OMIYA_SIGNAL_Z=8.0,OMIYA_SIGNAL_Y=4.16;
+const OMIYA_SIGNAL_X=11.96,OMIYA_SIGNAL_Z=8.0,OMIYA_SIGNAL_Y=4.16+PLATFORM_RISE;
 const OMIYA_SIGNAL_SPACING=.68,OMIYA_CUE_X=1.38;
 const omiyaSignalSites=[[OMIYA_SIGNAL_X,OMIYA_SIGNAL_Z],[21.5,-8],[30.13,8],[39.6,-8],[48.23,8],[57.7,-8]];
 const omiyaSignGlyphs=[[40,7,2,51,7,3,56,7,1,18,8,4,39,8,3,51,8,3,55,8,3,18,9,4,39,9,3,51,9,3,55,9,3,18,10,4,36,10,10,51,10,3,56,10,2,18,11,4,36,11,10,47,11,12,18,12,4,36,12,10,47,12,12,18,13,4,39,13,3,47,13,12,18,14,4,39,14,3,47,14,3,52,14,2,18,15,4,35,15,11,47,15,3,52,15,2,18,16,13,35,16,11,47,16,3,52,16,3,56,16,3,18,17,13,35,17,11,47,17,3,52,17,3,56,17,2,18,18,13,40,18,3,47,18,3,52,18,6,18,19,4,40,19,3,47,19,3,52,19,6,18,20,4,36,20,3,40,20,3,47,20,3,52,20,5,18,21,4,36,21,3,40,21,6,47,21,10,18,22,4,36,22,3,40,22,6,47,22,5,53,22,3,18,23,4,36,23,3,40,23,6,47,23,9,57,23,3,18,24,4,36,24,3,40,24,3,45,24,5,51,24,5,57,24,3,18,25,4,36,25,7,45,25,4,50,25,9,18,26,4,36,26,7,46,26,1,50,26,3,54,26,5,18,27,4,35,27,8,50,27,2,55,27,3,9,28,24,35,28,3,39,28,5,9,29,24,35,29,3,40,29,19,9,30,24,34,30,3,41,30,18,35,31,2,44,31,14],[20,7,2,19,8,4,42,8,3,48,8,3,19,9,4,42,9,3,48,9,3,9,10,24,42,10,3,48,10,3,9,11,24,42,11,3,48,11,3,10,12,23,42,12,3,48,12,3,56,12,1,19,13,4,42,13,3,48,13,3,55,13,3,12,14,19,35,14,10,48,14,3,54,14,5,12,15,19,35,15,10,48,15,10,12,16,3,19,16,4,27,16,4,35,16,10,48,16,8,12,17,3,19,17,4,27,17,4,42,17,3,48,17,7,12,18,19,42,18,3,48,18,5,12,19,19,42,19,3,48,19,4,12,20,3,19,20,4,27,20,4,42,20,3,48,20,3,12,21,3,19,21,4,27,21,4,42,21,3,48,21,3,12,22,19,42,22,3,48,22,3,12,23,19,41,23,4,48,23,3,16,24,10,39,24,6,48,24,3,56,24,2,16,25,10,36,25,9,48,25,3,56,25,4,14,26,14,35,26,10,48,26,3,56,26,3,13,27,5,19,27,4,24,27,5,35,27,5,42,27,3,48,27,3,56,27,3,11,28,6,19,28,4,25,28,6,36,28,2,42,28,3,48,28,4,56,28,3,9,29,7,19,29,4,26,29,7,42,29,3,48,29,11,10,30,4,19,30,4,28,30,5,42,30,3,49,30,9,10,31,3,19,31,4,29,31,3,42,31,3,50,31,8,19,32,3]];
@@ -1249,12 +1288,20 @@ const STATIONS={
  open:{name:'デフォルト',track:11,roof:'open',melody:MELODY_DATA,announce:ANNOUNCE_DATA,custom:true},
  ichinoseki:{name:'一ノ関',track:12,roof:'covered',melody:ICHI_MELODY_DATA,announce:ICHI_ANNOUNCE_DATA,custom:false,melodyName:'夕暮れ時はさびしそう'},
  ueda:{name:'上田',track:1,roof:'open',melody:UEDA_MELODY_DATA,announce:UEDA_ANNOUNCE_DATA,custom:false,melodyName:'JRE-IKST-105-02'},
- omiya:{name:'大宮18番線',track:18,roof:'covered',melody:OMIYA_MELODY_DATA,announce:OMIYA_ANNOUNCE_DATA,custom:false,melodyName:'大宮18番線 固定メロディ'},
- mizusawa1:{name:'水沢江刺1番線',track:1,roof:'covered',melody:MIZ1_MELODY_DATA,announce:MIZ1_PA_DATA,arrival:MIZ1_ARRIVAL_DATA,custom:false,melodyName:'君は天然色 Aメロ'},
- mizusawa2:{name:'水沢江刺2番線',track:2,roof:'covered',melody:MIZ2_MELODY_DATA,announce:MIZ2_PA_DATA,arrival:MIZ2_ARRIVAL_DATA,custom:false,melodyName:'君は天然色 サビ'}
+ omiya:{name:'大宮',track:18,roof:'covered',melody:OMIYA_MELODY_DATA,announce:OMIYA_ANNOUNCE_DATA,custom:false,melodyName:'大宮18番線 固定メロディ'},
+ mizusawa1:{name:'水沢江刺',track:1,roof:'covered',melody:MIZ1_MELODY_DATA,announce:MIZ1_PA_DATA,arrival:MIZ1_ARRIVAL_DATA,custom:false,melodyName:'君は天然色 Aメロ'},
+ mizusawa2:{name:'水沢江刺',track:2,roof:'covered',melody:MIZ2_MELODY_DATA,announce:MIZ2_PA_DATA,arrival:MIZ2_ARRIVAL_DATA,custom:false,melodyName:'君は天然色 サビ'}
 };
 let customMelody=null,previewAudio=null,uedaMelodyChoice=0;
 const stationProfile=()=>STATIONS[stationMode];
+const STATION_TRACKS={
+ open:[{mode:'open',track:11,label:'11番線'}],
+ ichinoseki:[{mode:'ichinoseki',track:12,label:'12番線'}],
+ ueda:[{mode:'ueda',track:1,label:'1番線（上り）'}],
+ omiya:[{mode:'omiya',track:18,label:'18番線（下り）'}],
+ mizusawa:[{mode:'mizusawa1',track:1,label:'1番線（下り）'},{mode:'mizusawa2',track:2,label:'2番線（上り）'}]
+};
+const stationKey=()=>Object.keys(STATION_TRACKS).find(k=>STATION_TRACKS[k].some(t=>t.mode===stationMode));
 const selectedMelody=()=>stationMode==='ueda'&&uedaMelodyChoice===1?{name:'JR-SH1-1',src:UEDA_ALT_DATA}:stationProfile().custom&&customMelody?customMelody:{name:stationProfile().custom?'デフォルト':stationProfile().melodyName,src:stationProfile().melody};
 const selectedAnnouncement=(service=sim?.train?.service)=>isOmiya()&&service?.type==='かがやき'?KAGAYAKI_PA_DATA:isOmiya()&&['あさま','たにがわ'].includes(service?.type)?ASAMA_TANIGAWA_PA_DATA:stationProfile().announce;
 // Arrival announcements are independent of departure melody/announcement controls.
@@ -1383,19 +1430,22 @@ function syncModeMenu(setClock=false){
  if(isMiz()&&mode==='school'&&setClock)$('startTime').value=mizDown()?'19:00:00':'07:00:00';
 }
 function syncStationControls(){
- $('stationType').value=isMiz()?'mizusawa':stationMode;
- $('trackField').hidden=!isMiz();
- $('mizTrack').value=isMiz()&& !mizDown()?'2':'1';
+ const key=stationKey(),tracks=STATION_TRACKS[key];
+ $('stationType').value=key;
+ $('trackField').hidden=false;
+ const select=$('mizTrack');
+ select.innerHTML=tracks.map(t=>'<option value="'+t.track+'">'+t.label+'</option>').join('');
+ select.value=String(stationProfile().track);
 }
 function chooseStation(v){
- if(v==='mizusawa')v='mizusawa1';
+ if(STATION_TRACKS[v])v=STATION_TRACKS[v][0].mode;
  if(!STATIONS[v]||v===stationMode){syncStationControls();return}
  if(running){syncStationControls();$('audioStatus').textContent='駅タイプは勤務終了後に変更できます。';return}
  stopPreview();if(melodyAudio)resetPA();
  let wasSchool=mode==='school';stationMode=v;syncModeMenu(true);if(wasSchool&&mode!=='school'){let d=new Date();$('startTime').value=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')}let intervalInput=$('interval');intervalInput.min=isOmiya()?'2':'1.5';intervalInput.step=isOmiya()?'1':'0.25';if(isOmiya()&&Number.isFinite(Number(intervalInput.value)))intervalInput.value=String(Math.max(2,Math.min(120,Math.round(Number(intervalInput.value)))));eye[0]=isMiz()?13.28:13.27;eye[2]=v==='ueda'?-5.0:v==='omiya'?-2.0:isMiz()?mizStand():0;yaw=initialYaw();pitch=defaultPitch;if(v==='omiya'){makeOmiyaWorld();getE7Models()}if(v==='ueda'){makeUedaWorld();getE7Models();makeGates();prepareGateAudio()}if(isMiz()){makeMizWorld();makeMizGates();prepareGateAudio();prepareArrivalAudio()}syncStationControls();boardLabel='';$('gateKeys').style.display=hasGates()?'inline':'none';syncMelodies()
 }
 $('stationType').onchange=e=>chooseStation(e.target.value);
-$('mizTrack').onchange=e=>{if(isMiz()&&['1','2'].includes(e.target.value))chooseStation('mizusawa'+e.target.value);else syncStationControls()};
+$('mizTrack').onchange=e=>{const selected=STATION_TRACKS[stationKey()].find(t=>String(t.track)===e.target.value);if(selected)chooseStation(selected.mode);else syncStationControls()};
 $('uedaMelody').onchange=e=>{stopPreview();uedaMelodyChoice=Number(e.target.value)===1?1:0;syncMelodies()};
 $('melodyInput').onchange=e=>{
  let f=e.target.files[0];if(!f||!stationProfile().custom)return;
@@ -1482,6 +1532,7 @@ function makeGates(){
    last=z+gap
   }
  }
+ raiseVertices(fixed);raiseVertices(leafs);raiseVertices(other);
  return gateMeshes={fixed:fixed.upload(),leaf:leafs.upload(),other:other.upload()}
 }
 const mizGateDoors=Array.from({length:10},(_,i)=>slotsFor(i,10).map(z=>(i-4)*25+z)).flat().sort((a,b)=>a-b);
@@ -1499,6 +1550,7 @@ function makeMizGates(){
    let m=side===1?leaf:other;m.box(x,1.76,z,.13,1.18,2*GATE_GAP,'#b1bbc0',5);m.box(x,2.37,z,.15,.05,2*GATE_GAP,'#e8edef',5);last=z+GATE_GAP
   }
  }
+ raiseVertices(fixed);raiseVertices(leaf);raiseVertices(other);
  return mizGateMeshes={fixed:fixed.upload(),leaf:leaf.upload(),other:other.upload()}
 }
 function gateValue(){return hasGates()?(sim?.gate?.value||0):1}
@@ -1830,16 +1882,16 @@ const ceilSlot=t=>Math.ceil(t/(isOmiya()?60:15))*(isOmiya()?60:15);
 function arrivalJitter(){let r=Math.random();if(isMiz()&&!mizDown()&&mode==='school')return r<.80?ri(-10,5):r<.90?ri(-20,-11):r<.97?ri(6,15):ri(16,30);if(isMiz())return r<.70?ri(10,20):r<.95?ri(-5,5):ri(-20,-10);if(isOmiya())return r<.85?ri(-10,10):r<.95?ri(11,30):ri(-30,-11);return r<.65?ri(8,12):r<.85?ri(-9,7):r<.95?ri(20,30):ri(-20,-10)}
 function waitingCount(){let r=Math.random();return r<.85?1:r<.97?2:3}
 function groupProbability(){return isMiz()?(mode==='school'?.4:0):isOmiya()?(trafficPeak()?0:.10):.22}
-function groupSize(){return isMiz()?ri(90,98):isOmiya()?ri(30,100):Math.random()<.80?ri(30,50):ri(51,100)}
+function groupSize(){return isMiz()?ri(80,98):isOmiya()?ri(30,100):Math.random()<.80?ri(30,50):ri(51,100)}
 function addSchoolGroups(t,cars){
  t.schoolGroups=[];if(!isMiz()||mode!=='school')return;
  let r=Math.random(),num=r<.60?0:r<.95?1:2;
  let pool=cars.filter(c=>c.capacity===98),key=mizDown()?'a':'b',kind=mizDown()?'alight':'board';
  for(let i=0;i<num;i++){
-  let c=pool.splice(ri(0,pool.length-1),1)[0],n=ri(90,98),teacherN=ri(3,5),both=Math.random()<.20;
+  let c=pool.splice(ri(0,pool.length-1),1)[0],n=ri(80,98),teacherN=ri(3,5),both=Math.random()<.20;
   c[key]=Math.min(c[key],98-n)+n;
   let ns=both?[Math.round(n*rand(.40,.60)),0]:Math.random()<.5?[n,0]:[0,n];if(both)ns[1]=n-ns[0];
-  let g={id:i,car:c.car,n,kind,teacherN,both,counts:ns,passengers:[],reported:false,uniform:ri(0,1),door:c.slots[ns[0]>=ns[1]?0:1].z};
+  let g={id:i,car:c.car,n,kind,teacherN,both,counts:ns,passengers:[],reported:false,speedFactor:rand(.44,.56),uniform:ri(0,1),door:c.slots[ns[0]>=ns[1]?0:1].z};
   g.teacherIndices=Array.from({length:teacherN},(_,j)=>Math.round(j*(n-1)/(teacherN-1)));
   c.school=g;t.schoolGroups.push(g)
  }
@@ -1847,7 +1899,7 @@ function addSchoolGroups(t,cars){
 function schoolTag(p,c,slot,key,idx){
  let g=c.school;if(!g||g.kind!==(key==='a'?'alight':'board'))return p;
  let count=slot.schoolN||0,regular=slot[key]-count;if(idx<regular)return p;
- let i=g.passengers.length;p.schoolGroup=g.id;p.schoolStudent=!g.teacherIndices.includes(i);p.schoolUniform=g.uniform;p.schoolModel=ri(0,3);p.schoolTeacher=!p.schoolStudent;
+ let i=g.passengers.length;p.schoolGroup=g.id;p.schoolSpeedFactor=g.speedFactor;p.schoolStudent=!g.teacherIndices.includes(i);p.schoolUniform=g.uniform;p.schoolModel=ri(0,3);p.schoolTeacher=!p.schoolStudent;
  if(p.schoolTeacher)p.model=pick([1,4,7,2]);g.passengers.push(p);return p
 }
 function updateSchoolReports(t){
@@ -1902,16 +1954,16 @@ function buildTrain(arr,now,service=makeService()){
    let lastAlight=cursor;
    for(let j=0;j<a;j++){
     let p=schoolTag(makePassenger('alight',z,cursor,j,car),c,slot,'a',j),school=p.schoolGroup!==undefined;
-    if(school){let delta=p.duration*.5;p.duration*=.5;p.end-=delta;p.exitEnd-=delta}
-    t.people.push(p);lastAlight=Math.max(lastAlight,p.end);cursor+=spacing*(school?.5:1)
+    if(school){let factor=p.schoolSpeedFactor,delta=p.duration*(1-factor);p.duration*=factor;p.end-=delta;p.exitEnd-=delta}
+    t.people.push(p);lastAlight=Math.max(lastAlight,p.end);cursor+=spacing*(school?p.schoolSpeedFactor:1)
    }
    cursor=Math.max(cursor,lastAlight)+.65;let firstBoard=Math.max(cursor+2.3,openAt+DOOR_SECONDS+2.5);
    let boardCursor=firstBoard;
    for(let j=0;j<b;j++){
     let p=schoolTag(makePassenger('board',z,boardCursor,j,car,c.capacity===98),c,slot,'b',j),school=p.schoolGroup!==undefined;
-    if(school){p.duration*=.5;p.finalDur*=.5;p.start=p.end-p.duration}
+    if(school){p.duration*=p.schoolSpeedFactor;p.finalDur*=p.schoolSpeedFactor;p.start=p.end-p.duration}
     if(isMiz()&&p.start<openAt+DOOR_SECONDS){let shift=openAt+DOOR_SECONDS-p.start;p.start+=shift;p.end+=shift}
-    t.people.push(p);boardCursor+=spacing*(school?.5:1)
+    t.people.push(p);boardCursor+=spacing*(school?p.schoolSpeedFactor:1)
    }
   }
  }
@@ -2049,7 +2101,7 @@ function renderTrain(t,now){
  if(t.phase==='approach'||t.phase==='depart'){
   draw(crewMonitor,rx+1.63,2.69,rz+(e7?-4.08:-.42),(t.phase==='approach'?-0.18:Math.PI-.18)+ra);
  }else if(!t.service?.empty&&t.phase==='stopped'&&now>=t.openAt&&t.door>.05){
-  let z=rz+slotsFor(0,n)[0];draw(t.handAt!==null&&now>=t.handAt&&now<t.closeAt?staffHand:staff,12.14+(isOmiya()?omiyaCurve(z):0),1.13,z,Math.PI/2+ra)
+  let z=rz+slotsFor(0,n)[0];draw(t.handAt!==null&&now>=t.handAt&&now<t.closeAt?staffHand:staff,12.14+(isOmiya()?omiyaCurve(z):0),1.13+PLATFORM_RISE,z,Math.PI/2+ra)
  }else if(t.phase==='stopped'&&now>=t.openAt)draw(crewMonitor,rx+1.63,2.69,rz+(e7?-4.08:-.42),Math.PI-.18+ra);
 }
 // Position is derived from absolute simulation time, at every frame and for every distance.
@@ -2214,7 +2266,7 @@ function makeAmbientCrowd(){
    let b=lodPpl[p.model].data,c=Math.cos(p.renderRot),d=Math.sin(p.renderRot);
    for(let j=0;j<b.length;j+=10){
     let x=b[j],z=b[j+2],nx=b[j+6],nz=b[j+8];
-    m.a.push(c*x+d*z+p.renderX,b[j+1]+1.125,-d*x+c*z+p.z,b[j+3],b[j+4],b[j+5],c*nx+d*nz,b[j+7],-d*nx+c*nz,b[j+9])
+    m.a.push(c*x+d*z+p.renderX,b[j+1]+1.125+PLATFORM_RISE,-d*x+c*z+p.z,b[j+3],b[j+4],b[j+5],c*nx+d*nz,b[j+7],-d*nx+c*nz,b[j+9])
    }
    minX=Math.min(minX,p.renderX);maxX=Math.max(maxX,p.renderX);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z)
   }
@@ -2227,11 +2279,11 @@ function drawAmbientCrowd(a,fw,right){
  if(!a?.length)return;
  let cp=Math.cos(pitch),sp=Math.sin(pitch),tanV=Math.tan(Math.PI/6.10),tanH=tanV*C.clientWidth/Math.max(C.clientHeight,1);
  function visible(x,z,r){
-  let dx=x-eye[0],dz=z-eye[2],dy=1.95-eye[1],f=dx*fw[0]+dz*fw[1],d=f*cp+dy*sp,u=-f*sp+dy*cp,side=dx*right[0]+dz*right[1];
+  let dx=x-eye[0],dz=z-eye[2],dy=1.95+PLATFORM_RISE-eye[1],f=dx*fw[0]+dz*fw[1],d=f*cp+dy*sp,u=-f*sp+dy*cp,side=dx*right[0]+dz*right[1];
   if(d+r<.15)return false;
   return Math.abs(side)<=d*tanH+r*Math.hypot(1,tanH)&&Math.abs(u)<=d*tanV+r*Math.hypot(1,tanV)
  }
- for(let p of a.near||[])if(visible(p.renderX,p.z,1.1))draw(ppl[p.model][0],p.renderX,1.125,p.z,p.renderRot);
+ for(let p of a.near||[])if(visible(p.renderX,p.z,1.1))draw(ppl[p.model][0],p.renderX,1.125+PLATFORM_RISE,p.z,p.renderRot);
  for(let q of a.batches||[])if(visible(q.x,q.z,q.r))draw(q.mesh)
 }
 
@@ -2247,16 +2299,16 @@ function renderPeople(t,now){
   if(isMiz()?(z<mizLimits()[0]-3||z>mizLimits()[1]+3):Math.abs(z)>(isOmiya()?243:stationMode==='ueda'?166:143))continue;
   let dx=x-eye[0],dz=z-eye[2],dist=Math.hypot(dx,dz),d=dx*fwd[0]+dz*fwd[1],side=dx*right[0]+dz*right[1];if(d<-.8||Math.abs(side)>Math.max(3,d*1.9)+1)continue;
   let runner=!futureSet.has(p)&&p.kind==='transfer'&&!p.hold&&t.flowTime>=p.leaveAt+p.across1&&t.flowTime<p.laneAt;
-  let phase=moving?Math.floor(now*(runner?8.4:4.6)+p.i)%4:0;let model=p.schoolStudent?(dist<13?schoolPpl[p.schoolUniform][p.schoolModel][phase]:schoolLod[p.schoolUniform][p.schoolModel]):dist<13?ppl[p.model][phase]:lodPpl[p.model];draw(model,x,py+(moving?Math.sin(now*(runner?12:7)+p.i)*(runner?.026:.012):0),z,rot)
+  let phase=moving?Math.floor(now*(runner?8.4:4.6)+p.i)%4:0;let model=p.schoolStudent?(dist<13?schoolPpl[p.schoolUniform][p.schoolModel][phase]:schoolLod[p.schoolUniform][p.schoolModel]):dist<13?ppl[p.model][phase]:lodPpl[p.model];draw(model,x,py+PLATFORM_RISE+(moving?Math.sin(now*(runner?12:7)+p.i)*(runner?.026:.012):0),z,rot)
  }
- if(isMiz())for(let g of schoolStaffPositions(t))draw(staff,g.x,1.125,g.z,g.rot);
+ if(isMiz())for(let g of schoolStaffPositions(t))draw(staff,g.x,1.125+PLATFORM_RISE,g.z,g.rot);
  drawAmbientCrowd(sim?.ambientCrowd,fwd,right);
- if(t.guideStarted)for(let g of t.guideGroups){if(!g.staffPath||t.flowTime>=g.end)continue;let q=pathPoint(g.staffPath,t.flowTime);if(q)draw(staff,omiyaX(q.x)+omiyaCurve(q.z),1.125,q.z,q.rot+omiyaAngle(q.z))}
+ if(t.guideStarted)for(let g of t.guideGroups){if(!g.staffPath||t.flowTime>=g.end)continue;let q=pathPoint(g.staffPath,t.flowTime);if(q)draw(staff,omiyaX(q.x)+omiyaCurve(q.z),1.125+PLATFORM_RISE,q.z,q.rot+omiyaAngle(q.z))}
 }
 function render(){let w=Math.floor(C.clientWidth*Math.min(devicePixelRatio,1.35)),h=Math.floor(C.clientHeight*Math.min(devicePixelRatio,1.35));if(C.width!==w||C.height!==h){C.width=w;C.height=h}gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let proj=perspective(Math.PI/3.05,w/Math.max(h,1),.20,900),worldEye=isOmiya()?[eye[0],eye[1],-eye[2]]:eye,vp=mul(proj,view(worldEye,yaw,pitch));useScene(vp,worldEye);draw(sky,eye[0],0,eye[2]);if(isOmiya())draw(makeOmiyaWorld());else if(stationMode==='ueda'){let w=makeUedaWorld();draw(w.station);draw(w.portals);drawGates()}else if(isMiz()){drawMizShared(makeMizWorld());drawGates()}else{draw(station);if(stationMode==='ichinoseki')draw(enclosedStation);else draw(openPortals);}let t=sim?.train,now=sim?.time??0;let active=t&&now>=t.repeaterOn&&(t.departAt===null||now<t.departAt+15);
- if(isOmiya())drawOmiyaIndicators(active,signal);else if(isMiz()){let z=mizStand()+10;draw(active?lampOn:lampOff,12.95,4.28,z-.16);draw(signal?cueOn:cueOff,13.58,4.235,z-.16);let oz=mizStand()-10;draw(lampOff,2.45,4.28,oz+.16,Math.PI);draw(cueOff,1.82,4.235,oz+.16,Math.PI)}else{
-  draw(active?lampOn:lampOff,12.95,4.28,10.08);draw(signal?cueOn:cueOff,13.58,4.235,10.059);
-  draw(lampOff,stationMode==='ueda'?2.45:-7.15,4.28,-10.08,Math.PI);draw(cueOff,stationMode==='ueda'?1.82:-7.78,4.235,-10.059,Math.PI);
+ if(isOmiya())drawOmiyaIndicators(active,signal);else if(isMiz()){let z=mizStand()+10;draw(active?lampOn:lampOff,12.95,4.28+PLATFORM_RISE,z-.16);draw(signal?cueOn:cueOff,13.58,4.235+PLATFORM_RISE,z-.16);let oz=mizStand()-10;draw(lampOff,2.45,4.28+PLATFORM_RISE,oz+.16,Math.PI);draw(cueOff,1.82,4.235+PLATFORM_RISE,oz+.16,Math.PI)}else{
+  draw(active?lampOn:lampOff,12.95,4.28+PLATFORM_RISE,10.08);draw(signal?cueOn:cueOff,13.58,4.235+PLATFORM_RISE,10.059);
+  draw(lampOff,stationMode==='ueda'?2.45:-7.15,4.28+PLATFORM_RISE,-10.08,Math.PI);draw(cueOff,stationMode==='ueda'?1.82:-7.78,4.235+PLATFORM_RISE,-10.059,Math.PI);
  }
  if(t){renderTrain(t,now);renderPeople(t,now)}else{let demo={n:carCount(),phase:'stopped',offset:0,door:0,crew:'middle',openAt:Infinity,service:{empty:false}};renderTrain(demo,0)}
  if(isMiz())drawMizRoomGlass();drawNightHeadlight(t);drawBoard(vp);if(isMiz())drawMizSigns(vp);
