@@ -13,14 +13,15 @@
 *{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#152126;color:#f4f6f6;font-family:"Yu Gothic UI",Meiryo,system-ui,sans-serif}canvas{display:block;width:100%;height:100%;outline:none}#world{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none;display:none;font-variant-numeric:tabular-nums}.hud-clock,.hud-schedule{position:absolute;top:22px;background:#10191dcc;color:#fff;border:1px solid #ffffff24;padding:9px 14px;border-radius:5px;box-shadow:0 2px 12px #0003;font-family:Consolas,"Lucida Console",monospace;font-weight:500;font-size:clamp(16px,2.2vw,26px);letter-spacing:.035em}.hud-clock{right:24px}.hud-schedule{left:24px}#radio{position:absolute;bottom:80px;left:24px;background:#121d24e6;border-left:3px solid #a9deeb;border-radius:4px;padding:13px 18px;max-width:380px;display:none;box-shadow:0 4px 20px #0005}#radio small{display:block;color:#a9deeb;font-size:11px;letter-spacing:.12em;margin-bottom:5px}#radio span{font-size:17px;font-weight:600}#hint{position:absolute;bottom:17px;left:50%;transform:translateX(-50%);background:#131b20dc;border:1px solid #fff2;border-radius:5px;padding:8px 13px;font-size:12px;white-space:nowrap;color:#eef4f6;transition:opacity .25s}kbd{color:#f0feff;border:1px solid #8da3ae70;border-radius:3px;padding:2px 5px;font-family:Consolas,monospace;background:#43535b55}#cross{position:absolute;top:50%;left:50%;width:3px;height:3px;border-radius:50%;background:#fff9;display:none}#notice{position:absolute;top:72px;left:50%;transform:translateX(-50%);color:#e5f1f2;background:#18272bce;padding:6px 13px;border-radius:4px;font-size:13px;opacity:0;transition:opacity .2s}.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(100deg,#102126dc,#10212650);padding:24px}.panel{width:min(480px,100%);padding:29px 32px 30px;background:#13242bf5;border:1px solid #6f899240;box-shadow:0 20px 65px #07101584;border-radius:12px;backdrop-filter:blur(12px)}h1{font-size:27px;line-height:1.32;margin:0 0 8px;letter-spacing:.025em}h2{font-size:23px;margin:0 0 15px}.sub{color:#adbdc4;margin:0 0 24px;font-size:13px;line-height:1.6}.field{margin-bottom:17px}.field label{font-size:12px;color:#b7cbd2;display:block;margin-bottom:7px}.modes{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.modes button{background:#263b44;border:1px solid #47606a;color:#dae8eb;border-radius:5px;padding:11px 4px;cursor:pointer;font-size:14px}.modes button.active{background:#d0ebe4;border-color:#d0ebe4;color:#143d36;font-weight:700}.inputrow{display:flex;gap:10px;align-items:center}.inputrow input,.inputrow select{border:1px solid #536b75;background:#243b43;color:#fff;border-radius:5px;font:inherit;padding:9px 12px;min-width:0}.inputrow input{width:100px}.inputrow input[type=time]{width:100%}.inputrow span,.foot{font-size:12px;color:#a6b9c0}.primary,.secondary{width:100%;padding:12px 16px;cursor:pointer;border-radius:5px;font-family:inherit;font-size:15px;font-weight:650;border:1px solid transparent}.primary{background:#73d4b8;color:#102b26}.primary:hover{background:#96e4cc}.secondary{margin-top:8px;background:#293d46;border-color:#4a636d;color:#edf6f7}.secondary:hover{background:#384e58}.keys{display:grid;grid-template-columns:1fr 1fr;gap:10px 8px;font-size:12px;color:#c3d2d8;margin:17px 0 19px}.keys b{font-weight:400}.foot{margin:13px 0 0;line-height:1.6}#pause{display:none}#error{display:none;position:fixed;inset:0;padding:40px;background:#18252a;color:#fff}#sound{display:flex;align-items:center;gap:7px;font-size:12px;color:#b8cbd1;margin-bottom:13px}#sound input{accent-color:#73d4b8}button:focus-visible,input:focus-visible{outline:2px solid #82e0c6;outline-offset:2px}@media(max-height:700px){.panel{padding:20px 24px}.sub{margin-bottom:16px}.field{margin-bottom:12px}.keys{margin:13px 0}.foot{margin-top:8px}}
  .panel{max-height:calc(100dvh - 38px);overflow:auto}.modes button{font-size:13px}#currentMelody{font-size:11px;margin-left:8px;color:#aad8cb;display:inline-block;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:middle}#melodySelect,#melodyInput{box-sizing:border-box;width:100%;background:#243b43;color:#fff;border:1px solid #536b75;border-radius:5px;padding:9px 10px;font:inherit;font-size:13px}#audioBack{margin-top:19px}button:disabled{opacity:.44;cursor:default}.radio-dir{display:flex;align-items:center;gap:10px;margin-top:7px;color:#daf7b9}#radioArrow{font-size:32px;line-height:1}#radioDirection{font-size:12px}.foot:empty{display:none}#hint{max-width:98vw;white-space:normal;text-align:center}#stationType{box-sizing:border-box;width:100%;background:#243b43;color:#fff;border:1px solid #536b75;border-radius:5px;padding:9px 10px;font:inherit}#melodyName{font-size:14px;color:#e3edea;overflow-wrap:anywhere}#defaultMelody{margin-top:0}#trainInfo{position:absolute;top:20px;left:50%;transform:translateX(-50%);background:#10191dd9;border:1px solid #ffffff30;border-radius:7px;padding:7px 15px;min-width:156px;text-align:center;font-size:14px;display:flex;flex-direction:column;gap:3px}#trainInfo b{font-size:20px}#freeSeats{font-size:13px;color:#e2e8de}#guideButton{pointer-events:auto;margin-top:5px;background:#d9c895;color:#17201b;border:0;padding:7px 12px;border-radius:5px;font-weight:bold;cursor:pointer}#guideButton{white-space:nowrap}#guideButton:disabled{opacity:.55;cursor:default}@media(max-width:700px){#trainInfo{top:73px}}
 #uedaMelody{box-sizing:border-box;width:100%;background:#243b43;color:#fff;border:1px solid #536b75;border-radius:5px;padding:9px 10px;font:inherit}#schoolInfo,#schoolRadio{font-size:12px;line-height:1.5;white-space:pre-line;color:#f2e2b3}#schoolRadio{color:#b5e6c9}#trainInfo{max-width:calc(100vw - 50px)}
+.interval-track{display:flex;align-items:flex-end;gap:14px}.interval-field{flex:0 0 auto}.track-field{flex:1;min-width:0}.track-field[hidden]{display:none}.track-field select{width:100%;height:41px;font-size:14px;cursor:pointer}select:focus-visible{outline:2px solid #82e0c6;outline-offset:2px}
 </style></head>
 <body>
 <canvas id="world" aria-label="3D新幹線ホーム"></canvas>
 <div id="hud"><div class="hud-schedule" id="schedule">12:01:00-12:01:45</div><div class="hud-clock" id="clock">12:00:00</div><div id="trainInfo"><b id="serviceName"></b><span id="freeSeats"></span><span id="schoolInfo" style="display:none"></span><span id="schoolRadio" style="display:none"></span><button id="guideButton" style="display:none">指定席誘導（I）</button></div><div id="cross"></div><div id="notice"></div><div id="radio"><small>無線連絡</small><span id="radioText"></span><div class="radio-dir"><b id="radioArrow">↑</b><span id="radioDirection">階段から</span></div></div><div id="hint"><kbd>マウス</kbd> 視点　 <kbd>B</kbd> メロディー　 <kbd>N</kbd> 乗降終了合図・3連打で再開扉　 <span id="gateKeys" style="display:none"><kbd>O</kbd> 柵開　 <kbd>P</kbd> 柵閉　 </span><kbd>M</kbd> <span id="flagHint">赤旗</span>　 <kbd>T</kbd> 時間スキップ　 <kbd>Esc</kbd> メニュー</div></div>
-<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">改良デモ版 v26</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"><span id="intervalHint">1.5〜120分・15秒刻み・所定停車45秒</span></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">赤旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
+<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">改良デモ版 v28</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField" hidden><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="1" selected>1番線（下り）</option><option value="2">2番線（上り）</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">赤旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
 <div class="overlay" id="pause"><div class="panel"><h2>一時停止</h2><button class="primary" id="resume">勤務に戻る</button><button class="secondary" id="skip">次の列車までスキップ</button><button class="secondary" id="end">勤務終了</button></div></div>
 <div class="overlay" id="audioMenu" style="display:none"><div class="panel"><h2>設定</h2>
-<div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="ichinoseki">一ノ関</option><option value="ueda">上田</option><option value="omiya">大宮18番線</option><option value="mizusawa1">水沢江刺1番線（下り）</option><option value="mizusawa2">水沢江刺2番線（上り）</option></select></div>
+<div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="ichinoseki">一ノ関</option><option value="ueda">上田</option><option value="omiya">大宮18番線</option><option value="mizusawa">水沢江刺</option></select></div>
 <div class="field"><label>発車メロディ</label><div id="melodyName">デフォルト</div><select id="uedaMelody" style="display:none"><option value="0">JRE-IKST-105-02</option><option value="1">JR-SH1-1</option></select></div>
 <div id="customAudio"><div class="field"><label for="melodyInput">音源を選択</label><input id="melodyInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac"></div>
 <button class="secondary" id="defaultMelody">デフォルトに戻す</button></div>
@@ -40,7 +41,14 @@ if(!gl){$('error').style.display='block';return;}
 const vs=`attribute vec3 pos;attribute vec3 col;attribute vec3 normal;attribute float mat;uniform mat4 vp;uniform vec3 shift;uniform float rot;uniform float railDirection;uniform vec3 eye;varying vec3 vColor;varying vec3 N;varying vec3 P;varying float matid;void main(){float c=cos(rot),s=sin(rot);vec3 p=vec3(c*pos.x+s*pos.z,pos.y,-s*pos.x+c*pos.z)+shift;N=vec3(c*normal.x+s*normal.z,normal.y,-s*normal.x+c*normal.z);p.z*=railDirection;N.z*=railDirection;gl_Position=vp*vec4(p,1.0);vColor=col;P=p;matid=mat;}`;
 const fs=`precision highp float;varying vec3 vColor;varying vec3 N;varying vec3 P;varying float matid;uniform vec3 eye;uniform float overlay;uniform float covered;uniform float night;uniform vec3 headlightCenter;uniform float headlightOn;uniform float headlightStrength;float hash(vec3 p){p=fract(p*.1031);p+=dot(p,p.yzx+33.33);return fract((p.x+p.y)*p.z);}float noise(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
 void main(){float d=length(P-eye);vec3 toEye=normalize(eye-P),n=normalize(N);if(dot(n,toEye)<0.)n=-n;vec3 base=vColor;
-if(matid>13.5&&matid<14.5){
+if(matid>15.5&&matid<16.5){
+ float grazing=pow(1.-abs(dot(n,toEye)),2.);
+ float line=exp(-pow((P.y-2.95)*15.,2.))*.06;
+ vec3 tint=mix(vec3(.57,.69,.71),vec3(.81,.86,.87),grazing);
+ if(night>.5)tint*=.88;
+ gl_FragColor=vec4(tint+line,.11+.27*grazing+line);return;
+ }
+ if(matid>13.5&&matid<14.5){
  float r=length((P-headlightCenter)*vec3(1.,1.20,1.));
  float halo=(.85*exp(-r*r*320.)+.20*exp(-r*r*57.))*(1.-smoothstep(.19,.31,r));
  gl_FragColor=vec4(vec3(1.,.98,.93),halo*headlightStrength);return;
@@ -234,11 +242,12 @@ const MIZ_BOARD_X=15.96,MIZ_BOARD_Y=4.47,MIZ_BOARD_W=3.0,MIZ_BOARD_H=.91,MIZ_TRA
 // Along-track shift is expressed in the active train's direction, including
 // on the opposite platform's movable gate leaves.
 function drawMizShared(m,along=0){if(mizDown())draw(m,15.4,0,25+along,Math.PI);else draw(m,0,0,along,0)}
+function drawMizRoomGlass(){if(!mizRoomGlass)return;gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawMizShared(mizRoomGlass);gl.depthMask(true);gl.disable(gl.BLEND)}
 const nightScene=()=>isMiz()&&mizDown()&&mode==='school';
-let mizWorld=null;
+let mizWorld=null,mizRoomGlass=null;
 function makeMizWorld(){
  if(mizWorld)return mizWorld;
- let m=new Mesh(),[lo,hi]=MIZ_CANONICAL_LIMITS,zmid=(lo+hi)/2,L=hi-lo;
+ let m=new Mesh(),glassMesh=new Mesh(),[lo,hi]=MIZ_CANONICAL_LIMITS,zmid=(lo+hi)/2,L=hi-lo;
  const range=(a,b)=>({mid:(a+b)/2,len:Math.abs(a-b)});
  const full=range(mizCanonicalZ(0),mizCanonicalZ(300)),half=range(mizCanonicalZ(300),mizCanonicalZ(425));
  const B=(x,y,z,w,h,l,c,mat=0)=>m.box(x,y,z,w,h,l,c,mat);
@@ -315,26 +324,57 @@ function makeMizWorld(){
   B(X(15.535),2.77,boxZ,.04,1.50,MIZ_BOX_LEN-.35,'#677d83',4);
   for(let a=-4;a<=4;a+=1.1)B(X(15.51),2.77,boxZ+a,.065,1.58,.06,'#c3c9c5',5);
   B(X(15.49),2.28,boxZ,.08,2.19,1.38,'#95a8ab',4);
-  // New compact waiting room alongside it. Windows, frames, sliding door
-  // and fascia; all parts remain behind the boarding passage.
-  const wr=mizCanonicalZ(MIZ_WAIT_D),lx=15.53,body='#c9c8ba',frame='#b2b8b3',glass='#53686e';
-  B(X(16.59),2.39,wr,2.08,2.53,MIZ_WAIT_LEN,body,2);
-  B(X(16.59),3.68,wr,2.15,.12,MIZ_WAIT_LEN+.10,'#8f9894',5);
-  B(X(lx),2.05,wr,.065,1.77,MIZ_WAIT_LEN-.15,'#a4aca7',5);
-  for(let z of [-1.75,-.56]){
-   B(X(lx-.044),2.56,wr+z,.04,1.19,1.07,glass,4);
-   for(let d of [-.57,.57])B(X(lx-.073),2.56,wr+z+d,.045,1.29,.046,frame,5);
-   B(X(lx-.073),1.935,wr+z,.045,.046,1.15,frame,5);
+  // Glazed waiting room: a silver aluminum frame with a visible interior.
+  const wr=mizCanonicalZ(MIZ_WAIT_D),front=15.53,back=17.58,endA=wr-MIZ_WAIT_LEN/2,endB=wr+MIZ_WAIT_LEN/2,frame='#aebac0',lightFrame='#d0d5d6',glass='#a7c2c6',floorY=1.18,top=3.71;
+  // Floor, ceiling and upper/lower rails. No solid front or side wall.
+  B(X((front+back)/2),1.15,wr,back-front,.06,MIZ_WAIT_LEN,'#b7a996',2);
+  B(X((front+back)/2),top-.075,wr,back-front+.12,.15,MIZ_WAIT_LEN+.10,'#c5cccd',5);
+  B(X((front+back)/2),3.53,wr,back-front-.14,.07,MIZ_WAIT_LEN-.12,'#d7dbd6',2);
+  B(X(front),3.50,wr,.13,.35,MIZ_WAIT_LEN+.06,frame,5);
+  B(X(front),1.23,wr,.13,.12,MIZ_WAIT_LEN+.06,frame,5);
+  B(X(front-.07),3.58,wr,.026,.10,MIZ_WAIT_LEN+.04,lightFrame,5);
+  B(X(front-.07),1.265,wr,.026,.028,MIZ_WAIT_LEN+.04,lightFrame,5);
+  // Tile seams and a modest light-colored interior rear panel.
+  for(let z=endA+.45;z<endB;z+=.55)B(X((front+back)/2),floorY+.003,z,back-front-.10,.006,.014,'#92897b',1);
+  for(let x=front+.55;x<back-.05;x+=.55)B(X(x),floorY+.004,wr,.012,.007,MIZ_WAIT_LEN-.08,'#92897b',1);
+  B(X(back-.05),1.73,wr,.11,1.08,MIZ_WAIT_LEN-.10,'#c8cbc4',2);
+  // A slim interior fluorescent light, seen through the glass.
+  B(X(16.52),3.47,wr,.13,.064,4.55,'#f3f4e8',6);
+  // Glazing is rendered with alpha in a separate pass; mullions and seats are opaque.
+  const glassX=(x,a,b,y0=1.30,y1=3.31)=>glassMesh.quad([X(x),y0,a],[X(x),y0,b],[X(x),y1,b],[X(x),y1,a],glass,16);
+  const glassZ=(z,a,b,y0=1.30,y1=3.31)=>glassMesh.quad([X(a),y0,z],[X(b),y0,z],[X(b),y1,z],[X(a),y1,z],glass,16);
+  const panels=4,step=MIZ_WAIT_LEN/panels;
+  for(let j=0;j<=panels;j++){let z=endA+j*step,w=j===0||j===panels?.115:.075;B(X(front),2.31,z,.13,2.18,w,frame,5);B(X(front-.075),2.31,z,.022,2.14,w*.60,lightFrame,5)}
+  for(let j=0;j<panels;j++){let a=endA+j*step+.064,b=endA+(j+1)*step-.064;glassX(front,a,b);B(X(front-.025),2.32,(a+b)/2,.022,.028,b-a,'#c5cccb',5)}
+  // Both end walls are glazed; the stair-side end is a double sliding door.
+  for(let z of [endA,endB]){
+   B(X((front+back)/2),3.50,z,back-front+.05,.35,.14,frame,5);
+   B(X((front+back)/2),1.23,z,back-front+.05,.12,.14,frame,5);
+   for(let x of [front,(front+back)/2,back])B(X(x),2.31,z,.105,2.18,.13,frame,5);
+   for(let j=0;j<2;j++){let a=front+j*(back-front)/2+.06,b=front+(j+1)*(back-front)/2-.06;glassZ(z,a,b);B(X((a+b)/2),2.32,z,b-a,.028,.026,'#c5cccb',5)}
+   if(z===endA){for(let x of [(front+back)/2-.12,(front+back)/2+.12])B(X(x),2.20,z-.08,.045,.27,.06,'#697b80',5);B(X((front+back)/2),1.205,z-.055,back-front-.10,.05,.105,'#adb7b9',5)}
   }
-  B(X(lx-.075),2.23,wr+1.08,.065,2.12,1.72,'#737b79',5);
-  for(let d of [-.405,.405]){
-   let z=wr+1.08+d;
-   B(X(lx-.12),2.24,z,.045,2.05,.775,frame,5);
-   B(X(lx-.148),2.55,z,.035,1.29,.67,glass,4);
-   B(X(lx-.17),2.14,z+(d<0?.30:-.30),.027,.19,.043,'#505b5c',5);
+  // Two wooden-slat bench rows, metal legs, visible inside the enclosure.
+  for(let q of [-1.20,1.20]){
+   const centers=[q-.54,q,q+.54];
+   for(let dz of centers){
+    let z=wr+dz;
+    for(let j=0;j<4;j++)B(X(16.78+j*.104),1.62,z,.096,.058,.49,'#876b52',5);
+    for(let j=0;j<5;j++)B(X(17.12+j*.016),1.73+j*.075,z,.065,.066,.49,'#9a7b60',5);
+    for(let d of [-.20,.20]){
+     B(X(16.92),1.40,z+d,.065,.39,.059,'#3f4a4c',5);
+     B(X(16.91),1.23,z+d,.39,.065,.068,'#465153',5);
+    }
+   }
+   for(let d of [-.81,-.27,.27,.81]){
+    let z=wr+q+d;
+    m.tube([X(16.77),1.65,z],[X(16.77),1.85,z],.026,.026,'#89979a',10,5);
+    m.tube([X(16.77),1.85,z],[X(17.09),1.85,z],.026,.026,'#89979a',10,5);
+   }
   }
-  B(X(lx-.15),3.34,wr,.055,.30,1.60,'#e4e7dd',5);
-  B(X(lx-.12),1.16,wr+1.08,.14,.05,1.80,'#b5b9b4',5);
+  // Pale signage fixed to a pane, just like a sign on a glazed door.
+  B(X(front-.024),2.72,wr+.66,.04,.50,.47,'#e4e8e5',5);
+  B(X((front+back)/2+.53),2.72,endA-.025,.47,.50,.04,'#e4e8e5',5);
   for(let d of [49,101,210,276,350])for(let j=-1;j<=1;j++){
    let z=mizCanonicalZ(d)+j*.55;B(X(16.83),1.58,z,.48,.085,.49,'#9ba3a5',5);B(X(17.05),1.81,z,.09,.50,.49,'#939da0',5);B(X(16.83),1.35,z,.10,.40,.10,'#818985',5)
   }
@@ -376,7 +416,7 @@ function makeMizWorld(){
  for(let d=315;d<440;d+=30){let z=mizCanonicalZ(d);for(let x of [2.75,12.6])B(x,4.60,z,.15,8.1,.20,'#818b8a',5);B(7.7,8.45,z,10.1,.19,.20,'#818b8a',5)}
  // Outside scenery through the windows and at the open southern end.
  for(let side of [-1,1])for(let j=0;j<42;j++){let x=7.7+side*rand(29,95),z=rand(lo-70,hi+70),h=rand(3,9);B(x,-11.6+h/2,z,rand(4,11),h,rand(5,13),'#9a9f96',2)}
- return mizWorld=m.upload()
+ mizRoomGlass=glassMesh.upload();return mizWorld=m.upload()
 }
 
 // Scale from the marked 300 m train outline on the reference plan.
@@ -736,12 +776,20 @@ function drawMizSigns(vp){
    let x=side===1?17.28:15.4-17.28;
    for(let dz of [-40,0,40]){let z=mizFixedAnchor()+dz,a=z-1.34*side,b=z+1.34*side,y0=3.465,y1=4.06,buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,y0,a,0,1,x,y0,b,1,1,x,y1,b,1,0,x,y0,a,0,1,x,y1,b,1,0,x,y1,a,0,0]),gl.STATIC_DRAW);list.push({buf,tex})}
   }
-  // Small signed fascia on the new waiting room, shared in physical coordinates.
+  // Small waiting-room signs mounted on the glazed side and entrance door.
   {
-   let c=document.createElement('canvas');c.width=512;c.height=100;let g=c.getContext('2d');
-   if(g){g.fillStyle='#e4e7dd';g.fillRect(0,0,512,100);g.fillStyle='#344440';g.font='bold 48px sans-serif';g.textAlign='center';g.fillText('待合室',256,52);g.font='23px sans-serif';g.fillText('Waiting Room',256,83);
+   let c=document.createElement('canvas');c.width=256;c.height=272;let g=c.getContext('2d');
+   if(g){g.fillStyle='#ecefe9';g.fillRect(0,0,256,272);g.fillStyle='#344247';g.fillRect(49,15,158,143);
+    // Simple bench-and-person pictogram.
+    g.fillStyle='#f3f5f3';g.fillRect(77,102,104,12);g.fillRect(77,77,13,47);g.fillRect(82,112,10,22);g.fillRect(165,112,10,22);
+    g.beginPath();g.arc(128,52,18,0,Math.PI*2);g.fill();g.fillRect(116,74,25,33);g.fillRect(136,96,28,14);g.fillRect(155,107,13,27);
+    g.fillStyle='#344247';g.font='bold 42px sans-serif';g.textAlign='center';g.fillText('待合室',128,208);g.font='24px sans-serif';g.fillText('Waiting Room',128,244);
     let tex=gl.createTexture();uploadMizTexture(tex,c);
-    for(let side of [1,-1]){let x=side===1?15.344:15.4-15.344,z=mizZ(MIZ_WAIT_D),a=z-.78*side,b=z+.78*side,y0=3.20,y1=3.48,buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,y0,a,0,1,x,y0,b,1,1,x,y1,b,1,0,x,y0,a,0,1,x,y1,b,1,0,x,y1,a,0,0]),gl.STATIC_DRAW);list.push({buf,tex})}
+    for(let side of [1,-1]){
+     let x=side===1?15.478:15.4-15.478,z=mizZ(MIZ_WAIT_D+.66),a=z-.224*side,b=z+.224*side,y0=2.48,y1=2.96,buf=gl.createBuffer();
+     gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,y0,a,0,1,x,y0,b,1,1,x,y1,b,1,0,x,y0,a,0,1,x,y1,b,1,0,x,y1,a,0,0]),gl.STATIC_DRAW);list.push({buf,tex});
+     let endZ=mizZ(MIZ_WAIT_D-MIZ_WAIT_LEN/2),endX=side===1?17.085:15.4-17.085,face=mizDown()?1:-1;list.push({buf:mizSignFace(endX,2.72,.448,.48,endZ,face),tex});
+    }
    }
   }
   // Separate illuminated number signs adjacent to the departure displays.
@@ -1334,13 +1382,20 @@ function syncModeMenu(setClock=false){
  $('flagHint').textContent=$('flagMenuHint').textContent=nightScene()?'カンテラ':'赤旗';
  if(isMiz()&&mode==='school'&&setClock)$('startTime').value=mizDown()?'19:00:00':'07:00:00';
 }
+function syncStationControls(){
+ $('stationType').value=isMiz()?'mizusawa':stationMode;
+ $('trackField').hidden=!isMiz();
+ $('mizTrack').value=isMiz()&& !mizDown()?'2':'1';
+}
 function chooseStation(v){
- if(!STATIONS[v]||v===stationMode)return;
- if(running){$('stationType').value=stationMode;$('audioStatus').textContent='駅タイプは勤務終了後に変更できます。';return}
+ if(v==='mizusawa')v='mizusawa1';
+ if(!STATIONS[v]||v===stationMode){syncStationControls();return}
+ if(running){syncStationControls();$('audioStatus').textContent='駅タイプは勤務終了後に変更できます。';return}
  stopPreview();if(melodyAudio)resetPA();
- let wasSchool=mode==='school';stationMode=v;syncModeMenu(true);if(wasSchool&&mode!=='school'){let d=new Date();$('startTime').value=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')}let intervalInput=$('interval');intervalInput.min=isOmiya()?'2':'1.5';intervalInput.step=isOmiya()?'1':'0.25';if(isOmiya()&&Number.isFinite(Number(intervalInput.value)))intervalInput.value=String(Math.max(2,Math.min(120,Math.round(Number(intervalInput.value)))));$('intervalHint').textContent=isOmiya()?'2〜120分・1分刻み・所定停車60秒':'1.5〜120分・15秒刻み・所定停車45秒';eye[0]=isMiz()?13.28:13.27;eye[2]=v==='ueda'?-5.0:v==='omiya'?-2.0:isMiz()?mizStand():0;yaw=initialYaw();pitch=defaultPitch;if(v==='omiya'){makeOmiyaWorld();getE7Models()}if(v==='ueda'){makeUedaWorld();getE7Models();makeGates();prepareGateAudio()}if(isMiz()){makeMizWorld();makeMizGates();prepareGateAudio();prepareArrivalAudio()}$('stationType').value=v;boardLabel='';$('gateKeys').style.display=hasGates()?'inline':'none';syncMelodies()
+ let wasSchool=mode==='school';stationMode=v;syncModeMenu(true);if(wasSchool&&mode!=='school'){let d=new Date();$('startTime').value=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')}let intervalInput=$('interval');intervalInput.min=isOmiya()?'2':'1.5';intervalInput.step=isOmiya()?'1':'0.25';if(isOmiya()&&Number.isFinite(Number(intervalInput.value)))intervalInput.value=String(Math.max(2,Math.min(120,Math.round(Number(intervalInput.value)))));eye[0]=isMiz()?13.28:13.27;eye[2]=v==='ueda'?-5.0:v==='omiya'?-2.0:isMiz()?mizStand():0;yaw=initialYaw();pitch=defaultPitch;if(v==='omiya'){makeOmiyaWorld();getE7Models()}if(v==='ueda'){makeUedaWorld();getE7Models();makeGates();prepareGateAudio()}if(isMiz()){makeMizWorld();makeMizGates();prepareGateAudio();prepareArrivalAudio()}syncStationControls();boardLabel='';$('gateKeys').style.display=hasGates()?'inline':'none';syncMelodies()
 }
 $('stationType').onchange=e=>chooseStation(e.target.value);
+$('mizTrack').onchange=e=>{if(isMiz()&&['1','2'].includes(e.target.value))chooseStation('mizusawa'+e.target.value);else syncStationControls()};
 $('uedaMelody').onchange=e=>{stopPreview();uedaMelodyChoice=Number(e.target.value)===1?1:0;syncMelodies()};
 $('melodyInput').onchange=e=>{
  let f=e.target.files[0];if(!f||!stationProfile().custom)return;
@@ -1357,7 +1412,7 @@ $('previewMelody').onclick=()=>{
  a.onended=()=>{if(previewAudio===a)stopPreview()};
  a.play().then(()=>{if(previewAudio===a&&!a.paused)$('previewMelody').textContent='停止'}).catch(()=>{$('audioStatus').textContent='再生できないファイルです。'})
 };
-function soundMenu(){$('menu').style.display='none';$('pause').style.display='none';$('audioMenu').style.display='flex';$('audioStatus').textContent='';$('stationType').value=stationMode;syncMelodies()}
+function soundMenu(){$('menu').style.display='none';$('pause').style.display='none';$('audioMenu').style.display='flex';$('audioStatus').textContent='';syncStationControls();syncMelodies()}
 $('audioOpen').onclick=soundMenu;
 $('audioBack').onclick=()=>{stopPreview();$('audioMenu').style.display='none';$('menu').style.display='flex'};
 const playFailures=new WeakMap();
@@ -2204,7 +2259,7 @@ function render(){let w=Math.floor(C.clientWidth*Math.min(devicePixelRatio,1.35)
   draw(lampOff,stationMode==='ueda'?2.45:-7.15,4.28,-10.08,Math.PI);draw(cueOff,stationMode==='ueda'?1.82:-7.78,4.235,-10.059,Math.PI);
  }
  if(t){renderTrain(t,now);renderPeople(t,now)}else{let demo={n:carCount(),phase:'stopped',offset:0,door:0,crew:'middle',openAt:Infinity,service:{empty:false}};renderTrain(demo,0)}
- drawNightHeadlight(t);drawBoard(vp);if(isMiz())drawMizSigns(vp);
+ if(isMiz())drawMizRoomGlass();drawNightHeadlight(t);drawBoard(vp);if(isMiz())drawMizSigns(vp);
  if(flagPosition>.015&&running){gl.clear(gl.DEPTH_BUFFER_BIT);let e=[0,0,0];useScene(mul(proj,view(e,0,0)),e,1);draw(nightScene()?lanternMesh:flagMesh,0,-(1-flagPosition)*1.1,0)}
 }
 function frame(ts){let dt=Math.min(3,Math.max(0,(ts-lastFrame)/1000));lastFrame=ts;if(running&&!paused){if(keys.has('ArrowLeft'))yaw+=dt*1.25;if(keys.has('ArrowRight'))yaw-=dt*1.25;if(keys.has('ArrowUp'))pitch=clamp(pitch+dt*.9,-1.1,1.1);if(keys.has('ArrowDown'))pitch=clamp(pitch-dt*.9,-1.1,1.1);for(let left=dt;left>1e-6;){let step=Math.min(.10,left);advance(step);left-=step}}flagPosition+=((flag?1:0)-flagPosition)*Math.min(1,dt*10);if(noticeUntil&&ts>noticeUntil){$('notice').style.opacity='0';noticeUntil=0}render();requestAnimationFrame(frame)}
@@ -2222,10 +2277,10 @@ document.addEventListener('keydown',e=>{if(!running){if(e.code==='Escape'&&$('au
 document.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyN')setSignal(false);if(e.code==='KeyM')setFlag(false)});
 window.addEventListener('blur',()=>{keys.clear();setSignal(false);setFlag(false)});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running)pause()});
-if(location.search.includes('test=1'))window.demoTest={state:()=>({time:sim?.time,ambientCrowd:sim?.ambientCrowd,train:sim?.train,next:sim?.next,nextTrain:sim?.nextTrain,afterEmpty:sim?.afterEmpty,signal,bell,flag,paused,mode,announceDue,announceActive,melodyVolume:melodyAudio?.volume}),advance:(n)=>{for(let i=0;i<Math.round(n*10);i++)advance(.1)},start,skipTime,setSignal,render,setYaw:(y,p=0)=>{yaw=y;pitch=p},setInitialYaw:()=>{yaw=initialYaw();pitch=defaultPitch},projectCar:(index,offset)=>{let z=carCenter(index,carCount())+offset,x=trainX+(isOmiya()?omiyaCurve(z):0),e=isOmiya()?[eye[0],eye[1],-eye[2]]:eye;z*=isOmiya()?-1:1;let vp=mul(perspective(Math.PI/3.05,1.6,.2,900),view(e,yaw,pitch));return(vp[0]*x+vp[4]*2.5+vp[8]*z+vp[12])/(vp[3]*x+vp[7]*2.5+vp[11]*z+vp[15])},omiyaSignalState:()=>omiyaIndicatorState(sim?.train&&sim.time>=sim.train.repeaterOn&&(sim.train.departAt===null||sim.time<sim.train.departAt+15),signal),omiyaSignalLayout:()=>({sites:omiyaSignalSites.map(([x,z])=>[omiyaX(x),-z]),spacing:OMIYA_SIGNAL_SPACING,cueOffset:OMIYA_CUE_X,boardZ:-omiyaBoardZ,roomZ:-omiyaRoomZ,standZ:-eye[2],height:OMIYA_SIGNAL_Y}),omiyaLayout:()=>({roomX:omiyaX(omiyaRoomX),roomZ:-omiyaRoomZ,standX:eye[0],standZ:-eye[2],stairs:omiyaStairLayout,columns:omiyaColZ,width:omiyaX(21.5)-omiyaX(12.15),colX:[omiyaX(12.15+OMIYA_COLUMN_A),omiyaX(12.15+OMIYA_COLUMN_B)],edges:[omiyaX(12.15),omiyaX(21.5)]}),setBell,setFlag,flagView:()=>{flagPosition=1},forceService:(empty)=>{sim.train=buildTrain(sim.train.arr,sim.time,empty?{name:'回送',type:'回送',dest:'―',seat:'―',empty:true}:{name:'やまびこ54号',type:'やまびこ',dest:'東京',seat:'1～3号車',empty:false})},endAnnounce:()=>announceAudio?.onended(),build:(m,type)=>{mode=m;return buildTrain(500,400,serviceFor(type||(isOmiya()?'はくたか':'やまびこ')))},makeService,guideCommand,waitingPosition,initWaiting,forceType:type=>{sim.train=buildTrain(sim.train.arr,sim.time,serviceFor(type));initWaiting(sim.train,sim.time)},forceNext:type=>{sim.next={arr:sim.train.arr+sim.interval,service:serviceFor(type)};sim.nextTrain=null;sim.afterEmpty=null},setMode:m=>{mode=m;syncModeMenu(true)},mizLayout:()=>({limits:mizLimits(),stairs:mizStairs(),stand:mizStand(),standD:MIZ_STAND_D,rooms:[{type:'waiting',d:MIZ_WAIT_D,z:mizZ(MIZ_WAIT_D),length:MIZ_WAIT_LEN},{type:'existing',d:MIZ_BOX_D,z:mizZ(MIZ_BOX_D),length:MIZ_BOX_LEN}],lift:null,boards:mizBoardPositions(),boardD:MIZ_BOARD_DISTANCES.slice(),night:nightScene(),doors:mizGateDoors.slice(),down:mizDown(),roofSouth:125,roofNorth:300}),mizModelTest:()=>({world:makeMizWorld(),gates:makeMizGates(),boards:mizBoardBuffer(),transform:mizDown()?[15.4,0,25,Math.PI]:[0,0,0,0]}),schoolStaffPositions,carLayout:()=>Array.from({length:carCount()},(_,i)=>({i,car:carNumberAtIndex(i),z:carCenter(i),doors:slotsFor(i).map(d=>carCenter(i)+d)})),selectedMelody,selectedAnnouncement,selectedArrival,enteredMizCars,nightHeadlightInfo,arrivalAudioState:()=>({src:arrivalAudio?.src,paused:arrivalAudio?.paused,at:sim?.train?.arrivalAnnouncedAt,cars:sim?.train?.arrivalAnnouncedCars}),pause,resume,end,gateCommand,gateValue,gateReady,gateAudioState:()=>({open:gateAudioOpen?.src,close:gateAudioClose?.src,openPaused:gateAudioOpen?.paused,closePaused:gateAudioClose?.paused,start:sim?.gate?.start,duration:sim?.gate?.duration}),stairRoute,nearestStair,waitingPosition,passengerPosition,attemptCue,reopenTrain,signalTap,arrivalJitter,waitingCount,groupProbability,groupSize,setStation:chooseStation,station:()=>stationMode,eye:()=>eye.slice(),gateMeshInfo:()=>({keys:Object.keys(makeGates()),gap:GATE_GAP,travel:GATE_SLIDE,doors:gateDoors.slice()}),transferPosition,audioState:()=>({melody:melodyAudio?.src,announce:announceAudio?.src,railPaused:railAudio?.roll.paused,railVolume:railAudio?.roll.volume,railIdleVolume:railAudio?.idle.volume,melodyPaused:melodyAudio?.paused,announcePaused:announceAudio?.paused,signalPaused:cueAudio?.paused,contextState:ac?.state}),forceRadio:()=>{let t=sim.train;t.radioAt=t.dep-20;t.radioCount=1;t.radioSent=false;let p=makePassenger('late',-8.74,t.radioAt+35,0,6);p.start=t.radioAt+7;p.end=t.radioAt+35;p.duration=p.end-p.start;t.people.push(p);t.finish=Math.max(t.finish,p.end)}};
+if(location.search.includes('test=1'))window.demoTest={state:()=>({time:sim?.time,ambientCrowd:sim?.ambientCrowd,train:sim?.train,next:sim?.next,nextTrain:sim?.nextTrain,afterEmpty:sim?.afterEmpty,signal,bell,flag,paused,mode,announceDue,announceActive,melodyVolume:melodyAudio?.volume}),advance:(n)=>{for(let i=0;i<Math.round(n*10);i++)advance(.1)},start,skipTime,setSignal,render,setYaw:(y,p=0)=>{yaw=y;pitch=p},setInitialYaw:()=>{yaw=initialYaw();pitch=defaultPitch},projectCar:(index,offset)=>{let z=carCenter(index,carCount())+offset,x=trainX+(isOmiya()?omiyaCurve(z):0),e=isOmiya()?[eye[0],eye[1],-eye[2]]:eye;z*=isOmiya()?-1:1;let vp=mul(perspective(Math.PI/3.05,1.6,.2,900),view(e,yaw,pitch));return(vp[0]*x+vp[4]*2.5+vp[8]*z+vp[12])/(vp[3]*x+vp[7]*2.5+vp[11]*z+vp[15])},omiyaSignalState:()=>omiyaIndicatorState(sim?.train&&sim.time>=sim.train.repeaterOn&&(sim.train.departAt===null||sim.time<sim.train.departAt+15),signal),omiyaSignalLayout:()=>({sites:omiyaSignalSites.map(([x,z])=>[omiyaX(x),-z]),spacing:OMIYA_SIGNAL_SPACING,cueOffset:OMIYA_CUE_X,boardZ:-omiyaBoardZ,roomZ:-omiyaRoomZ,standZ:-eye[2],height:OMIYA_SIGNAL_Y}),omiyaLayout:()=>({roomX:omiyaX(omiyaRoomX),roomZ:-omiyaRoomZ,standX:eye[0],standZ:-eye[2],stairs:omiyaStairLayout,columns:omiyaColZ,width:omiyaX(21.5)-omiyaX(12.15),colX:[omiyaX(12.15+OMIYA_COLUMN_A),omiyaX(12.15+OMIYA_COLUMN_B)],edges:[omiyaX(12.15),omiyaX(21.5)]}),setBell,setFlag,flagView:()=>{flagPosition=1},forceService:(empty)=>{sim.train=buildTrain(sim.train.arr,sim.time,empty?{name:'回送',type:'回送',dest:'―',seat:'―',empty:true}:{name:'やまびこ54号',type:'やまびこ',dest:'東京',seat:'1～3号車',empty:false})},endAnnounce:()=>announceAudio?.onended(),build:(m,type)=>{mode=m;return buildTrain(500,400,serviceFor(type||(isOmiya()?'はくたか':'やまびこ')))},makeService,guideCommand,waitingPosition,initWaiting,forceType:type=>{sim.train=buildTrain(sim.train.arr,sim.time,serviceFor(type));initWaiting(sim.train,sim.time)},forceNext:type=>{sim.next={arr:sim.train.arr+sim.interval,service:serviceFor(type)};sim.nextTrain=null;sim.afterEmpty=null},setMode:m=>{mode=m;syncModeMenu(true)},mizLayout:()=>({limits:mizLimits(),stairs:mizStairs(),stand:mizStand(),standD:MIZ_STAND_D,rooms:[{type:'waiting',d:MIZ_WAIT_D,z:mizZ(MIZ_WAIT_D),length:MIZ_WAIT_LEN},{type:'existing',d:MIZ_BOX_D,z:mizZ(MIZ_BOX_D),length:MIZ_BOX_LEN}],lift:null,boards:mizBoardPositions(),boardD:MIZ_BOARD_DISTANCES.slice(),night:nightScene(),doors:mizGateDoors.slice(),down:mizDown(),roofSouth:125,roofNorth:300}),mizModelTest:()=>({world:makeMizWorld(),glass:mizRoomGlass,gates:makeMizGates(),boards:mizBoardBuffer(),transform:mizDown()?[15.4,0,25,Math.PI]:[0,0,0,0]}),schoolStaffPositions,carLayout:()=>Array.from({length:carCount()},(_,i)=>({i,car:carNumberAtIndex(i),z:carCenter(i),doors:slotsFor(i).map(d=>carCenter(i)+d)})),selectedMelody,selectedAnnouncement,selectedArrival,enteredMizCars,nightHeadlightInfo,arrivalAudioState:()=>({src:arrivalAudio?.src,paused:arrivalAudio?.paused,at:sim?.train?.arrivalAnnouncedAt,cars:sim?.train?.arrivalAnnouncedCars}),pause,resume,end,gateCommand,gateValue,gateReady,gateAudioState:()=>({open:gateAudioOpen?.src,close:gateAudioClose?.src,openPaused:gateAudioOpen?.paused,closePaused:gateAudioClose?.paused,start:sim?.gate?.start,duration:sim?.gate?.duration}),stairRoute,nearestStair,waitingPosition,passengerPosition,attemptCue,reopenTrain,signalTap,arrivalJitter,waitingCount,groupProbability,groupSize,setStation:chooseStation,station:()=>stationMode,eye:()=>eye.slice(),gateMeshInfo:()=>({keys:Object.keys(makeGates()),gap:GATE_GAP,travel:GATE_SLIDE,doors:gateDoors.slice()}),transferPosition,audioState:()=>({melody:melodyAudio?.src,announce:announceAudio?.src,railPaused:railAudio?.roll.paused,railVolume:railAudio?.roll.volume,railIdleVolume:railAudio?.idle.volume,melodyPaused:melodyAudio?.paused,announcePaused:announceAudio?.paused,signalPaused:cueAudio?.paused,contextState:ac?.state}),forceRadio:()=>{let t=sim.train;t.radioAt=t.dep-20;t.radioCount=1;t.radioSent=false;let p=makePassenger('late',-8.74,t.radioAt+35,0,6);p.start=t.radioAt+7;p.end=t.radioAt+35;p.duration=p.end-p.start;t.people.push(p);t.finish=Math.max(t.finish,p.end)}};
 const localNow=new Date();
 $('startTime').value=[localNow.getHours(),localNow.getMinutes(),localNow.getSeconds()].map(n=>String(n).padStart(2,'0')).join(':');
-initAudio();prepareRailAudio();syncMelodies();
+initAudio();prepareRailAudio();syncStationControls();syncMelodies();
 requestAnimationFrame(frame);
 })()
 
