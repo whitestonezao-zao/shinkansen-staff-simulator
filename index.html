@@ -18,7 +18,7 @@
 <body>
 <canvas id="world" aria-label="3D新幹線ホーム"></canvas>
 <div id="hud"><div class="hud-schedule" id="schedule">12:01:00-12:01:45</div><div class="hud-clock" id="clock">12:00:00</div><div id="trainInfo"><b id="serviceName"></b><span id="freeSeats"></span><span id="schoolInfo" style="display:none"></span><span id="schoolRadio" style="display:none"></span><button id="guideButton" style="display:none">指定席誘導（I）</button></div><div id="cross"></div><div id="notice"></div><div id="radio"><small>無線連絡</small><span id="radioText"></span><div class="radio-dir"><b id="radioArrow">↑</b><span id="radioDirection">階段から</span></div></div><div id="hint"><kbd>マウス</kbd> 視点　 <kbd>B</kbd> メロディー　 <kbd>N</kbd> 乗降終了合図・3連打で再開扉　 <span id="gateKeys" style="display:none"><kbd>O</kbd> 柵開　 <kbd>P</kbd> 柵閉　 </span><kbd>M</kbd> <span id="flagHint">赤旗</span>　 <kbd>T</kbd> 時間スキップ　 <kbd>Esc</kbd> メニュー</div></div>
-<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">改良デモ版 v29</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">赤旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
+<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">改良デモ版 v30</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">赤旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
 <div class="overlay" id="pause"><div class="panel"><h2>一時停止</h2><button class="primary" id="resume">勤務に戻る</button><button class="secondary" id="skip">次の列車までスキップ</button><button class="secondary" id="end">勤務終了</button></div></div>
 <div class="overlay" id="audioMenu" style="display:none"><div class="panel"><h2>設定</h2>
 <div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="ichinoseki">一ノ関</option><option value="ueda">上田</option><option value="omiya">大宮</option><option value="mizusawa">水沢江刺</option></select></div>
@@ -242,6 +242,7 @@ const mizStairs=()=>mizCanonicalStairs().map(st=>mizDown()?{...st,z:25-st.z,dir:
 const mizFixedAnchor=()=>mizZ(132);
 const mizStand=()=>mizZ(MIZ_STAND_D);
 const mizBoardPositions=()=>MIZ_BOARD_DISTANCES.map(mizZ);
+const MIZ_REPEATER_Y=3.83,MIZ_CUE_Y=3.785,MIZ_SIGNAL_ARM_Y=4.20,MIZ_SIGNAL_POST_X=13.94;
 const MIZ_BOARD_X=15.96,MIZ_BOARD_Y=4.47,MIZ_BOARD_W=3.0,MIZ_BOARD_H=.91,MIZ_TRACK_X=13.69,MIZ_TRACK_W=1.46,MIZ_TRACK_H=.72;
 // Along-track shift is expressed in the active train's direction, including
 // on the opposite platform's movable gate leaves.
@@ -409,10 +410,18 @@ function makeMizWorld(){
   for(let d of [49,101,210,276,350])for(let j=-1;j<=1;j++){
    let z=mizCanonicalZ(d)+j*.55;B(X(16.83),1.58,z,.48,.085,.49,'#9ba3a5',5);B(X(17.05),1.81,z,.09,.50,.49,'#939da0',5);B(X(16.83),1.35,z,.10,.40,.10,'#818985',5)
   }
-  // Repeater / square lamp housings on local forward side.
+  // Platform-mounted inverted-L bracket: post just behind the safety barrier,
+  // cross-arm extends toward the track. Both lamps hang from this single arm.
   let sig=mizCanonicalZ(MIZ_STAND_D)+(p===1?10:-10),turn=p===1?1:-1;
-  for(let x of [12.95,13.58])B(X(x),5.23,sig,.075,1.43,.075,'#b9bdb4',5);
-  let rx=X(12.95),y=4.28;
+  const post=X(MIZ_SIGNAL_POST_X),armY=MIZ_SIGNAL_ARM_Y,armEnd=X(12.70),mount='#bfc4bd';
+  m.cyl(post,(1.13+armY)/2,sig,.063,armY-1.13,mount,'y',16,.063,true,5);
+  B(post,1.155,sig,.20,.055,.20,'#89938e',5);
+  m.cyl(post,armY,sig,.068,.10,mount,'y',16,.068,true,5);
+  m.cyl((post+armEnd)/2,armY,sig,.057,Math.abs(post-armEnd),mount,'x',16,.057,true,5);
+  for(let [x,y] of [[12.95,MIZ_REPEATER_Y],[13.58,MIZ_CUE_Y]]){
+   let top=y+.20;B(X(x),(armY+top)/2,sig,.075,armY-top,.075,mount,5);
+  }
+  let rx=X(12.95),y=MIZ_REPEATER_Y;
   m.cyl(rx,y,sig+.055*turn,.225,.25,'#d4d7cf','z',32,.225,false,5);
   m.cyl(rx,y,sig+.19*turn,.223,.035,'#b4b9b6','z',32,.223,true,5);
   m.cyl(rx,y,sig-.137*turn,.223,.09,'#d9ddd7','z',36,.223,false,5);
@@ -422,8 +431,8 @@ function makeMizWorld(){
    let za=sig-turn*(.19+.16*Math.max(0,Math.sin(a))),zb=sig-turn*(.19+.16*Math.max(0,Math.sin(b)));
    m.quad([rx+r*Math.cos(a),y+r*Math.sin(a),sig-.17*turn],[rx+r*Math.cos(b),y+r*Math.sin(b),sig-.17*turn],[rx+r*Math.cos(b),y+r*Math.sin(b),zb],[rx+r*Math.cos(a),y+r*Math.sin(a),za],'#292f30',0)
   }
-  B(X(13.58),4.235,sig,.40,.42,.28,'#41484a',5);
-  B(X(13.58),4.46,sig-.115*turn,.43,.06,.20,'#303738',5);
+  B(X(13.58),MIZ_CUE_Y,sig,.40,.42,.28,'#41484a',5);
+  B(X(13.58),MIZ_CUE_Y+.225,sig-.115*turn,.43,.06,.20,'#303738',5);
   // Track number and station sign (geometry plus text face created below).
   for(let dz of [-40,0,40]){
    let z=mizCanonicalZ(132)+dz;B(X(17.44),3.76,z,.13,.64,2.8,'#e0e3da',6);B(X(17.35),3.68,z,.08,.095,2.68,'#6ba55d',6)
@@ -1888,7 +1897,7 @@ function addSchoolGroups(t,cars){
  let r=Math.random(),num=r<.60?0:r<.95?1:2;
  let pool=cars.filter(c=>c.capacity===98),key=mizDown()?'a':'b',kind=mizDown()?'alight':'board';
  for(let i=0;i<num;i++){
-  let c=pool.splice(ri(0,pool.length-1),1)[0],n=ri(80,98),teacherN=ri(3,5),both=Math.random()<.20;
+  let c=pool.splice(ri(0,pool.length-1),1)[0],n=ri(80,98),teacherN=ri(3,5),both=Math.random()<(kind==='board'?.80:.20);
   c[key]=Math.min(c[key],98-n)+n;
   let ns=both?[Math.round(n*rand(.40,.60)),0]:Math.random()<.5?[n,0]:[0,n];if(both)ns[1]=n-ns[0];
   let g={id:i,car:c.car,n,kind,teacherN,both,counts:ns,passengers:[],reported:false,speedFactor:rand(.44,.56),uniform:ri(0,1),door:c.slots[ns[0]>=ns[1]?0:1].z};
@@ -2306,7 +2315,7 @@ function renderPeople(t,now){
  if(t.guideStarted)for(let g of t.guideGroups){if(!g.staffPath||t.flowTime>=g.end)continue;let q=pathPoint(g.staffPath,t.flowTime);if(q)draw(staff,omiyaX(q.x)+omiyaCurve(q.z),1.125+PLATFORM_RISE,q.z,q.rot+omiyaAngle(q.z))}
 }
 function render(){let w=Math.floor(C.clientWidth*Math.min(devicePixelRatio,1.35)),h=Math.floor(C.clientHeight*Math.min(devicePixelRatio,1.35));if(C.width!==w||C.height!==h){C.width=w;C.height=h}gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let proj=perspective(Math.PI/3.05,w/Math.max(h,1),.20,900),worldEye=isOmiya()?[eye[0],eye[1],-eye[2]]:eye,vp=mul(proj,view(worldEye,yaw,pitch));useScene(vp,worldEye);draw(sky,eye[0],0,eye[2]);if(isOmiya())draw(makeOmiyaWorld());else if(stationMode==='ueda'){let w=makeUedaWorld();draw(w.station);draw(w.portals);drawGates()}else if(isMiz()){drawMizShared(makeMizWorld());drawGates()}else{draw(station);if(stationMode==='ichinoseki')draw(enclosedStation);else draw(openPortals);}let t=sim?.train,now=sim?.time??0;let active=t&&now>=t.repeaterOn&&(t.departAt===null||now<t.departAt+15);
- if(isOmiya())drawOmiyaIndicators(active,signal);else if(isMiz()){let z=mizStand()+10;draw(active?lampOn:lampOff,12.95,4.28+PLATFORM_RISE,z-.16);draw(signal?cueOn:cueOff,13.58,4.235+PLATFORM_RISE,z-.16);let oz=mizStand()-10;draw(lampOff,2.45,4.28+PLATFORM_RISE,oz+.16,Math.PI);draw(cueOff,1.82,4.235+PLATFORM_RISE,oz+.16,Math.PI)}else{
+ if(isOmiya())drawOmiyaIndicators(active,signal);else if(isMiz()){let z=mizStand()+10;draw(active?lampOn:lampOff,12.95,MIZ_REPEATER_Y+PLATFORM_RISE,z-.16);draw(signal?cueOn:cueOff,13.58,MIZ_CUE_Y+PLATFORM_RISE,z-.16);let oz=mizStand()-10;draw(lampOff,2.45,MIZ_REPEATER_Y+PLATFORM_RISE,oz+.16,Math.PI);draw(cueOff,1.82,MIZ_CUE_Y+PLATFORM_RISE,oz+.16,Math.PI)}else{
   draw(active?lampOn:lampOff,12.95,4.28+PLATFORM_RISE,10.08);draw(signal?cueOn:cueOff,13.58,4.235+PLATFORM_RISE,10.059);
   draw(lampOff,stationMode==='ueda'?2.45:-7.15,4.28+PLATFORM_RISE,-10.08,Math.PI);draw(cueOff,stationMode==='ueda'?1.82:-7.78,4.235+PLATFORM_RISE,-10.059,Math.PI);
  }
