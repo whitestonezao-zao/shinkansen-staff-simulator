@@ -35,10 +35,10 @@
 <body>
 <canvas id="world" aria-label="3D新幹線ホーム"></canvas>
 <div id="hud"><div class="hud-schedule" id="schedule">12:01:00-12:01:45</div><div class="hud-clock" id="clock">12:00:00</div><div id="gateStatus" style="display:none"></div><div id="bellLamp" title="メロディースイッチ" style="display:none"></div><div id="trainInfo"><b id="serviceName"></b><span id="freeSeats"></span><span id="schoolInfo" style="display:none"></span><span id="schoolRadio" style="display:none"></span><button id="guideButton" style="display:none">指定席誘導（I）</button></div><div id="ngTracks" style="display:none"><span id="ng13"></span><span id="ng14"></span></div><div id="cross"></div><div id="notice"></div><div id="radio"><small>無線連絡</small><span id="radioText"></span><div class="radio-dir"><b id="radioArrow">↑</b><span id="radioDirection">階段から</span></div></div><div id="hint"><span id="nagKeys" style="display:none"><kbd>WASD</kbd> 移動　 <kbd>U</kbd> 清掃時閉扉　 </span><kbd>WASD</kbd> 移動　 <kbd>マウス</kbd> 視点　 <kbd>B</kbd> メロディー　 <kbd>N</kbd> 乗降終了合図・3連打で再開扉　 <span id="gateKeys" style="display:none"><kbd>O</kbd> 柵開　 <kbd>P</kbd> 柵閉　 </span><kbd>M</kbd> <span id="flagHint">フライ旗</span>　 <kbd>T</kbd> 時間スキップ　 <kbd>Esc</kbd> メニュー</div></div>
-<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">v3.1</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="ski" style="display:none">スキーシーズン</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><button class="secondary" id="infoOpen">ゲーム情報</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">フライ旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
+<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">v3.4</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="ski" style="display:none">スキーシーズン</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><button class="secondary" id="infoOpen">ゲーム情報</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">フライ旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
 <div class="overlay" id="pause"><div class="panel"><h2>一時停止</h2><button class="primary" id="resume">勤務に戻る</button><button class="secondary" id="skip">次の列車までスキップ</button><button class="secondary" id="end">勤務終了</button></div></div>
 <div class="overlay" id="audioMenu" style="display:none"><div class="panel"><h2>設定</h2>
-<div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="omiya">大宮</option><option value="ichinoseki">一ノ関</option><option value="mizusawa">水沢江刺</option><option value="hanamaki">新花巻</option><option value="iiyama">飯山</option><option value="nagano">長野</option><option value="ueda">上田</option></select></div>
+<div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="omiya">大宮</option><option value="ichinoseki">一ノ関</option><option value="mizusawa">水沢江刺</option><option value="hanamaki">新花巻</option><option value="ueda">上田</option><option value="nagano">長野</option><option value="iiyama">飯山</option></select></div>
 <div class="field"><label>発車メロディ</label><div id="melodyName">デフォルト</div><select id="uedaMelody" style="display:none"><option value="0">JRE-IKST-105-02</option><option value="1">JR-SH1-1</option></select></div>
 <div id="customAudio"><div class="field"><label for="melodyInput">音源を選択</label><input id="melodyInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac"></div>
 <button class="secondary" id="defaultMelody">デフォルトに戻す</button></div>
@@ -48,7 +48,7 @@
 
 <div class="overlay" id="infoMenu" style="display:none">
  <div class="panel info-panel" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
-  <div class="info-head"><h2 id="infoTitle">ゲーム情報</h2><p class="sub">新幹線駅員シミュレーター　v3.1</p></div>
+  <div class="info-head"><h2 id="infoTitle">ゲーム情報</h2><p class="sub">新幹線駅員シミュレーター　v3.4</p></div>
   <div class="info-tabs" role="tablist" aria-label="ゲーム情報の項目">
    <button class="secondary active" id="infoAboutTab" role="tab" aria-controls="infoAbout" aria-selected="true">ゲームについて</button>
    <button class="secondary" id="infoHistoryTab" role="tab" aria-controls="infoHistory" aria-selected="false">アップデート履歴</button>
@@ -74,11 +74,11 @@
    <div class="info-station"><h4>デフォルト駅</h4><p>架空駅です。発車メロディの音源を自前の音源に変更できます。</p></div>
    <div class="info-station"><h4>大宮</h4><p>所定60秒停車です。最繁忙期モードでははくたかやときで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。</p></div>
    <div class="info-station"><h4>一ノ関</h4><p>所定45秒停車です。一定確率で待避が発生します。</p></div>
-   <div class="info-station"><h4>水沢江刺</h4><p>所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。（画面上部に団体の有無が表示されます。）</p></div>
-   <div class="info-station"><h4>新花巻</h4><p>所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。（画面上部に団体の有無が表示されます。）当駅は立川式のため右上にランプが表示されます。点灯中はスイッチがONの状態となります。</p></div>
-   <div class="info-station"><h4>飯山</h4><p>所定45秒停車です。通常期モード・スキーシーズンモードでは一定確率で団体乗降があります。</p></div>
-   <div class="info-station"><h4>長野</h4><p>所定120秒停車です。最繁忙期モードでははくたかやときで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホームを移動して島の両番線を取り扱ってください。</p></div>
+   <div class="info-station"><h4>水沢江刺</h4><p>所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。</p></div>
+   <div class="info-station"><h4>新花巻</h4><p>所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。当駅は立川式のため右上にランプが表示されます。点灯中はスイッチがONの状態となります。</p></div>
    <div class="info-station"><h4>上田</h4><p>所定45秒停車です。一定確率で団体乗降があります。発車メロディはJR-SH1-1に変更可能です。</p></div>
+   <div class="info-station"><h4>長野</h4><p>所定120秒停車です。最繁忙期モードでははくたかやときで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホームを移動して島の両番線を取り扱ってください。</p></div>
+   <div class="info-station"><h4>飯山</h4><p>所定45秒停車です。通常期モード・スキーシーズンモードでは一定確率で団体乗降があります。</p></div>
    <h3>その他イベント</h3>
    <p>大宮・長野を除く各駅は通常期などに低確率で客待ちが発生します。（矢印の方向から乗車。）無線連絡表示が消えたら乗車完了となります。</p>
    <p>一ノ関、新花巻、飯山、長野（あさまのみ）では低確率で在来線からの乗り換え待ちが発生します。客待ちと挙動は同じです。</p>
@@ -91,14 +91,17 @@
     <tr><td>一ノ関</td><td>35秒前～5秒前</td></tr>
     <tr><td>水沢江刺</td><td>30秒前～0秒前</td></tr>
     <tr><td>新花巻</td><td>30秒前</td></tr>
-    <tr><td>飯山</td><td>25秒前～10秒前</td></tr>
-    <tr><td>長野</td><td>45秒前～15秒前</td></tr>
     <tr><td>上田</td><td>35秒前～5秒前</td></tr>
+    <tr><td>長野</td><td>45秒前～15秒前</td></tr>
+    <tr><td>飯山</td><td>25秒前～10秒前</td></tr>
    </tbody></table>
    <h4>乗降終了合図</h4><p>5秒以上。合図中はフライ旗・カンテラを掲げる。</p>
    <h4>ホーム安全柵</h4><p>開扉：停車約10秒前<br>閉扉：発車直後</p>
   </div>
   <div class="info-body" id="infoHistory" role="tabpanel" aria-labelledby="infoHistoryTab" hidden>
+   <div class="info-history-row"><strong>v3.4</strong><span>長野の所定時刻・折り返し列車表示の変更</span></div>
+   <div class="info-history-row"><strong>v3.3</strong><span>長野のダイヤ・乗降客、移動操作の修正</span></div>
+   <div class="info-history-row"><strong>v3.2</strong><span>最繁忙期の乗降客増加・長野のレピーター改良</span></div>
    <div class="info-history-row"><strong>v3.1</strong><span>長野駅・夜間照明等の調整</span></div>
    <div class="info-history-row"><strong>v3.0</strong><span>長野駅追加</span></div>
    <div class="info-history-row"><strong>v2.3</strong><span>細かいバグの修正等</span></div>
@@ -2877,7 +2880,7 @@ function advance(dt){if(!sim||paused)return;if(isNagano())return ngAdvance(dt);s
  updateHUD();railUpdate(sim.train);
 }
 function gateStatus(){if(!hasGates()||!sim)return '';let g=sim.gate,v=gateValue();return g.target===1?(v>=.999?'開':'開動作中'):(v<=.001?'閉':'閉動作中')}
-function updateHUD(){if(!sim)return;if(isNagano())return ngHUD();let gsEl=$('gateStatus');gsEl.style.display=hasGates()?'block':'none';gsEl.textContent='ホーム柵：'+gateStatus();gsEl.dataset.state=gateStatus();updateTimeEquipment();$('clock').textContent=fmt(sim.time);let t=sim.train;$('schedule').textContent=fmt(t.arr)+'-'+fmt(t.dep);$('serviceName').textContent=t.service.name+(t.service.empty?'':' '+t.service.dest+'行');$('freeSeats').textContent=t.service.empty?'':t.service.seat==='全車指定席'?'全車指定席':'自由席 '+t.service.seat;let gs=t.schoolGroups||[];$('schoolInfo').style.display=gs.length?'block':'none';$('schoolInfo').textContent=gs.map(g=>'修学旅行団体 '+g.car+'号車 '+(g.kind==='board'?'乗車':'降車')+' '+g.n+'名').join('\n');let reports=gs.filter(g=>g.reported);$('schoolRadio').style.display=reports.length?'block':'none';$('schoolRadio').textContent=reports.map(g=>'無線：'+g.car+'号車、団体'+(g.kind==='board'?'乗車':'降車')+'終了です').join('\n');let g=$('guideButton');g.style.display=manualGuidance(t)?'block':'none';g.disabled=t.guidePhase!=='ready'||t.phase!=='stopped'||t.door<.999||!t.flowStarted||t.closeStart!==null||t.flowPaused;let guideTo=[5,7,9][t.guideStage];g.textContent=t.guidePhase==='done'?'指定席誘導完了':t.guidePhase==='moving'?guideTo+'号車まで指定席誘導中':t.guidePhase==='ready'?guideTo+'号車まで指定席誘導（I）':'指定席誘導（到着後）';updateBoard(t,sim.next)}
+function updateHUD(){if(!sim)return;if(isNagano())return ngHUD();let gsEl=$('gateStatus');gsEl.style.display=hasGates()?'block':'none';gsEl.textContent='ホーム柵：'+gateStatus();gsEl.dataset.state=gateStatus();updateTimeEquipment();$('clock').textContent=fmt(sim.time);let t=sim.train;$('schedule').textContent=fmt(t.arr)+'-'+fmt(t.dep);$('serviceName').textContent=t.service.name+(t.service.empty?'':' '+t.service.dest+'行');$('freeSeats').textContent=t.service.empty?'':t.service.seat==='全車指定席'?'全車指定席':'自由席 '+t.service.seat;let gs=t.schoolGroups||[];$('schoolInfo').style.display='none';$('schoolInfo').textContent=gs.map(g=>'修学旅行団体 '+g.car+'号車 '+(g.kind==='board'?'乗車':'降車')+' '+g.n+'名').join('\n');let reports=gs.filter(g=>g.reported);$('schoolRadio').style.display='none';$('schoolRadio').textContent=reports.map(g=>'無線：'+g.car+'号車、団体'+(g.kind==='board'?'乗車':'降車')+'終了です').join('\n');let g=$('guideButton');g.style.display=manualGuidance(t)?'block':'none';g.disabled=t.guidePhase!=='ready'||t.phase!=='stopped'||t.door<.999||!t.flowStarted||t.closeStart!==null||t.flowPaused;let guideTo=[5,7,9][t.guideStage];g.textContent=t.guidePhase==='done'?'指定席誘導完了':t.guidePhase==='moving'?guideTo+'号車まで指定席誘導中':t.guidePhase==='ready'?guideTo+'号車まで指定席誘導（I）':'指定席誘導（到着後）';updateBoard(t,sim.next)}
 function skipTime(){if(!sim)return false;if(isNagano())return ngSkip();let t=sim.train;if(t.phase==='waiting'){resetPA();let before=sim.time;sim.time=Math.max(sim.time,t.actual-t.approach);tickFans(t,sim.time-before,sim.time);t.flowTime=Math.min(t.flowStart??t.openAt,sim.time);populateActiveWaiting();tickOpposite(sim.time);updateHUD();return true}if(t.phase==='depart'){resetPA();let now=t.departAt+36;sim.time=now;prepareNext(now);sim.time=Math.max(now,sim.train.actual-sim.train.approach);tickFans(sim.train,sim.time-now,sim.time);sim.train.flowTime=Math.min(sim.train.flowStart??sim.train.openAt,sim.time);populateActiveWaiting();tickOpposite(sim.time);updateHUD();return true}notice('列車の取り扱い中はスキップできません');return false}
 function renderTrain(t,now){
  if(!t||t.phase==='waiting')return;
@@ -3413,7 +3416,14 @@ function ngWorldMake(){
   }
   for(let tr of Object.keys(NG_TRACK).map(Number).filter(n=>NG_TRACK[n].c===c)){
    let q=NG_TRACK[tr],x=q.x+q.s*2.6,z=NG_STAND+(tr===12?-9:9);
-   m.box(x,4.41,z,.45,.44,.26,'#555f60',5);m.box(x+q.s*.70,4.36,z,.35,.35,.24,'#555f60',5);
+   let turn=tr===12?-1:1,y=4.41;
+   m.cyl(x,y,z+.055*turn,.225,.25,'#d4d7cf','z',32,.225,false,5);
+   m.cyl(x,y,z+.19*turn,.223,.035,'#b4b9b6','z',32,.223,true,5);
+   m.cyl(x,y,z-.137*turn,.223,.09,'#d9ddd7','z',36,.223,false,5);
+   m.cyl(x,y,z-.149*turn,.205,.065,'#252b2a','z',36,.205,false,0);
+   for(let j=0;j<36;j++){let a=j*Math.PI*2/36,b=(j+1)*Math.PI*2/36,r=.225;let za=z-turn*(.19+.16*Math.max(0,Math.sin(a))),zb=z-turn*(.19+.16*Math.max(0,Math.sin(b)));m.quad([x+r*Math.cos(a),y+r*Math.sin(a),z-.17*turn],[x+r*Math.cos(b),y+r*Math.sin(b),z-.17*turn],[x+r*Math.cos(b),y+r*Math.sin(b),zb],[x+r*Math.cos(a),y+r*Math.sin(a),za],'#292f30',0)}
+   m.box(x+q.s*.70,4.36,z,.40,.42,.28,'#41484a',5);
+   m.box(x+q.s*.70,4.585,z-.115*turn,.43,.06,.20,'#303738',5);
    m.box(x+q.s*.38,4.66,z,1.18,.08,.10,'#707879',5);m.box(x+q.s*.38,4.96,z,.075,.53,.075,'#818786',5);
   }
  }
@@ -3496,7 +3506,7 @@ function ngJitter(type,op=false,md=mode){
  let r=Math.random();return r<.88?ri(-10,5):r<.94?ri(-20,-11):ri(6,20)
 }
 function ngMakeTrain(track,type,arr,number,md=mode){
- let q=NG_TRACK[track],service=ngService(type,track,number),jitter=ngJitter(type,track===12,md),dep=arr+(track===14?ri(40,60)*15:120),actual=arr+jitter;
+ let q=NG_TRACK[track],service=ngService(type,track,number),jitter=ngJitter(type,track===12,md),dep=arr+(track===14?ri(10,15)*60:120),actual=arr+jitter;
  let t={track,n:12,service,arrivalName:track===14?'あさま'+(number-1)+'号':service.name,arr,dep,actual,jitter,phase:'waiting',stage:'arrival',dir:track===13?1:-1,offset:0,speed:0,
   door:0,approach:42,openAt:actual+1.3,signalAt:track===14?dep-73:actual+rand(2,6),
   closeStart:null,closeAt:null,departAt:null,bell:false,signal:false,taps:[],paAt:null,paPlayed:false,sounds:{},played:{},
@@ -3525,6 +3535,7 @@ function ngTraffic(t){
    let total=t.md==='normal'?ri(0,premium?3:free?15:11):t.md==='busy'?ri(premium?2:free?16:8,premium?6:free?35:20):ri(premium?4:free?22:15,premium?9:free?42:31);
    let a=Math.round(total*(1-share)),b=total-a;
    if(t.track===14){a=Math.round(total*rand(.65,.95));b=Math.round(total*rand(.72,1.14))}
+   if(t.md==='peak'&&!premium){a=Math.round(a*1.65);b=Math.round(b*1.45)}
    return {d,a,b}
   });
  if(['normal','busy'].includes(t.md)&&Math.random()<.10){
@@ -3563,7 +3574,10 @@ function ngNewSchedule(n){
   if(!n.bag.length)n.bag=ngTypeBag();
   if(n.lastType==='あさま'&&n.bag[0]==='あさま'){let i=n.bag.findIndex(v=>v!=='あさま');if(i>=0)[n.bag[0],n.bag[i]]=[n.bag[i],n.bag[0]];else{n.bag.push(...ngTypeBag());let i=n.bag.findIndex(v=>v!=='あさま');[n.bag[0],n.bag[i]]=[n.bag[i],n.bag[0]]}}
   let type=n.bag.shift(),tr=type==='あさま'?14:13,num=n.numbers[type];n.numbers[type]+=2;
-  n.queue.push(ngMakeTrain(tr,type,n.nextArr,num));n.lastType=type;n.nextArr+=sim.interval;
+  let t=ngMakeTrain(tr,type,n.nextArr,num);
+   if(tr===14){let min=(n.lastExpressDep??-Infinity)+300;if(t.dep<min){let delta=min-t.dep;t.dep+=delta;t.signalAt+=delta;if(t.connection)t.connection.radioAt+=delta}n.lastAsamaDep=t.dep;}
+   else{let min=(n.lastAsamaDep??-Infinity)+300;if(t.dep<min){let delta=min-t.dep;t.arr+=delta;t.dep+=delta;t.actual+=delta;t.openAt+=delta;t.signalAt+=delta;n.nextArr+=delta}n.lastExpressDep=t.dep;}
+   n.queue.push(t);n.lastType=type;n.nextArr+=Math.ceil(sim.interval/60)*60;
  }
  while(n.queue.filter(t=>t.track===12).length<3){
   let type=n.oppType++%2?'かがやき':'はくたか',num=n.oppNumbers[type];n.oppNumbers[type]+=2;
@@ -3724,7 +3738,7 @@ function ngStart(){
  syncModeMenu(false);let int=Number($('interval').value);if(!Number.isFinite(int)||int<10||int>120||Math.abs(int*4-Math.round(int*4))>1e-7){$('interval').reportValidity();return}
  let [h,m,s=0]=($('startTime').value||'12:00').split(':').map(Number),now=h*3600+m*60+s;
  soundEnabled=$('soundOn').checked;if(soundEnabled){unlockAudio().catch(()=>{});let ctx=audioContext();if(ctx)for(let src of [NG_MELODY,NG_PA12,NG_PA13H,NG_PA13K,NG_PA14,SIGNAL_DATA,ROLL_DATA,IDLE_DATA])decodeSound(ctx,src).catch(()=>{})}resetPA();railAudio?.roll.pause();railAudio?.idle.pause();
- sim={time:now,interval:Math.round(int*4)*15,nag:{active:{11:null,12:null,13:null,14:null},queue:[],bag:[],lastType:null,nextArr:Math.ceil((now+68)/15)*15,nextOpp:Math.ceil((now+100)/15)*15,numbers:{かがやき:502,はくたか:552,あさま:602},oppNumbers:{かがやき:501,はくたか:551},oppType:0,lastDepart:null,cueTrain:null,ambient:[],forceConn:false}};
+ sim={time:now,interval:Math.round(int*4)*15,nag:{active:{11:null,12:null,13:null,14:null},queue:[],bag:[],lastType:null,nextArr:Math.ceil((now+68)/60)*60,nextOpp:Math.ceil((now+100)/60)*60,numbers:{かがやき:502,はくたか:552,あさま:602},oppNumbers:{かがやき:501,はくたか:551},oppType:0,lastDepart:null,cueTrain:null,ambient:[],forceConn:false}};
  let n=sim.nag;
  n.active[11]={track:11,n:12,service:ngService('あさま',11,601),arr:now,dep:now+600,actual:now,phase:'stopped',stage:'boarding',offset:0,door:1,speed:0,people:[],sounds:{},signalAt:Infinity};
  ngNewSchedule(n);ngActivate();n.started=true;ngMakeAmbient(n);ngBatchAmbient(n);ngWorldMake();getE7Models();
@@ -3786,16 +3800,16 @@ function ngEnd(){
 }
 function ngHUD(){
  if(!sim?.nag)return;let n=sim.nag,now=sim.time,tr=ngSelect(),t=ngUpcoming(tr);updateTimeEquipment();
- $('clock').textContent=fmt(now);$('gateStatus').style.display='none';$('schedule').textContent=t?tr+'番線　'+fmt(t.arr)+'-'+fmt(t.dep):tr+'番線';
+ $('clock').textContent=fmt(now);$('gateStatus').style.display='none';let inbound=t?.track===14&&['arrival','alighting','cleanClosing'].includes(t.stage);$('schedule').textContent=t?tr+'番線　'+(t.track===14?(inbound?'当駅止まり　'+fmt(t.arr):'当駅始発　'+fmt(t.dep)):fmt(t.arr)+'-'+fmt(t.dep)):tr+'番線';
  $('serviceName').textContent=t?(t.track===14&&['arrival','alighting','cleanClosing'].includes(t.stage)?t.arrivalName+' 長野止まり':t.service.name+' '+t.service.dest+'行'):'';
  let stage=t?.track===14?({arrival:'到着予定',alighting:'降車・清掃員乗車',cleanClosing:'清掃のため閉扉',cleaning:'車内清掃中',boarding:'乗車',closing:'発車待ち',depart:'発車'})[t.stage]:'';
  if(t?.stage==='cleaning'&&t.cleanRecall!==null&&now>=t.cleanRecall)stage='清掃員退出中（3・7号車）';
  $('freeSeats').textContent=t?(t.service.freeCount?'自由席 '+t.service.seat:'全車指定席')+(stage?'　｜　'+stage:''):'';
- $('schoolInfo').style.display=t?.group?'block':'none';$('schoolInfo').textContent=t?.group?'団体 '+t.group.car+'号車 '+t.group.n+'名 '+(t.group.kind==='board'?'乗車':'降車'):'';
+ $('schoolInfo').style.display='none';$('schoolInfo').textContent=t?.group?'団体 '+t.group.car+'号車 '+t.group.n+'名 '+(t.group.kind==='board'?'乗車':'降車'):'';
  $('schoolRadio').style.display='none';let b=$('guideButton');b.style.display=t?.guideEnabled?'block':'none';b.disabled=!t||t.phase!=='stopped'||t.stage!=='boarding'||t.door<.999||t.guideStage>=2||t.guideStage===1&&(t.guideMax<7||t.boardClock<t.guideReadyAt);
  b.textContent=!t||t.phase!=='stopped'||t.stage!=='boarding'||t.door<.999?'指定席誘導（到着後）':t.guideStage>0&&t.boardClock<t.guideReadyAt?(t.guideStage===1?5:7)+'号車まで指定席誘導中':t.guideStage===0?'5号車まで指定席誘導（I）':t.guideMax===7&&t.guideStage===1?'7号車まで指定席誘導（I）':'指定席誘導完了';
  for(let track of [13,14]){
-  let v=ngUpcoming(track),a=n.active[track];let el=$('ng'+track),label=v? v.service.name+'　'+fmt(v.dep).slice(0,5):'―';
+  let v=ngUpcoming(track),a=n.active[track];let el=$('ng'+track),arriving=v?.track===14&&['arrival','alighting','cleanClosing'].includes(v.stage),label=v?(arriving?v.arrivalName+'　当駅止まり　'+fmt(v.arr).slice(0,5):v.service.name+'　'+(track===14?'当駅始発　':'')+fmt(v.dep).slice(0,5)):'―';
   el.textContent=track+'番線　'+label+(a?.bell?'　♪':'')+(ngReadySignal(a,now)?'　●':'');el.classList.toggle('active',track===tr)
  }
  let c=n.active[14]?.connection;
@@ -3956,7 +3970,7 @@ function ngRender(){
  let n=sim?.nag,now=sim?.time||0;
  for(let tr of [11,12,13,14]){
   let q=NG_TRACK[tr],t=n?.active[tr],on=ngReadySignal(t,now),rot=tr===12?Math.PI:0,z=NG_STAND+(tr===12?-9:9);
-  draw(on?lampOn:lampOff,q.x+q.s*2.6,4.41,z-.17*(tr===12?-1:1),rot);
+  draw(on?lampOn:lampOff,q.x+q.s*2.6,4.41,z-.19*(tr===12?-1:1),rot);
   draw(t?.signal?cueOn:cueOff,q.x+q.s*3.3,4.36,z-.16*(tr===12?-1:1),rot);
   if(t)ngDrawTrain(t,now);
   if(t&&tr!==11)for(let p of t.people)ngDrawPerson(p,ngPPosition(p,t,now),now);
@@ -3990,7 +4004,7 @@ function render(){if(isNagano())return ngRender();let w=Math.floor(C.clientWidth
  if(flagPosition>.015&&running){gl.clear(gl.DEPTH_BUFFER_BIT);let e=[0,0,0];useScene(mul(proj,view(e,0,0)),e,1);draw(lanternScene()?lanternMesh:flagMesh,0,-(1-flagPosition)*1.1,0)}
 }
 let walkOrigin=null;
-function localWalk(dt){if(!walkOrigin)return;let v=Number(keys.has("KeyW"))-Number(keys.has("KeyS")),a=Number(keys.has("KeyD"))-Number(keys.has("KeyA"));if(!v&&!a)return;let l=Math.hypot(v,a);eye[2]=clamp(eye[2]+(Math.cos(yaw)*v+Math.sin(yaw)*a)*dt*1.4/l,walkOrigin[2]-1.2,walkOrigin[2]+1.2);eye[0]=clamp(eye[0]+(Math.sin(yaw)*v-Math.cos(yaw)*a)*dt*1.4/l,walkOrigin[0]-.08,walkOrigin[0]+.40);}
+function localWalk(dt){if(!walkOrigin)return;let v=Number(keys.has("KeyW"))-Number(keys.has("KeyS")),a=Number(keys.has("KeyD"))-Number(keys.has("KeyA"));if(!v&&!a)return;let l=Math.hypot(v,a);eye[2]=clamp(eye[2]+(isOmiya()?-1:1)*(Math.cos(yaw)*v+Math.sin(yaw)*a)*dt*1.4/l,walkOrigin[2]-1.2,walkOrigin[2]+1.2);eye[0]=clamp(eye[0]+(Math.sin(yaw)*v-Math.cos(yaw)*a)*dt*1.4/l,walkOrigin[0]-.08,Math.min(walkOrigin[0]+.40,isUeda()?GATE_X-.25:Infinity));}
 function frame(ts){let dt=Math.min(3,Math.max(0,(ts-lastFrame)/1000));lastFrame=ts;if(running&&!paused){if(keys.has('ArrowLeft'))yaw+=dt*1.25;if(keys.has('ArrowRight'))yaw-=dt*1.25;if(keys.has('ArrowUp'))pitch=clamp(pitch+dt*.9,-1.1,1.1);if(keys.has('ArrowDown'))pitch=clamp(pitch-dt*.9,-1.1,1.1);for(let left=dt;left>1e-6;){let step=Math.min(.10,left);if(!isNagano())localWalk(step);advance(step);left-=step}}flagPosition+=((flag?1:0)-flagPosition)*Math.min(1,dt*10);if(noticeUntil&&ts>noticeUntil){$('notice').style.opacity='0';noticeUntil=0}render();requestAnimationFrame(frame)}
 function start(){if(isNagano())return ngStart();$('nagKeys').style.display="none";$('ngTracks').style.display="none";syncModeMenu(false);let int=Number($('interval').value);if(!Number.isFinite(int)||int<(isOmiya()?2:1.5)||int>120||(isOmiya()?!Number.isInteger(int):Math.abs(int*4-Math.round(int*4))>1e-7)){$('interval').reportValidity();return}let [h,m,sec=0]=($('startTime').value||'12:00').split(':').map(Number),now=h*3600+m*60+sec;soundEnabled=$('soundOn').checked;initAudio();prepareArrivalAudio();if(soundEnabled)unlockAudio().catch(()=>{});resetPA();sim={time:now,interval:isOmiya()?int*60:Math.round(int*4)*15,train:null,next:null,serviceNumbers:{...(isOmiya()?OMIYA_NUMBERS:UP_NUMBERS),...(isMiz()&&mizDown()?{やまびこ:51}:(uedaDown()||isIiyama()&&mizDown())?{はくたか:551,あさま:601}:{})},exitPeople:[],ambientCrowd:makeAmbientCrowd(),fans:[],oppEvents:[],extraPassEvents:[],forceOppositePending:false,forceEvents:{},gate:{value:0,target:0,from:0,start:now,duration:0}};let first=makeService();while(first.empty)first=makeService();sim.train=makeScheduledTrain(ceilSlot(now+68),now,first);populateWaitingImmediately(sim.train);scheduleOpposite(sim.train);scheduleExtraPass(sim.train);spawnFans(sim.train);if(announceAudio.src!==selectedAnnouncement())announceAudio.src=selectedAnnouncement();sim.next={arr:nextArrival(sim.train),service:makeService()};running=true;paused=false;signal=false;flag=false;flagPosition=0;setupRailAudio();walkOrigin=eye.slice();yaw=initialYaw();pitch=defaultPitch;$('menu').style.display='none';$('pause').style.display='none';$('hud').style.display='block';$('radio').style.display='none';radioUntil=0;updateHUD();lock()}
 function lock(){if(C.requestPointerLock)try{let p=C.requestPointerLock();if(p?.catch)p.catch(()=>{})}catch(e){}}
