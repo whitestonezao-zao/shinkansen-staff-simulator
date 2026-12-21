@@ -18,7 +18,7 @@
 <body>
 <canvas id="world" aria-label="3D新幹線ホーム"></canvas>
 <div id="hud"><div class="hud-schedule" id="schedule">12:01:00-12:01:45</div><div class="hud-clock" id="clock">12:00:00</div><div id="bellLamp" title="メロディースイッチ" style="display:none"></div><div id="trainInfo"><b id="serviceName"></b><span id="freeSeats"></span><span id="schoolInfo" style="display:none"></span><span id="schoolRadio" style="display:none"></span><button id="guideButton" style="display:none">指定席誘導（I）</button></div><div id="cross"></div><div id="notice"></div><div id="radio"><small>無線連絡</small><span id="radioText"></span><div class="radio-dir"><b id="radioArrow">↑</b><span id="radioDirection">階段から</span></div></div><div id="hint"><kbd>マウス</kbd> 視点　 <kbd>B</kbd> メロディー　 <kbd>N</kbd> 乗降終了合図・3連打で再開扉　 <span id="gateKeys" style="display:none"><kbd>O</kbd> 柵開　 <kbd>P</kbd> 柵閉　 </span><kbd>M</kbd> <span id="flagHint">赤旗</span>　 <kbd>T</kbd> 時間スキップ　 <kbd>Esc</kbd> メニュー</div></div>
-<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">改良デモ版 v32</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">赤旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
+<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">改良デモ版 v32.1</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">赤旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
 <div class="overlay" id="pause"><div class="panel"><h2>一時停止</h2><button class="primary" id="resume">勤務に戻る</button><button class="secondary" id="skip">次の列車までスキップ</button><button class="secondary" id="end">勤務終了</button></div></div>
 <div class="overlay" id="audioMenu" style="display:none"><div class="panel"><h2>設定</h2>
 <div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="ichinoseki">一ノ関</option><option value="ueda">上田</option><option value="omiya">大宮</option><option value="mizusawa">水沢江刺</option><option value="hanamaki">新花巻</option></select></div>
@@ -31,7 +31,6 @@
 <div id="error"><h2>3D描画を開始できませんでした</h2><p>WebGLに対応したブラウザ（Edge・Chromeなど）で開き直してください。</p><pre id="errDetail"></pre></div>
 
 <script>
-
 
 (() => {
 'use strict';
@@ -1090,92 +1089,86 @@ function endCap(m,z){m.box(0,1.9,z,2.85,2.86,.08,'#485559',5);m.box(0,1.92,z+Mat
 // Measured side silhouette: nose tip stays rounded and broad, cab rises in two gentle stages.
 const frontLightPoints=[];
 function addNose(m,nose,start){
- // Front-reference cross sections: full cab shoulders, shallow waist and very broad elliptical nose.
- // q is distance from the body towards the coupler cover.
- const keys=[[0,1,.47,3.67],[.09,1,.47,3.66],[.19,.995,.48,3.62],[.27,.99,.49,3.48],[.34,.98,.5,3.33],[.42,.96,.52,3.03],[.50,.93,.54,2.65],[.58,.89,.57,2.35],[.65,.865,.61,2.23],[.73,.79,.65,2.24],[.81,.75,.68,2.25],[.86,.70,.69,2.22]];
- const smoothInterp=(q,k)=>{let j=0;while(j<keys.length-2&&q>keys[j+1][0])j++;let a=keys[j],b=keys[j+1],u=clamp((q-a[0])/(b[0]-a[0]),0,1),p=keys[Math.max(0,j-1)],n=keys[Math.min(keys.length-1,j+2)],m0=(b[k]-p[k])/(b[0]-p[0])*(b[0]-a[0]),m1=(n[k]-a[k])/(n[0]-a[0])*(b[0]-a[0]);return (2*u*u*u-3*u*u+1)*a[k]+(u*u*u-2*u*u+u)*m0+(-2*u*u*u+3*u*u)*b[k]+(u*u*u-u*u)*m1};
+ // One continuous shell with smoothly curved E5 white cheeks. No intersecting
+ // secondary lower shells: the white and teal surfaces share the same mesh.
+ const keys=[[0,1,.47,3.67],[.09,1,.47,3.66],[.19,.995,.48,3.62],[.27,.99,.49,3.48],[.34,.98,.50,3.33],[.42,.96,.52,3.03],[.50,.94,.54,2.65],[.58,.91,.57,2.35],[.65,.875,.61,2.23],[.73,.82,.65,2.24],[.81,.75,.68,2.25],[.86,.66,.69,2.22]];
+ const lerp=(a,b,f)=>a+(b-a)*f;
+ const cap=.86, tip=12.43;
  function profile(q){
-  if(q<=.86)return{w:smoothInterp(q,1),bottom:smoothInterp(q,2),top:smoothInterp(q,3),z:nose*(start+q*(12.43-start))};
-  // rounded ellipsoidal cap, not a conical taper; width remains large until close to the tip.
-  let t=clamp((q-.86)/.14,0,1),r=Math.sqrt(Math.max(.0000005,1-t*t)),cy=1.455+.08*smooth(t);
-  return{w:.70*r,bottom:cy-.765*r,top:cy+.765*r,z:nose*(start+q*(12.43-start))}
+  if(q>=cap){let t=clamp((q-cap)/(1-cap),0,1),r=Math.sqrt(Math.max(1e-9,1-t*t)),c=1.455+.04*smooth(t);return{w:.66*r,lo:c-.765*r,hi:c+.765*r,z:nose*(start+q*(tip-start))}}
+  let j=0;while(j<keys.length-2&&q>keys[j+1][0])j++;
+  let a=keys[j],b=keys[j+1],p=keys[Math.max(0,j-1)],n=keys[Math.min(keys.length-1,j+2)],f=clamp((q-a[0])/(b[0]-a[0]),0,1),d=b[0]-a[0];
+  const v=k=>{let m0=(b[k]-p[k])/(b[0]-p[0])*d,m1=j===keys.length-2?0:(n[k]-a[k])/(n[0]-a[0])*d;return(2*f**3-3*f*f+1)*a[k]+(f**3-2*f*f+f)*m0+(-2*f**3+3*f*f)*b[k]+(f**3-f*f)*m1};
+  return{w:v(1),lo:v(2),hi:v(3),z:nose*(start+q*(tip-start))}
  }
- function point(q,j){
-  let p=profile(q),[x,y]=section[j],blend=smooth((q-.20)/.51),yp=y;
-  // Pinstripe thins and disappears before the front cover, leaving a clean teal/white division.
-  if(Math.abs(y-2.075)<.001)yp=2.0+.075*(1-smooth((q-.57)/.24));
-  let cheek=Math.sin(Math.PI*smooth((q-.18)/.79));yp+=.37*cheek*Math.exp(-(((y-2.03)/.49)**2));
-  let v=clamp((yp-2.07)/1.60,-1,1),ellipse=Math.sign(x)*Math.sqrt(Math.max(0,1-v*v)),ox=x/1.69;
-  let shoulder=.14*Math.sin(Math.PI*smooth((q-.24)/.68))*Math.exp(-(((yp-1.70)/.43)**2))*Math.sign(x);return[1.69*p.w*(ox*(1-blend)+ellipse*blend)+shoulder,p.bottom+(yp-.47)/3.20*(p.top-p.bottom),p.z]
+ const ring=section.slice(19).concat([[0,.47]]),U=ring.length-1;
+ const angles=ring.map(([x,y])=>Math.atan2(x/1.69,(y-2.07)/1.60));
+ function halfAt(u){
+  u=clamp(u,0,U);let j=Math.min(U-1,Math.floor(u)),f=u-j;
+  const a=angles[j],b=angles[j+1],p=angles[Math.max(0,j-1)],n=angles[Math.min(U,j+2)];
+  // Keep the angle monotonic around the closely spaced pinstripe points.
+  const slope=(l,r)=>l*r<=0?0:2*l*r/(l+r);
+  const m0=j===0?b-a:slope(a-p,b-a),m1=j===U-1?b-a:slope(b-a,n-b);
+  const t=(2*f**3-3*f*f+1)*a+(f**3-2*f*f+f)*m0+(-2*f**3+3*f*f)*b+(f**3-f*f)*m1;
+  return [lerp(ring[j][0]/1.69,ring[j+1][0]/1.69,f),lerp((ring[j][1]-.47)/3.2,(ring[j+1][1]-.47)/3.2,f),Math.sin(t),.5+.5*Math.cos(t)]
  }
- const ns=section.length;
- function surfaceN(q,j){let da=sub(point(clamp(q+.0003,0,1),(j+ns)%ns),point(clamp(q-.0003,0,1),(j+ns)%ns)),dsec=sub(point(q,(j+1)%ns),point(q,(j+ns-1)%ns)),n=norm(cross(dsec,da)),p=point(q,j),r=profile(q),out=[p[0],p[1]-(r.top+r.bottom)*.5,nose*Math.max(0,q-.84)*5];return n[0]*out[0]+n[1]*out[1]+n[2]*out[2]<0?scale(n,-1):n}
- function bodyColor(j,q){let mid=(section[j][1]+section[(j+1)%ns][1])*.5;if(q>.33&&q<.95&&Math.abs((section[j][0]+section[(j+1)%ns][0])*.5)>1.28&&mid<2.08+.87*Math.sin(Math.PI*clamp((q-.33)/.62,0,1))&&mid>=2.075)return White;if(q>.48&&mid>=2&&mid<2.075)return White;return shellColor(j)}
- // smaller cockpit glazing and separate tapered side panes, all shared with the painted roof mesh.
- const q0=.325,q1=.525;
- const qs=[...new Set([...Array.from({length:151},(_,i)=>i/150),q0,q1,.57,.80,.86,.90,.95,.98,.99,.995,.998])].sort((a,b)=>a-b);
+ function point(q,u){
+  let s=u<0?-1:1,h=halfAt(Math.abs(u)),p=profile(q),b=smooth((q-.12)/.70);
+  let x=lerp(h[0],h[2],b),y=lerp(h[1],h[3],b);
+  // The cheeks widen slightly at the lower shoulders without separate meshes.
+  let cheek=.085*Math.sin(Math.PI*smooth((q-.23)/.68))*Math.exp(-(((Math.abs(u)-14)/2.6)**2));
+  return[s*1.69*p.w*x*(1+cheek),p.lo+(p.hi-p.lo)*y,p.z]
+ }
+ function normal(q,u){
+  let a=sub(point(Math.min(1,q+.0003),u),point(Math.max(0,q-.0003),u)),b=sub(point(q,u+.002>U?u+.002-2*U:u+.002),point(q,u-.002< -U?u-.002+2*U:u-.002)),n=norm(cross(a,b)),p=point(q,u),r=profile(q),out=[p[0],p[1]-(r.lo+r.hi)*.5,nose*Math.max(0,q-.78)*5];
+  if(n.reduce((v,x,i)=>v+x*out[i],0)<0)n=scale(n,-1);return n
+ }
+ const skin=(q,u,off=0)=>add(point(q,u),scale(normal(q,u),off));
+ function band(a,b,s,l0,r0,l1,r1,col,mat=10,off=0){
+  if(r0-l0<1e-8&&r1-l1<1e-8)return;
+  let ff=[0,1,...Array.from({length:9},(_,i)=>(i+1)/10)];
+  for(let j=1;j<U;j++)for(let [l,r] of [[l0,r0],[l1,r1]])if(j>l&&j<r)ff.push((j-l)/(r-l));
+  ff=[...new Set(ff)].sort((x,y)=>x-y);
+  for(let k=0;k<ff.length-1;k++){let f=ff[k],g=ff[k+1],A=s*lerp(l0,r0,f),B=s*lerp(l0,r0,g),C=s*lerp(l1,r1,g),D=s*lerp(l1,r1,f);m.quad(skin(a,A,off),skin(a,B,off),skin(b,C,off),skin(b,D,off),col,mat,[normal(a,A),normal(a,B),normal(b,C),normal(b,D)])}
+ }
+ // The pink stripe rises gently around the cheek, then tapers to nothing.
+ // White extends upwards along both sides of the nose; the cap has a clean
+ // horizontal white/green division rather than isolated patches.
+ const edge=q=>11-5.7*smooth((q-.29)/.35)+5.7*smooth((q-.87)/.129);
+ const stripe=q=>1-smooth((q-.35)/.38);
+ const lower=q=>16+4*smooth((q-.22)/.53);
+ const w0=.325,w1=.525,gw=q=>.75+3.28*Math.pow(Math.max(0,Math.sin(Math.PI*clamp((q-w0)/(w1-w0),0,1))),.65);
+ const qs=[...new Set([...keys.map(k=>k[0]),...Array.from({length:115},(_,i)=>i/114),w0,w0+.007,w1-.007,w1,.86,.924,.936,.939,.95,.975,.989,.996,1])].sort((a,b)=>a-b);
  for(let i=0;i<qs.length-1;i++){
-  let a=qs[i],b=qs[i+1],q=(a+b)/2;
-  for(let j=0;j<ns;j++){if(j>=11&&j<27)continue;let k=(j+1)%ns;let c=bodyColor(j,q);m.quad(point(a,j),point(a,k),point(b,k),point(b,j),c,10,[surfaceN(a,j),surfaceN(a,k),surfaceN(b,k),surfaceN(b,j)])}
+  let a=qs[i],b=qs[i+1],q=(a+b)/2,glass=q>=w0&&q<=w1,frame=glass&&(q<w0+.007||q>w1-.007),seam=q>=.936&&q<=.939;
+  for(let s of [-1,1]){
+   let g0=gw(a),g1=gw(b),e0=edge(a),e1=edge(b),st0=e0+stripe(a),st1=e1+stripe(b);
+   const paint=(l0,r0,l1,r1,c,mat=10)=>band(a,b,s,l0,r0,l1,r1,seam?'#33484b':c,seam?9:mat);
+   // Glazing is integrated in the surface rather than pasted over a second roof.
+   paint(0,g0-.15,0,g1-.15,glass?(frame?'#17363b':'#203640'):Green,glass?4:10);
+   paint(g0-.15,g0,g1-.15,g1,glass?'#17363b':Green,glass?4:10);
+   paint(g0,e0,g1,e1,Green);paint(e0,st0,e1,st1,Stripe);paint(st0,lower(a),st1,lower(b),White);paint(lower(a),U,lower(b),U,Skirt);
+  }
  }
- function roofPoint(q,u,offset=0){let abs=Math.abs(u)*1.65,j=19;while(j<27&&section[j+1][0]<abs)j++;let A=section[j],B=section[j+1],t=(abs-A[0])/(B[0]-A[0]||1),a=point(q,j),b=point(q,j+1),x=(a[0]+(b[0]-a[0])*t)*Math.sign(u),y=a[1]+(b[1]-a[1])*t;return[x+Math.sign(u)*offset*Math.abs(u),y+offset*(1-Math.abs(u)*.4),a[2]+nose*offset*.33]}
- function roofN(q,u){let da=sub(roofPoint(clamp(q+.00035,0,1),u),roofPoint(clamp(q-.00035,0,1),u)),du=sub(roofPoint(q,clamp(u+.0008,-1,1)),roofPoint(q,clamp(u-.0008,-1,1))),n=norm(cross(da,du));return n[1]<0?scale(n,-1):n}
- // The central windshield is about half the width of the shoulders when viewed from the front.
- const width=q=>.35+.105*Math.pow(Math.max(0,Math.sin(Math.PI*clamp((q-q0)/(q1-q0),0,1))),.58);
- const wing=q=>.49+.18*Math.pow(Math.max(0,Math.sin(Math.PI*clamp((q-q0)/(q1-q0),0,1))),.72);
- function roofStrip(a,b,l0,r0,l1,r1,c,mat,n=12){
-  let ff=[0,1,...Array.from({length:n-1},(_,i)=>(i+1)/n)];
-  // Cross-section knees are included on both edges to eliminate cracks in the glossy surface.
-  for(let j=12;j<27;j++){let u=section[j][0]/1.65;for(let [l,r] of [[l0,r0],[l1,r1]])if(r-l>.000001&&u>l&&u<r)ff.push((u-l)/(r-l))}
-  ff=[...new Set(ff)].sort((a,b)=>a-b);
-  for(let j=0;j<ff.length-1;j++){let f=ff[j],g=ff[j+1],u0=l0+(r0-l0)*f,u1=l0+(r0-l0)*g,v0=l1+(r1-l1)*f,v1=l1+(r1-l1)*g;let ps=[roofPoint(a,u0),roofPoint(a,u1),roofPoint(b,v1),roofPoint(b,v0)];m.quad(...ps,c,mat,[roofN(a,u0),roofN(a,u1),roofN(b,v1),roofN(b,v0)])}
- }
- for(let i=0;i<qs.length-1;i++){
-  let a=qs[i],b=qs[i+1],q=(a+b)/2;
-  if(q<q0||q>q1){
-   const limit=q=>1-.27*Math.sin(Math.PI*clamp((q-.51)/.43,0,1));
-   if(q>.51&&q<.94){let w=limit(a),v=limit(b);roofStrip(a,b,-1,-w,-1,-v,White,10,8);roofStrip(a,b,-w,w,-v,v,Green,10,32);roofStrip(a,b,w,1,v,1,White,10,8)}
-   else roofStrip(a,b,-1,1,-1,1,Green,10,36);continue}
-  let w=width(a),v=width(b),wa=wing(a),wb=wing(b);
-  roofStrip(a,b,-1,-wa,-1,-wb,Green,10,6);roofStrip(a,b,wa,1,wb,1,Green,10,6);
-  // Small angular individual side windows, painted pillars between the side and central windshield.
-  roofStrip(a,b,-wa,-w-.045,-wb,-v-.045,'#28444b',4,6);roofStrip(a,b,w+.045,wa,v+.045,wb,'#28444b',4,6);
-  roofStrip(a,b,-w-.045,-w,-v-.045,-v,'#1b7774',10,2);roofStrip(a,b,w,w+.045,v,v+.045,'#1b7774',10,2);
-  roofStrip(a,b,-w,-w+.024,-v,-v+.024,'#173b3f',4,2);roofStrip(a,b,w-.024,w,v-.024,v,'#173b3f',4,2);
-  roofStrip(a,b,-w+.024,-.012,-v+.024,-.012,'#1c3037',4,13);roofStrip(a,b,.012,w-.024,.012,v-.024,'#1c3037',4,13);
-  roofStrip(a,b,-.012,.012,-.012,.012,'#334b4b',5,2)
- }
- // Upper headlight strip: four central white lenses and two outer red tail lights.
+ // Headlamps aligned with the upper windscreen, with six flush lenses.
  for(let j=0;j<6;j++){
-  let u=[-.355,-.210,-.070,.070,.210,.355][j],p=roofPoint(.345,u,.025),outer=j===0||j===5;
+  let u=[-2.15,-1.32,-.45,.45,1.32,2.15][j],p=skin(.345,u,.025),outer=j===0||j===5;
   let lit=nose===1?!outer:outer,col=lit?(nose===1?'#fff8d7':'#ff302d'):'#72818a';
   m.ellipsoid(p[0],p[1],p[2],outer?.073:.051,.026,.036,'#182a2f',5,18,8);
   m.ellipsoid(p[0],p[1]+.013,p[2]+nose*.008,outer?.061:.041,.020,.027,col,lit?6:4,18,8);
   if(nose===1&&lit)frontLightPoints.push([p[0],p[1]+.013,p[2]+.008]);
  }
- // Two slim windscreen wipers.
- for(let s of [-1,1]){let a=roofPoint(.508,s*.22,.020),b=roofPoint(.433,s*.28,.020);m.tube(a,b,.010,.010,'#263236',8,5)}
- // Broad oval coupler cover. Follow the actual nose surface with a curved continuous seam.
- for(let j=0;j<ns;j++){
-  let k=(j+1)%ns,S=j=>.942+.012*Math.abs(section[j][0])/1.69-.008*Math.max(0,(section[j][1]-2.07)/1.6),q=S(j),r=S(k);
-  let a=add(point(q,j),scale(surfaceN(q,j),.009)),b=add(point(r,k),scale(surfaceN(r,k),.009));
-  m.tube(a,b,.0085,.0085,'#35484b',7,0,false)
- }
- // Sculpted lower fairing: two smoothly lofted white cheeks with a central recess,
- // flowing out of the lower skirt while remaining behind the oval front cover.
- let lips=[[.12,.88,.035,.66,.03],[.25,.96,.53,.65,.17],[.45,1.00,.65,1.24,.57],[.61,1.00,.68,1.30,.58],[.74,.88,.65,1.28,.56],[.84,.72,.55,1.18,.39],[.91,.54,.37,1.02,.22],[.955,.40,.12,.85,.045],[.975,.38,.004,.86,.004]];
- function lipP(q,s,u){let j=0;while(j<lips.length-2&&q>lips[j+1][0])j++;let A=lips[j],B=lips[j+1],f=smooth((q-A[0])/(B[0]-A[0])),v=k=>A[k]+(B[k]-A[k])*f;return[s*(v(1)+v(2)*Math.cos(u)),v(3)+v(4)*Math.sin(u),nose*(start+q*(12.43-start))]}
- for(let s of [-1,1])for(let j=0;j<70;j++){let a=.12+.855*j/70,b=.12+.855*(j+1)/70;for(let k=0;k<32;k++){let u=k*Math.PI*2/32,v=(k+1)*Math.PI*2/32,pts=[lipP(a,s,u),lipP(a,s,v),lipP(b,s,v),lipP(b,s,u)],N=(q,h)=>{let p=lipP(q,s,h),c=lipP(q,s,h+Math.PI),n=norm(sub(p,c));return n};m.quad(...pts,White,10,[N(a,u),N(a,v),N(b,v),N(b,u)])}}
+ for(let s of [-1,1])for(let k=0;k<14;k++){let f=k/14,g=(k+1)/14;m.tube(skin(lerp(.508,.435,f),s*lerp(1.4,2.15,f),.018),skin(lerp(.508,.435,g),s*lerp(1.4,2.15,g),.018),.010,.010,'#263236',8,5)}
 }
 // E7: a continuous, rounded shell. Same cross-section as the body at the cab
 // shoulder; the tip is formed by an elliptical cap, with no separate nose box.
 function addE7Nose(m,nose,start){
  const blue='#0958bd',bronze='#a77a59',ivory='#e5e5de',skirt='#bfc3c0',darkBlue='#195aab';
- const keys=[[0,1,.47,3.67],[.10,.999,.47,3.64],[.22,.992,.475,3.49],[.35,.975,.48,3.17],[.48,.948,.485,2.79],[.61,.94,.49,2.51],[.73,.91,.51,2.16],[.83,.86,.54,1.84],[.9,.77,.58,1.60]];
+ const keys=[[0,1,.47,3.67],[.10,.999,.47,3.64],[.22,.985,.475,3.49],[.35,.955,.48,3.17],[.48,.91,.485,2.79],[.61,.84,.49,2.51],[.73,.745,.51,2.16],[.83,.63,.54,1.84],[.9,.52,.58,1.60]];
  const endQ=.9,endZ=12.43;
  const lerp=(a,b,f)=>a+(b-a)*f;
  function profile(q){
-  if(q>=endQ){const f=clamp((q-endQ)/(1-endQ),0,1),r=Math.sqrt(Math.max(0,1-f*f)),c=1.09-.065*f,h=.51*r*(1-.28*f);return {w:Math.max(.001,.79*r*(1-.09*f)),lo:c-h,hi:c+h,z:nose*(start+q*(endZ-start))}}
+  if(q>=endQ){const f=clamp((q-endQ)/(1-endQ),0,1),r=Math.sqrt(Math.max(0,1-f*f)),c=1.09-.065*f,h=.51*r*(1-.28*f);return {w:Math.max(.00003,.52*r*(1-.09*f)),lo:c-h,hi:c+h,z:nose*(start+q*(endZ-start))}}
   let j=0;while(j<keys.length-2&&q>keys[j+1][0])j++;const a=keys[j],b=keys[j+1],p=keys[Math.max(0,j-1)],n=keys[Math.min(keys.length-1,j+2)],f=clamp((q-a[0])/(b[0]-a[0]),0,1);
   const v=k=>{const d=b[0]-a[0],m0=(b[k]-p[k])/(b[0]-p[0])*d,m1=(n[k]-a[k])/(n[0]-a[0])*d;return (2*f**3-3*f*f+1)*a[k]+(f**3-2*f*f+f)*m0+(-2*f**3+3*f*f)*b[k]+(f**3-f*f)*m1};
   return {w:v(1),lo:v(2),hi:v(3),z:nose*(start+q*(endZ-start))}
@@ -1186,7 +1179,7 @@ function addE7Nose(m,nose,start){
  const angles=ring.map(([x,y])=>Math.atan2(x/1.69,(y-2.07)/1.60));
  function halfAt(u){
   u=clamp(u,0,U);let j=Math.min(U-1,Math.floor(u)),f=u-j;
-  const a=angles[j],b=angles[j+1],p=angles[Math.max(0,j-1)],n=angles[Math.min(U,j+2)],m0=(b-p)*.5,m1=(n-a)*.5;
+  const a=angles[j],b=angles[j+1],p=angles[Math.max(0,j-1)],n=angles[Math.min(U,j+2)],slope=(l,r)=>l*r<=0?0:2*l*r/(l+r),m0=j===0?b-a:slope(a-p,b-a),m1=j===U-1?b-a:slope(b-a,n-b);
   const t=(2*f**3-3*f*f+1)*a+(f**3-2*f*f+f)*m0+(-2*f**3+3*f*f)*b+(f**3-f*f)*m1;
   return [lerp(ring[j][0]/1.69,ring[j+1][0]/1.69,f),lerp((ring[j][1]-.47)/3.2,(ring[j+1][1]-.47)/3.2,f),Math.sin(t),.5+.5*Math.cos(t)]
  }
@@ -1552,7 +1545,7 @@ function chooseStation(v){
  if(!STATIONS[v]||v===stationMode){syncStationControls();return}
  if(running){syncStationControls();$('audioStatus').textContent='駅タイプは勤務終了後に変更できます。';return}
  stopPreview();if(melodyAudio)resetPA();
- let wasSchool=mode==='school';stationMode=v;uedaMelodyChoice=uedaChoices[v]??0;syncModeMenu(true);if(wasSchool&&mode!=='school'){let d=new Date();$('startTime').value=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')}let intervalInput=$('interval');intervalInput.min=isOmiya()?'2':'1.5';intervalInput.step=isOmiya()?'1':'0.25';if(isOmiya()&&Number.isFinite(Number(intervalInput.value)))intervalInput.value=String(Math.max(2,Math.min(120,Math.round(Number(intervalInput.value)))));eye[0]=isOmiya()?omiyaX(13.16):isMiz()?13.28:13.27;eye[2]=v==='ueda'?-5.0:v==='omiya'?5.25:isMiz()?mizStand():v==='ichinoseki'?ICHI_ROOM_Z:0;yaw=initialYaw();pitch=defaultPitch;if(v==='omiya'){makeOmiyaWorld();getE7Models()}if(v==='ueda'){makeUedaWorld();getE7Models();makeGates();prepareGateAudio()}if(isMiz()){makeMizWorld();makeMizGates();prepareGateAudio();prepareArrivalAudio()}syncStationControls();boardLabel='';$('gateKeys').style.display=hasGates()?'inline':'none';syncMelodies()
+ let wasSchool=mode==='school';stationMode=v;uedaMelodyChoice=uedaChoices[v]??0;syncModeMenu(true);if(wasSchool&&mode!=='school'){let d=new Date();$('startTime').value=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')}let intervalInput=$('interval');intervalInput.min=isOmiya()?'2':'1.5';intervalInput.step=isOmiya()?'1':'0.25';if(isOmiya()&&Number.isFinite(Number(intervalInput.value)))intervalInput.value=String(Math.max(2,Math.min(120,Math.round(Number(intervalInput.value)))));eye[0]=isOmiya()?omiyaX(13.16):isMiz()?13.28:13.27;eye[2]=isUeda()?-5.0:v==='omiya'?5.25:isMiz()?mizStand():v==='ichinoseki'?ICHI_ROOM_Z:0;yaw=initialYaw();pitch=defaultPitch;if(v==='omiya'){makeOmiyaWorld();getE7Models()}if(v==='ueda'){makeUedaWorld();getE7Models();makeGates();prepareGateAudio()}if(isMiz()){makeMizWorld();makeMizGates();prepareGateAudio();prepareArrivalAudio()}syncStationControls();boardLabel='';$('gateKeys').style.display=hasGates()?'inline':'none';syncMelodies()
 }
 $('startTime').oninput=()=>updateTimeEquipment();
 $('stationType').onchange=e=>chooseStation(e.target.value);
@@ -2224,7 +2217,7 @@ function scheduleOpposite(t,force=false){
 }
 function oppositeNow(){if(!isMiz()||isHana()||!sim)return null;return sim.oppEvents?.find(o=>sim.time>=o.begin-19&&sim.time<o.finish)||null}
 function stopOppositeAudio(o){if(!o)return;for(let a of Object.values(o.sounds))a.pause()}
-function oppPlay(o,key,src,loop=false,volume=.60){
+function oppPlay(o,key,src,loop=false,volume=.30){
  if(o.played[key])return;o.played[key]=true;if(!soundEnabled)return;
  let a=o.sounds[key]=createSound(src);a.loop=loop;a.volume=volume;safePlay(a)
 }
@@ -2244,10 +2237,10 @@ function tickOpposite(now){
   o.roomDoor=Math.max(smooth((now-o.begin+19)/.8)*(1-smooth((now-o.begin+14)/.8)),smooth((now-leave-9)/.8)*(1-smooth((now-leave-14)/.8)));
   // No stale arrival/announcement on a large time skip.
   for(let [key,at,until,src,loop,vol] of [
-   ['arrival',o.arr-10,o.arr+3,o.profile.arrival,false,.60],
-   ['bell',o.dep-30,o.dep,o.profile.melody,true,.60],
-   ['pa',o.dep-24,o.dep+2,o.profile.announce,false,.60],
-   ['cue',o.dep,o.dep+2,SIGNAL_DATA,true,.60],
+   ['arrival',o.arr-10,o.arr+3,o.profile.arrival,false,.30],
+   ['bell',o.dep-30,o.dep,o.profile.melody,true,.30],
+   ['pa',o.dep-24,o.dep+2,o.profile.announce,false,.30],
+   ['cue',o.dep,o.dep+5,SIGNAL_DATA,true,.30],
    ['gateOpen',o.gateOpen-1.5,o.gateOpen+4,MIZ_GATE_OPEN_DATA,false,.28],
    ['gateClose',o.gateClose-1.7,o.gateClose+4,MIZ_GATE_CLOSE_DATA,false,.28]
   ]){if(now>=at&&!o.played[key]){if(now<until)oppPlay(o,key,src,loop,vol);else o.played[key]=true}if(now>=until&&loop)o.sounds[key]?.pause()}
@@ -2518,7 +2511,7 @@ function renderPeople(t,now){
  if(t.guideStarted)for(let g of t.guideGroups){if(!g.staffPath||t.flowTime>=g.end)continue;let q=pathPoint(g.staffPath,t.flowTime);if(q)draw(staff,omiyaX(q.x)+omiyaCurve(q.z),1.125+PLATFORM_RISE,q.z,q.rot+omiyaAngle(q.z))}
 }
 function render(){let w=Math.floor(C.clientWidth*Math.min(devicePixelRatio,1.35)),h=Math.floor(C.clientHeight*Math.min(devicePixelRatio,1.35));if(C.width!==w||C.height!==h){C.width=w;C.height=h}gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let proj=perspective(Math.PI/3.05,w/Math.max(h,1),.20,900),worldEye=isOmiya()?[eye[0],eye[1],-eye[2]]:eye,vp=mul(proj,view(worldEye,yaw,pitch));useScene(vp,worldEye);draw(sky,eye[0],0,eye[2]);if(isOmiya())draw(makeOmiyaWorld());else if(isUeda()){let w=makeUedaWorld();draw(w.station);draw(w.portals);drawGates()}else if(isMiz()){drawMizShared(makeMizWorld());drawGates();drawStaffRoomDoors()}else if(stationMode==='ichinoseki')draw(makeIchiWorld());else{draw(station);draw(openPortals);}let t=sim?.train,now=sim?.time??0;let active=t&&now>=t.repeaterOn&&(t.departAt===null||now<t.departAt+15);
- if(isOmiya())drawOmiyaIndicators(active,signal);else if(isMiz()){let z=mizStand()+10;draw(active?lampOn:lampOff,12.95,MIZ_REPEATER_Y+PLATFORM_RISE,z-.16);draw(signal?cueOn:cueOff,13.58,MIZ_CUE_Y+PLATFORM_RISE,z-.16);let oz=mizStand()-10;let o=oppositeNow();draw(o&&now>=o.arr+3&&now<o.departAt+15?lampOn:lampOff,2.45,MIZ_REPEATER_Y+PLATFORM_RISE,oz+.16,Math.PI);draw(o&&now>=o.dep&&now<o.dep+2?cueOn:cueOff,1.82,MIZ_CUE_Y+PLATFORM_RISE,oz+.16,Math.PI)}else{
+ if(isOmiya())drawOmiyaIndicators(active,signal);else if(isMiz()){let z=mizStand()+10;draw(active?lampOn:lampOff,12.95,MIZ_REPEATER_Y+PLATFORM_RISE,z-.16);draw(signal?cueOn:cueOff,13.58,MIZ_CUE_Y+PLATFORM_RISE,z-.16);let oz=mizStand()-10;let o=oppositeNow();draw(o&&now>=o.arr+3&&now<o.departAt+15?lampOn:lampOff,2.45,MIZ_REPEATER_Y+PLATFORM_RISE,oz+.16,Math.PI);draw(o&&now>=o.dep&&now<o.dep+5?cueOn:cueOff,1.82,MIZ_CUE_Y+PLATFORM_RISE,oz+.16,Math.PI)}else{
   let iz=stationMode==='ichinoseki'?ICHI_ROOM_Z:0;draw(active?lampOn:lampOff,12.95,4.28+PLATFORM_RISE,iz+(stationMode==='ichinoseki'?9.84:10.08));draw(signal?cueOn:cueOff,13.58,4.235+PLATFORM_RISE,iz+(stationMode==='ichinoseki'?9.84:10.059));
   draw(lampOff,isUeda()?2.45:-7.15,4.28+PLATFORM_RISE,iz-(stationMode==='ichinoseki'?9.84:10.08),Math.PI);draw(cueOff,isUeda()?1.82:-7.78,4.235+PLATFORM_RISE,iz-(stationMode==='ichinoseki'?9.84:10.059),Math.PI);
  }
@@ -2549,7 +2542,6 @@ $('startTime').value=[localNow.getHours(),localNow.getMinutes(),localNow.getSeco
 initAudio();prepareRailAudio();syncStationControls();syncMelodies();
 requestAnimationFrame(frame);
 })()
-
 
 
 </script>
