@@ -34,7 +34,7 @@
 </style></head>
 <body>
 <canvas id="world" aria-label="3D新幹線ホーム"></canvas>
-<div id="hud"><div class="hud-schedule" id="schedule">12:01:00-12:01:45</div><div class="hud-clock" id="clock">12:00:00</div><div id="gateStatus" style="display:none"></div><div id="bellLamp" title="メロディースイッチ" style="display:none"></div><div id="trainInfo"><b id="serviceName"></b><span id="freeSeats"></span><span id="schoolInfo" style="display:none"></span><span id="schoolRadio" style="display:none"></span><button id="guideButton" style="display:none">指定席誘導（I）</button></div><div id="ngTracks" style="display:none"><span id="ng13"></span><span id="ng14"></span></div><div id="cross"></div><div id="notice"></div><div id="radio"><small>無線連絡</small><span id="radioText"></span><div class="radio-dir"><b id="radioArrow">↑</b><span id="radioDirection">階段から</span></div></div><div id="hint"><span id="nagKeys" style="display:none"><kbd>WASD</kbd> 移動　 <kbd>U</kbd> 清掃時閉扉　 </span><kbd>WASD</kbd> 移動　 <kbd>マウス</kbd> 視点　 <kbd>B</kbd> メロディー　 <kbd>N</kbd> 乗降終了合図・3連打で再開扉　 <span id="gateKeys" style="display:none"><kbd>O</kbd> 柵開　 <kbd>P</kbd> 柵閉　 </span><kbd>M</kbd> <span id="flagHint">フライ旗</span>　 <kbd>T</kbd> 時間スキップ　 <kbd>Esc</kbd> メニュー</div></div>
+<div id="hud"><div class="hud-schedule" id="schedule">12:01:00-12:01:45</div><div class="hud-clock" id="clock">12:00:00</div><div id="gateStatus" style="display:none"></div><div id="bellLamp" title="メロディースイッチ" style="display:none"></div><div id="trainInfo"><b id="serviceName"></b><span id="freeSeats"></span><span id="schoolInfo" style="display:none"></span><span id="schoolRadio" style="display:none"></span><button id="guideButton" style="display:none">指定席誘導（I）</button></div><div id="ngTracks" style="display:none"><span id="ng13"></span><span id="ng14"></span></div><div id="cross"></div><div id="notice"></div><div id="radio"><small>無線連絡</small><span id="radioText"></span><div class="radio-dir"><b id="radioArrow">↑</b><span id="radioDirection">階段から</span></div></div><div id="hint"><span id="nagKeys" style="display:none"><kbd>WASD</kbd> 移動　 </span><kbd>WASD</kbd> 移動　 <kbd>マウス</kbd> 視点　 <kbd>B</kbd> メロディー　 <kbd>N</kbd> 乗降終了合図・3連打で再開扉　 <span id="gateKeys" style="display:none"><kbd>O</kbd> 柵開　 <kbd>P</kbd> 柵閉　 </span><kbd>M</kbd> <span id="flagHint">フライ旗</span>　 <kbd>T</kbd> 時間スキップ　 <kbd>Esc</kbd> メニュー</div></div>
 <div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">v3.3</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="ski" style="display:none">スキーシーズン</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><button class="secondary" id="infoOpen">ゲーム情報</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">フライ旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
 <div class="overlay" id="pause"><div class="panel"><h2>一時停止</h2><button class="primary" id="resume">勤務に戻る</button><button class="secondary" id="skip">次の列車までスキップ</button><button class="secondary" id="end">勤務終了</button></div></div>
 <div class="overlay" id="audioMenu" style="display:none"><div class="panel"><h2>設定</h2>
@@ -387,7 +387,7 @@ const MIZ_BOARD_X=15.96,MIZ_BOARD_Y=4.10,MIZ_BOARD_W=3.0,MIZ_BOARD_H=.91,MIZ_TRA
 function drawMizShared(m,along=0){if(mizDown())draw(m,15.4,0,dualPivot()+along,Math.PI);else draw(m,0,0,along,0)}
 function drawMizRoomGlass(){if(!mizRoomGlass)return;gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);drawMizShared(mizRoomGlass);if(isIiyama()&&iyGlass)drawMizShared(iyGlass);gl.depthMask(true);gl.disable(gl.BLEND)}
 const localHour=()=>{const a=running&&sim?sim.time:($('startTime').value||'12:00').split(':').reduce((t,v)=>t*60+Number(v),0)*(($('startTime').value||'12:00').split(':').length===2?60:1);return ((a%86400)+86400)%86400/3600};
-const nightAmount=()=>{if(!isMiz()&&!isNagano()&&stationMode!=='ichinoseki'&&mode!=='normal')return 0;let h=localHour();return h<7?1-smooth((h-5.5)/1.5):smooth((h-15.8)/2.2)};
+const nightAmount=()=>{if(mode==='busy'||mode==='peak')return 0;if(!isMiz()&&!isNagano()&&stationMode!=='ichinoseki'&&mode!=='normal')return 0;let h=localHour();return h<7?1-smooth((h-5.5)/1.5):smooth((h-15.8)/2.2)};
 const nightScene=()=>nightAmount()>.50;
 const lanternScene=()=>(isMiz()||mode==='normal')&&(localHour()>=16.5||localHour()<6);
 function updateTimeEquipment(){let name=lanternScene()?'カンテラ':'フライ旗';$('flagHint').textContent=$('flagMenuHint').textContent=name;let l=$('bellLamp');if(l){l.style.display=isHana()?'block':'none';l.classList.toggle('on',bell)}}
@@ -1482,7 +1482,7 @@ function addNose(m,nose,start){
 }
 // E7: a continuous, rounded shell. Same cross-section as the body at the cab
 // shoulder; the tip is formed by an elliptical cap, with no separate nose box.
-function addE7Nose(m,nose,start){
+function addE7Nose(m,nose,start,lightDir=1){
  const blue='#0958bd',bronze='#a77a59',ivory='#e5e5de',skirt='#bfc3c0',darkBlue='#195aab';
  const keys=[[0,1,.47,3.67],[.10,.999,.47,3.64],[.22,.985,.475,3.49],[.35,.955,.48,3.17],[.48,.91,.485,2.79],[.61,.84,.49,2.51],[.73,.745,.51,2.16],[.83,.63,.54,1.84],[.9,.52,.58,1.60]];
  const endQ=.9,endZ=12.43;
@@ -1555,7 +1555,7 @@ function addE7Nose(m,nose,start){
   }
   overlay(h0,h1,center,width,'#283237',9,.008);
   overlay(h0+.008,h1-.008,center,q=>width(q)*.79,'#111a21',9,.012);
-  for(let j=0;j<3;j++){let a=.58+j*.055,b=a+.037;overlay(a,b,center,q=>.44*Math.sqrt(Math.max(0,1-((q-(a+b)*.5)/((b-a)*.5))**2)),nose===1?'#fff1bf':'#d93836',6,.023)}
+  for(let j=0;j<3;j++){let a=.58+j*.055,b=a+.037;overlay(a,b,center,q=>.44*Math.sqrt(Math.max(0,1-((q-(a+b)*.5)/((b-a)*.5))**2)),nose===lightDir?'#fff1bf':'#d93836',6,.023)}
   // Windscreen rubber lip and fine black wiper blades, conformal to glazing.
   // Twin wipers follow the actual glazing curvature instead of cutting
   // straight through the bonnet. The rubber blade is thinner than the arm.
@@ -1578,7 +1578,7 @@ function addE7Nose(m,nose,start){
  for(let s of [-1,1])for(let j=0;j<20;j++){let u=13.0+j*(U-13)/20,v=13.0+(j+1)*(U-13)/20;let a=skin(.91,s*u,.005),b=skin(.91,s*v,.005);m.tube(a,b,.005,.005,'#a1a4a1',6,0,false)}
 }
 
-function makeCar(nose=0,premium=0,variant='e5'){
+function makeCar(nose=0,premium=0,variant='e5',lightDir=1){
  trainPaint=variant;
  let m=new Mesh(),low=-12.4,high=12.4,features=[];
  if(variant==='e7'&&nose===1){high=5.0;features=[{type:'door',z:-8.74,w:PASS_W},{type:'door',z:2.30,w:PASS_W},{type:'driver',z:4.08,w:.67}];for(let j=0;j<9;j++)features.push({type:'window',z:-7.57+j*1.04,w:.59,h:.47,v:j})}
@@ -1592,7 +1592,7 @@ function makeCar(nose=0,premium=0,variant='e5'){
   // subtle destination lettering lines, flush with the glazing.
   for(let j=0;j<8;j++)skinRect(m,s,info-.29+j*.069,info-.245+j*.069,2.901,2.951,'#82b391',6,-.004);
  }
- if(nose){endCap(m,nose===1?low:high);if(variant==='e7')addE7Nose(m,nose,5.0);else addNose(m,nose,1.46);wheel(m,nose===1?-8.3:8.3);wheel(m,nose===1?.4:-.4)}
+ if(nose){endCap(m,nose===1?low:high);if(variant==='e7')addE7Nose(m,nose,5.0,lightDir);else addNose(m,nose,1.46);wheel(m,nose===1?-8.3:8.3);wheel(m,nose===1?.4:-.4)}
  else{endCap(m,low);endCap(m,high);wheel(m,-8.3);wheel(m,8.3);m.box(0,3.674,1.2,.82,.029,6.4,'#7fa4a0',5)}
  let out=m.upload();trainPaint='e5';return out
 }
@@ -3658,10 +3658,11 @@ function ngCueTap(t,now){
  }
  if(t.stage==='boarding'&&t.door>=.999&&ngReadySignal(t,now)&&!(t.connection&&!t.connection.done))ngBeginClose(t,now);
 }
+function ngCleaningReady(t){return !!t&&t.phase==='stopped'&&t.stage==='alighting'&&t.door>=.999&&t.alightClock>=t.alightFinish&&t.cleaners.every(p=>t.alightClock>=p.entryAt+2.5)}
 function ngCleaningCommand(){
  let t=sim?.nag?.active[14];
  if(ngSelect()!==14||!t||t.phase!=='stopped'||t.stage!=='alighting'){notice('14番線の折り返し列車で使用できます');return false}
- if(t.alightClock<t.alightFinish||t.cleaners.some(p=>t.alightClock<p.entryAt+2.5)){notice('清掃員の乗車完了をお待ちください');return false}
+ if(!ngCleaningReady(t)){notice('清掃員の乗車完了をお待ちください');return false}
  t.stage='cleanClosing';t.closeStart=sim.time;t.closeAt=sim.time+3;
  notice('業務放送　14番線ドアを閉めてください');return true
 }
@@ -3793,9 +3794,9 @@ function ngSkip(){
   }
   // Wait at the platform after reopening; jump only to the next approach or
   // signal window, and never while a connection or a departure operation is active.
-  if(t?.stage==='boarding'&&t.door>=.999&&t.boardClock>=t.boardFinish&&!t.bell&&!t.signal&&(!t.connection||t.connection.done)&&!active.some(q=>q.track===13&&['stopped','approach'].includes(q.phase))){
+  if(t?.stage==='boarding'&&t.door>=.999&&!t.bell&&!t.signal&&(!t.connection||t.connection.done)&&!active.some(q=>q.track===13&&['stopped','approach'].includes(q.phase))){
    let upcoming=[...active,...n.queue].filter(q=>q.track===13&&q.phase==='waiting').map(q=>q.actual-q.approach);
-   let target=Math.min(t.dep-73,...upcoming);if(target>now+1)return ngFastForward(target)
+   let target=Math.min(t.dep-80,...upcoming);if(target>now+1)return ngFastForward(target)
   }
   notice('列車の取り扱い中はスキップできません');return false
  }
@@ -3833,6 +3834,7 @@ function ngHUD(){
  $('schoolInfo').style.display='none';$('schoolInfo').textContent=t?.group?'団体 '+t.group.car+'号車 '+t.group.n+'名 '+(t.group.kind==='board'?'乗車':'降車'):'';
  $('schoolRadio').style.display='none';t=control;let b=$('guideButton');b.style.display=t?.guideEnabled?'block':'none';b.disabled=!t||t.phase!=='stopped'||t.stage!=='boarding'||t.door<.999||t.guideStage>=2||t.guideStage===1&&(t.guideMax<7||t.boardClock<t.guideReadyAt);
  b.textContent=!t||t.phase!=='stopped'||t.stage!=='boarding'||t.door<.999?'指定席誘導（到着後）':t.guideStage>0&&t.boardClock<t.guideReadyAt?(t.guideStage===1?5:7)+'号車まで指定席誘導中':t.guideStage===0?'5号車まで指定席誘導（I）':t.guideMax===7&&t.guideStage===1?'7号車まで指定席誘導（I）':'指定席誘導完了';
+ if(ngCleaningReady(n.active[14])&&tr===14){b.style.display='block';b.disabled=false;b.textContent='清掃時閉扉可能（U）';}
  for(let track of [13,14]){
   let v=ngUpcoming(track),a=n.active[track];let el=$('ng'+track),arriving=v?.track===14&&['arrival','alighting','cleanClosing'].includes(v.stage),label=v?(arriving?v.arrivalName+'　当駅止まり　'+fmt(v.arr).slice(0,5):v.service.name+'　'+(track===14?'当駅始発　':'')+fmt(v.dep).slice(0,5)):'―';
   el.textContent=track+'番線　'+label+(a?.bell?'　♪':'')+(ngReadySignal(a,now)?'　●':'');el.classList.toggle('active',track===tr)
@@ -3904,14 +3906,14 @@ function ngPPosition(p,t,now){
  return ngAlong(edge,door,(clock-p.at-.38)/(p.end-p.at-.38))
 }
 function ngMakeAmbient(n){
- const counts=mode==='peak'?18:mode==='busy'?12:3;
- for(let tr of [11,12,13,14]){
-  let q=NG_TRACK[tr];
-  for(let d of ngDoors){let num=ri(counts,counts*2);for(let i=0;i<num;i++){
-   let x=q.x+q.s*(3.36+(i%2)*.48),z=d.z+(d.j===0?1:-1)*(2.4+Math.floor(i/2)*.58);
-   if(!ngObstacle(x,z,q.c,.12)&&Math.abs(z-NG_STAND)>2)n.ambient.push({x,z,rot:-q.s*Math.PI/2,model:ri(0,ppl.length-1),role:'next',skiGear:mode==='busy'&&Math.random()<.04?ri(0,1):null})
-  }}
-  for(let i=0;i<counts*10;i++){let z=rand(NG_LO+5,NG_HI-5),x=q.x+q.s*rand(3.6,6.0);if(!ngObstacle(x,z,q.c,.12)&&Math.abs(z-NG_STAND)>2)n.ambient.push({x,z,rot:rand(-Math.PI,Math.PI),model:ri(0,ppl.length-1),role:'linger',skiGear:null})}
+ const count=mode==='peak'?650:mode==='busy'?430:100;
+ for(let tr of [13,12,11]){
+  let q=NG_TRACK[tr],num=tr===13?count:Math.round(count*.045);
+  for(let i=0;i<num;i++)for(let attempt=0;attempt<12;attempt++){
+   let z=rand(NG_LO+5,NG_HI-5),x=tr===13?rand(NG_CENTER-2.65,NG_CENTER-.25):q.x+q.s*rand(3.6,6.0);
+   if(ngObstacle(x,z,q.c,.18)||Math.hypot(x-(NG_TRACK[13].x+3.25),z-NG_STAND)<2.2||n.ambient.some(p=>Math.hypot(p.x-x,p.z-z)<.48))continue;
+   n.ambient.push({x,z,rot:rand(-Math.PI,Math.PI),model:ri(0,ppl.length-1),role:'linger',skiGear:tr===13&&mode==='busy'&&Math.random()<.04?ri(0,1):null});break;
+  }
  }
 }
 function ngCleanerModel(phase=0){
@@ -3969,13 +3971,16 @@ function ngDrawPerson(p,pt,now,clean=false){
  draw(model,pt.x,pt.y+(pt.moving?Math.sin(now*7+(p.i||0))*.012:0),pt.z,pt.rot);
  if(!clean&&p.luggage&&p.skiGear==null&&dist<40){if(!ngSuitcase){let m=new Mesh();m.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);m.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);m.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let x of [.25,.47])m.box(x,.055,-.12,.065,.10,.08,'#24282b',0);ngSuitcase=m.upload();}draw(ngSuitcase,pt.x,pt.y,pt.z,pt.rot);}
 }
+let ngReverseEnds;
 function ngDrawTrain(t,now){
  if(!t||t.phase==='waiting')return; gl.uniform1f(loc.trainLit,1);
  let q=NG_TRACK[t.track],models=getE7Models();if(!ngNegNumbers)ngNegNumbers=Array.from({length:12},(_,i)=>carNumber(i+1,true));
  for(let i=0;i<12;i++){
   let z=ngCarZ(i)+t.offset,car=12-i;
   if(Math.abs(z-eye[2])>420||!ngVisible(q.x,z,17))continue;
-  draw(i===0?models.rear:i===11?models.front:car===11?models.premium:models.mid,q.x,0,z);
+  let reverse=t.dir===-1&&!(t.track===14&&['boarding','closing','depart'].includes(t.stage));
+  if(reverse&&!ngReverseEnds)ngReverseEnds={rear:makeCar(-1,0,'e7',-1),front:makeCar(1,0,'e7',-1)};
+  draw(i===0?(reverse?ngReverseEnds.rear:models.rear):i===11?(reverse?ngReverseEnds.front:models.front):car===11?models.premium:models.mid,q.x,0,z);
   if(i===2||i===6||i===9)draw(panto,q.x,3.66,z);
   for(let [j,dz] of slotsFor(i,12).entries())for(let side of [-1,1]){
    let selective=t.track===14&&t.cleanDoor>0&&(car===3||car===7)&&j===0?t.cleanDoor:0;
@@ -3990,10 +3995,34 @@ function ngDrawTrain(t,now){
  if(t.phase==='approach'||t.phase==='depart')draw(crewMonitor,q.x+q.s*1.63,2.69,rz+(rear===0?-4.08:4.08),t.dir===1?-.18:Math.PI-.18);
  else if(t.phase==='stopped'&&t.door>.1)draw(t.signal?staffHand:staff,q.x+q.s*2.28,NG_FLOOR,rz+slotsFor(rear,12)[0],-q.s*Math.PI/2); gl.uniform1f(loc.trainLit,0);
 }
+// Static winter ballast snow; rail heads remain above the snow surface.
+let ngTrackSnow=null;
+function ngTrackSnowMesh(){
+ if(ngTrackSnow)return ngTrackSnow;
+ const m=new Mesh();
+ const hash=(i)=>{let v=Math.sin(i*127.1+31.7)*43758.5453;return v-Math.floor(v)};
+ for(const q of Object.values(NG_TRACK)){
+  for(let z=-380;z<380;z+=1.25){
+   const inside=z>-72.7&&z<-21.3;
+   const d=inside?Math.min(z+72.7,-21.3-z):0;
+   const coverage=inside?Math.max(0,1-d/7)*.55:1;
+   if(!coverage)continue;
+   for(let j=0;j<3;j++){
+    const k=Math.round((z+380)*8)+j*19+q.x*100;
+    if(hash(k)>coverage)continue;
+    const dx=[-1.18,0,1.18][j],w=j===1?1.12:.76;
+    const h=inside?.025+.025*hash(k+1):.085+.025*hash(k+1);
+    const len=inside?.30+.80*hash(k+2):1.26;
+    m.box(q.x+dx,.285+h/2,z+.625,w,h,len,inside?'#dce4e6':'#edf2f4',2);
+   }
+  }
+ }
+ return ngTrackSnow=m.upload();
+}
 function ngRender(){
  let w=Math.floor(C.clientWidth*Math.min(devicePixelRatio,1.35)),h=Math.floor(C.clientHeight*Math.min(devicePixelRatio,1.35));if(C.width!==w||C.height!==h){C.width=w;C.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let proj=perspective(Math.PI/3.05,w/Math.max(h,1),.2,900),vp=mul(proj,view(eye,yaw,pitch));
- useScene(vp,eye);gl.uniform1f(loc.ichiLight,2);draw(sky,eye[0],0,eye[2]);draw(ngWorldMake());
+ useScene(vp,eye);gl.uniform1f(loc.ichiLight,2);draw(sky,eye[0],0,eye[2]);draw(ngWorldMake());if(mode==='busy')draw(ngTrackSnowMesh());
  let n=sim?.nag,now=sim?.time||0;
  for(let tr of [11,12,13,14]){
   let q=NG_TRACK[tr],t=n?.active[tr],on=ngReadySignal(t,now),rot=tr===12?Math.PI:0,z=NG_STAND+(tr===12?-9:9);
@@ -4045,7 +4074,7 @@ function pause(){if(isNagano()&&sim?.nag)return ngPause();if(!running||paused)re
 function resume(){if(isNagano()&&sim?.nag)return ngResume();for(let o of sim?.oppEvents||[]){for(let a of o.pausedSounds||[])safePlay(a);o.pausedSounds=[]}if(soundEnabled)unlockAudio().catch(()=>{});paused=false;railUpdate(sim?.train);$('pause').style.display='none';if(bellPaused&&(bell||isHana()))safePlay(melodyAudio);if(announcePaused&&announceActive)safePlay(announceAudio);if(arrivalPaused&&isMiz())safePlay(arrivalAudio);arrivalPaused=false;bellPaused=false;announcePaused=false;lock()}
 function end(){if(isNagano()&&sim?.nag)return ngEnd();for(let o of sim?.oppEvents||[])stopOppositeAudio(o);gateAudioOpen?.pause();gateAudioClose?.pause();running=false;paused=false;setSignal(false);setFlag(false);resetPA();railUpdate(null);keys.clear();releaseAmbientCrowd(sim?.ambientCrowd);sim=null;$('radio').style.display='none';$('hud').style.display='none';$('pause').style.display='none';$('menu').style.display='flex';yaw=initialYaw();pitch=defaultPitch;if(document.pointerLockElement)document.exitPointerLock()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{let old=mode;mode=b.dataset.mode;syncModeMenu(true);if(isMiz()&&old==='school'&&mode==='normal'){let d=new Date();$('startTime').value=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')}});
-$('guideButton').onclick=()=>guideCommand();$('start').onclick=start;$('resume').onclick=resume;$('end').onclick=end;$('skip').onclick=()=>{if(skipTime())resume()};
+$('guideButton').onclick=()=>{if(isNagano()&&ngSelect()===14&&ngCleaningReady(sim?.nag?.active[14]))ngCleaningCommand();else guideCommand()};$('start').onclick=start;$('resume').onclick=resume;$('end').onclick=end;$('skip').onclick=()=>{if(skipTime())resume()};
 C.addEventListener('click',()=>{if(running&&!paused){if(soundEnabled)unlockAudio().catch(()=>{});lock()}});C.addEventListener('mousedown',e=>{if(running&&!paused){sliding=true;prevMouse=[e.clientX,e.clientY]}});window.addEventListener('mouseup',()=>{sliding=false;prevMouse=null});
 document.addEventListener('mousemove',e=>{if(!running||paused)return;let dx=0,dy=0;if(document.pointerLockElement===C){dx=e.movementX;dy=e.movementY}else if(sliding&&prevMouse){dx=e.clientX-prevMouse[0];dy=e.clientY-prevMouse[1];prevMouse=[e.clientX,e.clientY]}else return;yaw-=dx*.003;pitch=clamp(pitch-dy*.003,-1.12,1.12)});
 let hadLock=false;document.addEventListener('pointerlockchange',()=>{let locked=document.pointerLockElement===C;$('cross').style.display=locked?'block':'none';if(hadLock&&!locked&&running&&!paused)pause();hadLock=locked});
