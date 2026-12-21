@@ -2605,6 +2605,7 @@ function buildTrain(arr,now,service=makeService(),options={}){
  t.finish=t.people.reduce((v,p)=>Math.max(v,p.end),openAt+DOOR_SECONDS);t.flowStart=t.people.filter(p=>p.kind!=='late').reduce((v,p)=>Math.min(v,p.start),openAt+DOOR_SECONDS);
  return t;
 }
+function passengerLuggage(){return ['busy','peak'].includes(mode)&&Math.random()<(mode==='peak'?.70:.60)}
 function makePassenger(kind,z,time,i,car,reserved=false,forcedStair=null){
  let skiGear=isIiyama()&&mode==='ski'&&Math.random()<.80?ri(0,2):null,gearSlow=skiGear!==null?rand(1.25,1.60):1;let model=ri(0,ppl.length-1),cols=isOmiya()||isDual()?3:5,lane=i%cols,row=Math.floor(i/cols),side=isOmiya()?13.73+lane*.57:isDual()?14.22+lane*.53:14.05+lane*.53,offset=(Math.floor((row+1)/2)*(isOmiya()?.65:.60))*(row%2===0?-1:1);
  let zstart=clamp(z+offset+rand(-.11,.11),isDual()?mizLimits()[0]+2:isOmiya()?-223:isUeda()?-163:stationMode==='ichinoseki'?ICHI_LO+2:-138,isDual()?mizLimits()[1]-2:isOmiya()?243:isUeda()?163:stationMode==='ichinoseki'?ICHI_HI-2:138);
@@ -2615,12 +2616,12 @@ function makePassenger(kind,z,time,i,car,reserved=false,forcedStair=null){
   let duration=(Math.hypot(side-11.86,zstart-z)/.84+rand(.12,.45))*gearSlow,end=time+duration,[bottom,top,landing]=stairRoute(stair);
   let exitRoute=[{x:side,z:zstart,py:1.125},{x:side,z:landing.z,py:1.125},landing,top,bottom];
   let exitDurations=routeDurations(exitRoute,[1.06,.90,.9,.88].map(v=>v/gearSlow)),walkZ=exitDurations[0],walkX=exitDurations[1],walkDown=exitDurations[2]+exitDurations[3];
-  return{kind,z,start:time,end,duration,exitEnd:end+walkZ+walkX+walkDown,walkZ,walkX,walkDown,exitRoute,exitDurations,side,zstart,model,i,car,stair,skiGear}
+  return{kind,z,start:time,end,duration,exitEnd:end+walkZ+walkX+walkDown,walkZ,walkX,walkDown,exitRoute,exitDurations,side,zstart,model,i,car,stair,skiGear,luggage:passengerLuggage()}
  }
- if(kind==='late'){stair=forcedStair||stair;let route=stairRoute(stair),landing=route[2],lateRoute=[...route,{x:15.5,z:landing.z,py:1.125},{x:15.5,z,py:1.125},{x:11.86,z,py:1.125}],lateDurations=routeDurations(lateRoute,[1.2,1.2,2.1,3,1.45]),sum=lateDurations.reduce((a,b)=>a+b,0);lateDurations=lateDurations.map(d=>d*28/sum);return{kind,z,start:time-28,end:time,duration:28,side:stair.x,zstart:landing.z,model,i,car,stair,lateRoute,lateDurations}};
+ if(kind==='late'){stair=forcedStair||stair;let route=stairRoute(stair),landing=route[2],lateRoute=[...route,{x:15.5,z:landing.z,py:1.125},{x:15.5,z,py:1.125},{x:11.86,z,py:1.125}],lateDurations=routeDurations(lateRoute,[1.2,1.2,2.1,3,1.45]),sum=lateDurations.reduce((a,b)=>a+b,0);lateDurations=lateDurations.map(d=>d*28/sum);return{kind,z,start:time-28,end:time,duration:28,side:stair.x,zstart:landing.z,model,i,car,stair,lateRoute,lateDurations,luggage:passengerLuggage()}};
  // Move at walking pace, then take the last 2.2 m to enter the door.
  let approachX=hasGates()?14.18:13.82,durA=Math.hypot(side-approachX,zstart-z)/.80,finalDur=(approachX-11.86)/.78,slow=(isOmiya()&&reserved?1.5:1)*gearSlow,duration=(durA+finalDur+.3)*slow;
- return{kind,z,start:time-duration,end:time,duration,side,zstart,approachX,finalDur:finalDur*slow,model,i,car,skiGear}
+ return{kind,z,start:time-duration,end:time,duration,side,zstart,approachX,finalDur:finalDur*slow,model,i,car,skiGear,luggage:passengerLuggage()}
 }
 function remaining(t){return (t.flowTime??sim.time)+1e-7<(t.finish??t.openAt+DOOR_SECONDS)}
 function attemptCue(t){
@@ -3253,7 +3254,7 @@ function renderPeople(t,now){
   if(isDual()?(z<mizLimits()[0]-3||z>mizLimits()[1]+3):Math.abs(z)>(isOmiya()?243:isUeda()?166:stationMode==='ichinoseki'?250:143))continue;
   let dx=x-eye[0],dz=z-eye[2],dist=Math.hypot(dx,dz),d=dx*fwd[0]+dz*fwd[1],side=dx*right[0]+dz*right[1];if(d<-.8||Math.abs(side)>Math.max(3,d*1.9)+1)continue;
   let runner=!futureSet.has(p)&&p.kind==='transfer'&&!p.hold&&t.flowTime>=p.leaveAt+p.across1&&t.flowTime<p.laneAt;
-  let phase=moving?Math.floor(now*(runner?8.4:4.6)+p.i)%4:0;let model=p.skiGear!=null&&dist<22?getIiyamaGear(p,phase):p.schoolStudent?(dist<13?schoolPpl[p.schoolUniform][p.schoolModel][phase]:schoolLod[p.schoolUniform][p.schoolModel]):dist<13?ppl[p.model][phase]:lodPpl[p.model];draw(model,x,py+PLATFORM_RISE+(moving?Math.sin(now*(runner?12:7)+p.i)*(runner?.026:.012):0),z,rot)
+  let phase=moving?Math.floor(now*(runner?8.4:4.6)+p.i)%4:0;let model=p.skiGear!=null&&dist<22?getIiyamaGear(p,phase):p.schoolStudent?(dist<13?schoolPpl[p.schoolUniform][p.schoolModel][phase]:schoolLod[p.schoolUniform][p.schoolModel]):dist<13?ppl[p.model][phase]:lodPpl[p.model];draw(model,x,py+PLATFORM_RISE+(moving?Math.sin(now*(runner?12:7)+p.i)*(runner?.026:.012):0),z,rot);if(p.luggage&&p.skiGear==null&&dist<40)drawSuitcase(x,py+PLATFORM_RISE,z,rot)
  }
  for(let g of schoolStaffPositions(t))draw(staff,isUeda()?uedaX(g.x):g.x,1.125+PLATFORM_RISE,g.z,g.rot);
  drawAmbientCrowd(sim?.ambientCrowd,fwd,right);
@@ -3292,8 +3293,9 @@ function ngWorldMake(){
  }
  for(let c of [NG_CENTER,NG_OPP]){
   m.box(c,(NG_FLOOR-.72)/2,mid,9.36,NG_FLOOR+.72,L,'#898b87',2);
-  m.box(c,NG_FLOOR-.034,mid,9.36,.068,L,'#b2b2aa',2);
+  m.box(c,NG_FLOOR-.034,mid,9.36,.068,L,'#deded8',2);
   // Light grey platform tiles and warning blocks with inboard ribs.
+  for(let z=NG_LO+.6;z<NG_HI-.3;z+=.6)for(let dx=-4.2;dx<4.3;dx+=.6)if(Math.sin(z*17+dx*29)>.78)m.box(c+dx+.3,NG_FLOOR+.0005,z,.585,.001,.585,'#d6d7d2',2);
   for(let z=NG_LO+.3;z<NG_HI;z+=.6)m.box(c,NG_FLOOR+.002,z,9.32,.004,.013,'#969b98',1);
   for(let dx=-4.2;dx<4.5;dx+=.60)m.box(c+dx,NG_FLOOR+.003,mid,.013,.004,L,'#969b98',1);
   for(let s of [-1,1]){
@@ -3455,9 +3457,11 @@ function ngWorldMake(){
  }
  // Overhead wires and portal frames across uncovered track gaps.
  for(let z=-330;z<330;z+=30){
+  if(z>-72.7&&z<-21.3)continue;
   for(let x of [-11.65,27.1])m.box(x,3.25,z,.21,6.5,.25,'#a4afab',5);
   m.beam([-11.65,6.27,z],[7.7,6.91,z],.16,.13,steel,5);m.beam([7.7,6.91,z],[27.1,6.27,z],.16,.13,steel,5);
  }
+ for(let q of Object.values(NG_TRACK))for(let z=-70;z<-21.3;z+=10)m.box(q.x,6.41,z,.065,.66,.065,steel,5);
  for(let q of Object.values(NG_TRACK)){m.box(q.x,5.63,0,.028,.028,710,'#514e47',5);m.box(q.x,6.05,0,.024,.024,710,'#57544b',5);for(let z=-345;z<350;z+=10)m.box(q.x,5.84,z,.022,.42,.022,'#5c5c55',5)}
  // Ground-level conventional railway scenery with parked commuter trains.
  for(let c of [-26.4,-41.6]){
@@ -3523,7 +3527,7 @@ function ngJitter(type,op=false,md=mode){
 function ngMakeTrain(track,type,arr,number,md=mode){
  let q=NG_TRACK[track],service=ngService(type,track,number),jitter=ngJitter(type,track===12,md),dep=arr+(track===14?ri(10,15)*60:120),actual=arr+jitter;
  let t={track,n:12,service,arrivalName:track===14?'あさま'+(number-1)+'号':service.name,arr,dep,actual,jitter,phase:'waiting',stage:'arrival',dir:track===13?1:-1,offset:0,speed:0,
-  door:0,approach:42,openAt:actual+1.3,signalAt:track===14?dep-73:actual+rand(2,6),
+  door:0,approach:rand(44,48),openAt:actual+1.3,signalAt:track===14?dep-73:actual+rand(2,6),
   closeStart:null,closeAt:null,departAt:null,bell:false,signal:false,taps:[],paAt:null,paPlayed:false,sounds:{},played:{},
   people:[],alightClock:0,boardClock:0,boardStart:track===14?Infinity:0,alightFinish:0,boardFinish:0,cleaners:[],cleanDoor:0,cleanRecall:null,cleanReopen:null,guideStage:0,guideGroups:[],group:null,
   guideEnabled:track===13&&type==='はくたか'&&md==='peak'&&Math.random()<.50,guideMax:Math.random()<.28?7:5,connection:null,md};
@@ -3541,7 +3545,7 @@ function ngPassenger(t,d,kind,i,at,end,extra=false){
  let q=NG_TRACK[t.track],model=ri(0,ppl.length-1),st=ngStairFor(d.z),side=q.s,queueZ=d.z+(d.j===0?-1:1)*(1+Math.floor(i/3)*.45);
  if((t.track===13||t.track===14)&&Math.abs(queueZ-NG_STAND)<.72)queueZ=NG_STAND+(queueZ<NG_STAND?-1:1)*.82;
  return {kind,d,i,at,end,model,st,extra,skiGear:t.md==='busy'&&Math.random()<.045?ri(0,1):null,
-  queueX:q.x+side*(3.38+.43*(i%3)),queueZ,stagger:rand(.0,.25)}
+  luggage:['busy','peak'].includes(t.md)&&Math.random()<(t.md==='peak'?.70:.60),queueX:q.x+side*(3.38+.43*(i%3)),queueZ,stagger:rand(.0,.25)}
 }
 function ngTraffic(t){
  let q=NG_TRACK[t.track],share=t.md==='normal'?normalBoardingShare(t.arr):t.track===12?.25:.75,
@@ -3675,11 +3679,11 @@ function ngGuide(t){
  let target=ngDoors.filter(d=>d.car>=limit-1&&d.car<=limit),totals=new Map(),maxEnd=0;
  move.forEach((p,i)=>{
   let d=target[i%target.length],j=totals.get(d)||0;totals.set(d,j+1);
-  let from={x:p.queueX,z:p.queueZ},dist=Math.abs(from.z-d.z),start=t.boardClock+i*.12,reach=start+dist/3.1+2,at=Math.max(reach,t.boardFinish*.65)+j*.82;
-  Object.assign(p,{kind:'guide',from,d,moveStart:start,reach,at,end:at+2,queueX:NG_TRACK[t.track].x+NG_TRACK[t.track].s*(3.38+.44*(j%3)),queueZ:d.z+(d.j===0?-1:1)*(1+Math.floor(j/3)*.48)});
+  let from={x:p.queueX,z:p.queueZ},dist=Math.abs(from.z-d.z),start=t.boardClock+i*.18,reach=start+dist/ (3.1/1.5)+3,at=Math.max(reach,t.boardFinish*.65)+j*1.23;
+  Object.assign(p,{kind:'guide',from,d,moveStart:start,reach,at,end:at+3,queueX:NG_TRACK[t.track].x+NG_TRACK[t.track].s*(3.38+.44*(j%3)),queueZ:d.z+(d.j===0?-1:1)*(1+Math.floor(j/3)*.48)});
   maxEnd=Math.max(maxEnd,p.end)
  });
- t.guideStage++;let ordered=move.map(p=>p.end).sort((a,b)=>a-b);t.guideReadyAt=ordered[Math.ceil(ordered.length*.60)-1];t.boardFinish=Math.max(t.boardFinish,maxEnd);
+ t.guideStage++;t.guideFinalAt=maxEnd;let ordered=move.map(p=>p.end).sort((a,b)=>a-b);t.guideReadyAt=ordered[Math.ceil(ordered.length*.60)-1];t.boardFinish=Math.max(t.boardFinish,maxEnd);
  if(stage===0&&t.guideMax===5){for(let p of t.people.filter(p=>p.kind==='overflow'))p.kind='leftover'}
  notice('業務放送　'+limit+'号車まで指定席誘導をお願いします。');return true
 }
@@ -3832,8 +3836,8 @@ function ngHUD(){
  if(t?.stage==='cleaning'&&t.cleanRecall!==null&&now>=t.cleanRecall)stage='清掃員退出中（3・7号車）';
  $('freeSeats').textContent=t?(t.service.freeCount?'自由席 '+t.service.seat:'全車指定席')+(stage?'　｜　'+stage:''):'';
  $('schoolInfo').style.display='none';$('schoolInfo').textContent=t?.group?'団体 '+t.group.car+'号車 '+t.group.n+'名 '+(t.group.kind==='board'?'乗車':'降車'):'';
- $('schoolRadio').style.display='none';t=control;let b=$('guideButton');b.style.display=t?.guideEnabled?'block':'none';b.disabled=!t||t.phase!=='stopped'||t.stage!=='boarding'||t.door<.999||t.guideStage>=2||t.guideStage===1&&(t.guideMax<7||t.boardClock<t.guideReadyAt);
- b.textContent=!t||t.phase!=='stopped'||t.stage!=='boarding'||t.door<.999?'指定席誘導（到着後）':t.guideStage>0&&t.boardClock<t.guideReadyAt?(t.guideStage===1?5:7)+'号車まで指定席誘導中':t.guideStage===0?'5号車まで指定席誘導（I）':t.guideMax===7&&t.guideStage===1?'7号車まで指定席誘導（I）':'指定席誘導完了';
+ $('schoolRadio').style.display='none';let b=$('guideButton');b.style.display=t?.guideEnabled&&t.closeStart===null&&['waiting','approach','stopped'].includes(t.phase)&&t.stage!=='closing'?'block':'none';b.disabled=!t||t!==control||t.phase!=='stopped'||t.stage!=='boarding'||t.door<.999||t.guideStage>=2||t.guideStage===1&&(t.guideMax<7||t.boardClock<t.guideReadyAt);
+ b.textContent=!t||t.phase!=='stopped'||t.stage!=='boarding'||t.door<.999?'指定席誘導（到着後）':t.guideStage>0&&t.boardClock<(t.guideStage===1&&t.guideMax===7?t.guideReadyAt:t.guideFinalAt??t.guideReadyAt)?(t.guideStage===1?5:7)+'号車まで指定席誘導中':t.guideStage===0?'5号車まで指定席誘導（I）':t.guideMax===7&&t.guideStage===1?'7号車まで指定席誘導（I）':'指定席誘導完了';
  if(ngCleaningReady(n.active[14])&&tr===14){b.style.display='block';b.disabled=false;b.textContent='清掃時閉扉可能（U）';}
  for(let track of [13,14]){
   let v=ngUpcoming(track),a=n.active[track];let el=$('ng'+track),arriving=v?.track===14&&['arrival','alighting','cleanClosing'].includes(v.stage),label=v?(arriving?v.arrivalName+'　当駅止まり　'+fmt(v.arr).slice(0,5):v.service.name+'　'+(track===14?'当駅始発　':'')+fmt(v.dep).slice(0,5)):'―';
@@ -3900,17 +3904,17 @@ function ngPPosition(p,t,now){
   return ngAlong(ngPt(lane,p.queueZ),wait,(f-.87)/.13)
  }
  if(clock>=p.end)return null;
- let walk=Math.hypot(wait.x-edge.x,wait.z-edge.z)/(p.luggage?1.32:1.55),begin=Math.max(p.kind==='guide'?p.reach:0,p.at-walk);
+ let walk=Math.hypot(wait.x-edge.x,wait.z-edge.z)/(p.luggage&&t.track===13&&['はくたか','かがやき'].includes(t.service.type)?1.32:1.55),begin=Math.max(p.kind==='guide'?p.reach:0,p.at-walk);
  if(clock<begin)return wait;
  if(clock<p.at+.38)return ngAlong(wait,edge,(clock-begin)/Math.max(.38,p.at+.38-begin));
  return ngAlong(edge,door,(clock-p.at-.38)/(p.end-p.at-.38))
 }
 function ngMakeAmbient(n){
- const count=mode==='peak'?650:mode==='busy'?430:100;
+ const count=mode==='peak'?975:mode==='busy'?645:100;
  for(let tr of [13,12,11]){
-  let q=NG_TRACK[tr],num=tr===13?count:Math.round(count*.045);
+  let q=NG_TRACK[tr],num=tr===13?count:Math.round((mode==='peak'?650:mode==='busy'?430:100)*.045);
   for(let i=0;i<num;i++)for(let attempt=0;attempt<12;attempt++){
-   let z=rand(NG_LO+5,NG_HI-5),x=tr===13?rand(NG_CENTER-2.65,NG_CENTER-.25):q.x+q.s*rand(3.6,6.0);
+   let z=rand(NG_LO+5,NG_HI-5),x=tr===13?rand(NG_CENTER-2.65,mode==='normal'?NG_CENTER-.25:NG_CENTER+1.65):q.x+q.s*rand(3.6,6.0);
    if(ngObstacle(x,z,q.c,.18)||Math.hypot(x-(NG_TRACK[13].x+3.25),z-NG_STAND)<2.2||n.ambient.some(p=>Math.hypot(p.x-x,p.z-z)<.48))continue;
    n.ambient.push({x,z,rot:rand(-Math.PI,Math.PI),model:ri(0,ppl.length-1),role:'linger',skiGear:tr===13&&mode==='busy'&&Math.random()<.04?ri(0,1):null});break;
   }
@@ -3955,7 +3959,7 @@ function ngFarModels(){
 }
 function ngBatchAmbient(n){
  let cells=new Map();n.nearAmbient=[];n.ambientBatches=[];
- for(let p of n.ambient){if(Math.abs(p.z-NG_STAND)<26){n.nearAmbient.push(p);continue}let key=Math.floor(p.x/4)+':'+Math.floor(p.z/9);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
+ for(let p of n.ambient){if(Math.abs(p.z-NG_STAND)<16){n.nearAmbient.push(p);continue}let key=Math.floor(p.x/4)+':'+Math.floor(p.z/9);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
  let models=ngFarModels();
  for(let rows of cells.values()){
   let m=new Mesh(),x=0,z=0;
@@ -3964,12 +3968,13 @@ function ngBatchAmbient(n){
  }
 }
 let ngSuitcase=null,ngSnow=null;
+function drawSuitcase(x,y,z,rot){if(!ngSuitcase){let m=new Mesh();m.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);m.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);m.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let x of [.25,.47])m.box(x,.055,-.12,.065,.10,.08,'#24282b',0);ngSuitcase=m.upload();}draw(ngSuitcase,x,y,z,rot);}
 function ngDrawPerson(p,pt,now,clean=false){
  if(!pt||!ngVisible(pt.x,pt.z,1))return;
  let dist=Math.hypot(pt.x-eye[0],pt.z-eye[2]),phase=pt.moving?Math.floor(now*5+(p.i||0))%4:0;
  let model=clean?(ngCleaners??=(Array.from({length:4},(_,i)=>ngCleanerModel(i*Math.PI/2))))[phase]:p.skiGear!=null&&dist<32?getIiyamaGear(p,phase):dist<15?ppl[p.model][phase]:dist<32?lodPpl[p.model]:ngFarModels()[p.model];
  draw(model,pt.x,pt.y+(pt.moving?Math.sin(now*7+(p.i||0))*.012:0),pt.z,pt.rot);
- if(!clean&&p.luggage&&p.skiGear==null&&dist<40){if(!ngSuitcase){let m=new Mesh();m.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);m.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);m.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let x of [.25,.47])m.box(x,.055,-.12,.065,.10,.08,'#24282b',0);ngSuitcase=m.upload();}draw(ngSuitcase,pt.x,pt.y,pt.z,pt.rot);}
+ if(!clean&&p.luggage&&p.skiGear==null&&dist<40)drawSuitcase(pt.x,pt.y,pt.z,pt.rot);
 }
 let ngReverseEnds;
 function ngDrawTrain(t,now){
