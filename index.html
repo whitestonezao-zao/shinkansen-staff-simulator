@@ -1946,12 +1946,12 @@ function setBell(v){
   let src=selectedMelody().src;if(melodyAudio.src!==src)melodyAudio.src=src;
   if(!isHana()||melodyAudio.paused){melodyAudio.pause();melodyAudio.currentTime=0}
   melodyAudio.loop=true;melodyAudio.volume=announceActive?(isHana()?1:isIiyama()?.40:isMiz()?.50:.30):1;safePlay(melodyAudio);
-  if(!announceActive&&!sim?.train?.service.empty)announceDue=(sim?.time||0)+(isIiyama()?6.5:6)
+  if(!announceActive&&sim?.train?.phase==='stopped'&&!sim.train.service.empty)announceDue=(sim?.time||0)+(isIiyama()?6.5:6)
  }else if(isHana()){melodyAudio.loop=false}else{melodyAudio.pause();melodyAudio.currentTime=0}
  updateTimeEquipment()
 }
 function resetPA(){resetArrivalAudio();bell=false;announceDue=null;announceActive=false;bellPaused=false;announcePaused=false;if(melodyAudio){melodyAudio.pause();melodyAudio.currentTime=0;melodyAudio.loop=true;melodyAudio.volume=1}if(announceAudio){announceAudio.pause();announceAudio.currentTime=0}}
-function tickPA(){if(sim?.train?.service.empty){announceDue=null;return}if(announceDue!==null&&sim.time+1e-7>=announceDue&&!announceActive){announceDue=null;announceActive=true;let src=selectedAnnouncement();if(announceAudio.src!==src)announceAudio.src=src;announceAudio.currentTime=0;melodyAudio.volume=isHana()?1:isIiyama()?.40:isMiz()?.50:.30;safePlay(announceAudio,announceAudio.onended);if(!soundEnabled){announceActive=false;melodyAudio.volume=1}}}
+function tickPA(){if(!sim?.train||sim.train.phase!=='stopped'||sim.train.service.empty){announceDue=null;return}if(announceDue!==null&&sim.time+1e-7>=announceDue&&!announceActive){announceDue=null;announceActive=true;let src=selectedAnnouncement();if(announceAudio.src!==src)announceAudio.src=src;announceAudio.currentTime=0;melodyAudio.volume=isHana()?1:isIiyama()?.40:isMiz()?.50:.30;safePlay(announceAudio,announceAudio.onended);if(!soundEnabled){announceActive=false;melodyAudio.volume=1}}}
 function setSignal(v){if(isNagano()&&sim?.nag){let n=sim.nag;if(!v){if(n.cueTrain)ngSetCue(n.cueTrain,false);n.cueTrain=null}else{let t=n.active[ngSelect()];if(t){n.cueTrain=t;ngSetCue(t,true);ngCueTap(t,sim.time)}}return}if(signal===v)return;signal=v;initAudio();if(v){if(sim?.train)sim.train.fanCueAt??=sim.time;cueAudio.currentTime=0;safePlay(cueAudio);if(sim?.train?.phase==='stopped')signalTap()}else{cueAudio.pause();cueAudio.currentTime=0;if(sim?.train)sim.train.needRelease=false}}
 function setFlag(v){flag=v}
 function prepareRailAudio(){
@@ -3681,11 +3681,11 @@ function ngGuide(t){
  let target=ngDoors.filter(d=>d.car>=limit-1&&d.car<=limit),totals=new Map(),maxEnd=0;
  move.forEach((p,i)=>{
   let d=target[i%target.length],j=totals.get(d)||0;totals.set(d,j+1);
-  let from={x:p.queueX,z:p.queueZ},dist=Math.abs(from.z-d.z),start=t.boardClock+i*.18,reach=start+dist/ (3.1/1.5)+3,at=Math.max(reach,t.boardFinish*.65)+j*1.23;
-  Object.assign(p,{kind:'guide',from,d,moveStart:start,reach,at,end:at+3,queueX:NG_TRACK[t.track].x+NG_TRACK[t.track].s*(3.38+.44*(j%3)),queueZ:d.z+(d.j===0?-1:1)*(1+Math.floor(j/3)*.48)});
+  let from={x:p.queueX,z:p.queueZ},dist=Math.abs(from.z-d.z),start=t.boardClock+Math.floor(i/2)*.36,reach=start+dist/(3.1/1.5)+3,at=Math.max(reach,t.boardFinish*.65)+j*1.23;
+  Object.assign(p,{kind:'guide',from,d,guideRow:Math.floor(i/2),guideCol:i%2,moveStart:start,reach,at,end:at+3,queueX:NG_TRACK[t.track].x+NG_TRACK[t.track].s*(3.38+.44*(j%3)),queueZ:d.z+(d.j===0?-1:1)*(1+Math.floor(j/3)*.48)});
   maxEnd=Math.max(maxEnd,p.end)
  });
- t.guideStage++;t.guideFinalAt=maxEnd;let ordered=move.map(p=>p.end).sort((a,b)=>a-b);t.guideReadyAt=ordered[Math.ceil(ordered.length*.60)-1];t.boardFinish=Math.max(t.boardFinish,maxEnd);
+ t.guideLeaders??=[];t.guideLeaders.push({people:move,start:t.boardClock,end:maxEnd});t.guideStage++;t.guideFinalAt=maxEnd;let ordered=move.map(p=>p.end).sort((a,b)=>a-b);t.guideReadyAt=ordered[Math.ceil(ordered.length*.60)-1];t.boardFinish=Math.max(t.boardFinish,maxEnd);
  if(stage===0&&t.guideMax===5){for(let p of t.people.filter(p=>p.kind==='overflow'))p.kind='leftover'}
  notice('業務放送　'+limit+'号車まで指定席誘導をお願いします。');return true
 }
@@ -3836,13 +3836,14 @@ function ngFastForward(target){
 function ngPause(){
  if(!running||paused)return;paused=true;keys.clear();flag=false;let n=sim.nag;
  if(n.cueTrain&&n.cueTrain.track!==12){ngSetCue(n.cueTrain,false);n.cueTrain=null}
- for(let t of Object.values(n.active))if(t){t.pausedSounds=Object.values(t.sounds).filter(a=>!a.paused);ngStopAll(t)}
+ if(n.emptyBell)n.emptyBell.pause();for(let t of Object.values(n.active))if(t){t.pausedSounds=Object.values(t.sounds).filter(a=>!a.paused);ngStopAll(t)}
  $('pause').style.display='flex';if(document.pointerLockElement)document.exitPointerLock();
 }
-function ngResume(){if(soundEnabled)unlockAudio().catch(()=>{});paused=false;for(let t of Object.values(sim.nag.active))if(t){for(let a of t.pausedSounds||[])safePlay(a);t.pausedSounds=[];if(t.bell)ngAudio(t,'melody',NG_MELODY,true,t.track===12?.30:1);if(t.signal)ngAudio(t,'cue',SIGNAL_DATA,true,t.track===12?.30:.85)}
+function ngResume(){if(sim.nag.emptyBellOn)safePlay(sim.nag.emptyBell);if(soundEnabled)unlockAudio().catch(()=>{});paused=false;for(let t of Object.values(sim.nag.active))if(t){for(let a of t.pausedSounds||[])safePlay(a);t.pausedSounds=[];if(t.bell)ngAudio(t,'melody',NG_MELODY,true,t.track===12?.30:1);if(t.signal)ngAudio(t,'cue',SIGNAL_DATA,true,t.track===12?.30:.85)}
  $('pause').style.display='none';lock()
 }
 function ngEnd(){
+ if(sim.nag.emptyBell)sim.nag.emptyBell.pause();
  for(let t of Object.values(sim.nag.active))if(t)ngStopAll(t);for(let b of sim.nag.ambientBatches||[])gl.deleteBuffer(b.mesh.b);
  running=paused=signal=bell=flag=false;keys.clear();sim=null;$('radio').style.display='none';$('hud').style.display='none';$('pause').style.display='none';$('ngTracks').style.display='none';$('menu').style.display='flex';if(document.pointerLockElement)document.exitPointerLock();
 }
@@ -3865,13 +3866,17 @@ function ngHUD(){
  let c=n.active[14]?.connection;
  if(c?.sent&&!c.done){$('radioText').textContent=c.line+'からの乗り換え待ちをお願いします。';$('radio').style.display='block';$('radioArrow').textContent='↑';$('radioDirection').textContent='14番線・階段から'}else $('radio').style.display='none';
 }
+function ngEmptyBell(n){
+ if(!n.emptyBell){n.emptyBell=createSound(NG_MELODY,true);n.emptyBell.loop=true;n.emptyBell.volume=1}
+ if(n.emptyBellOn){n.emptyBell.pause();n.emptyBell.currentTime=0;n.emptyBellOn=false}else{n.emptyBellOn=true;safePlay(n.emptyBell)}
+}
 function ngKey(e){
  if(!sim?.nag)return;let n=sim.nag,t=n.active[ngSelect()];
  if(['KeyW','KeyA','KeyS','KeyD','KeyU','KeyB','KeyN','KeyM','KeyI','KeyT'].includes(e.code))e.preventDefault();
  keys.add(e.code);if(e.repeat)return;if(soundEnabled&&['KeyB','KeyN'].includes(e.code))unlockAudio().catch(()=>{});
  if(e.shiftKey){if(e.code==='Digit3'){let a=n.active[14];if(a&&!a.connection&&sim.time<a.dep-60){ngConnection(a);notice('14番線の接続待ちを予約しました')}else{let next=n.queue.find(v=>v.track===14&&!v.connection);if(next){ngConnection(next);notice('次の14番線で接続待ちを予約しました')}}}return}
  switch(e.code){
-  case 'KeyB':if(t?.phase==='stopped'&&t.stage==='boarding'&&t.door>=.999)ngSetBell(t,!t.bell);else if(t?.bell)ngSetBell(t,false);break;
+  case 'KeyB':if(n.emptyBellOn){ngEmptyBell(n);break}if(!t||t.phase==='waiting'||t.phase==='approach'){ngEmptyBell(n);break}if(t?.phase==='stopped'&&t.stage==='boarding'&&t.door>=.999)ngSetBell(t,!t.bell);else if(t?.bell)ngSetBell(t,false);break;
   case 'KeyN':if(t?.phase==='stopped'&&(t.stage==='boarding'||t.stage==='closing')){if(n.cueTrain&&n.cueTrain!==t)ngSetCue(n.cueTrain,false);n.cueTrain=t;ngSetCue(t,true);ngCueTap(t,sim.time)}break;
   case 'KeyM':flag=true;break;case 'KeyU':ngCleaningCommand();break;case 'KeyI':ngGuide(t);break;case 'KeyT':ngSkip();break;
  }
@@ -3917,7 +3922,7 @@ function ngPPosition(p,t,now){
  let clock=t.boardClock;
  if(p.kind==='guide'&&clock<p.reach){
   if(clock<p.moveStart)return ngPt(p.from.x,p.from.z,NG_FLOOR,face);
-  let f=smooth((clock-p.moveStart)/(p.reach-p.moveStart)),lane=q.x+side*3.95;
+  let f=smooth((clock-p.moveStart)/(p.reach-p.moveStart)),lane=q.x+side*(3.95+(p.guideCol||0)*.48);
   if(f<.13)return ngAlong(ngPt(p.from.x,p.from.z),ngPt(lane,p.from.z),f/.13);
   if(f<.87)return ngAlong(ngPt(lane,p.from.z),ngPt(lane,p.queueZ),(f-.13)/.74);
   return ngAlong(ngPt(lane,p.queueZ),wait,(f-.87)/.13)
@@ -4054,6 +4059,11 @@ function ngRender(){
   draw(t?.signal?cueOn:cueOff,q.x+q.s*3.3,4.36,z-.16*(tr===12?-1:1),rot);
   if(t)ngDrawTrain(t,now);
   if(t&&tr!==11)for(let p of t.people)ngDrawPerson(p,ngPPosition(p,t,now),now);
+  if(t&&tr===13&&t.phase==='stopped')for(let g of t.guideLeaders||[]){
+   let clock=t.boardClock;if(clock<g.start||clock>=g.end)continue;
+   let p=g.people.find(p=>clock>=p.moveStart&&clock<p.reach);if(!p)continue;
+   let pt=ngPPosition(p,t,now);if(pt){let dir=Math.sign(p.queueZ-p.from.z)||1;draw(staff,pt.x,pt.y,pt.z+dir*.85,pt.rot)}
+  }
   if(t&&tr===14)for(let p of t.cleaners)ngDrawPerson(p,ngCleanerPosition(p,t,now),now,true);
   if(tr===11&&t&&now>=t.dep-25&&now<t.dep+35){if(!ngOppStaff)ngOppStaff=person('#263e51',true,false,0,0,false,'deputy');draw(ngOppStaff,q.x+q.s*3,NG_FLOOR,NG_STAND,Math.PI)}
   if(tr===12&&t&&now>=t.actual-t.approach-35&&!(t.phase==='depart'&&now-t.departAt>35)){
