@@ -542,7 +542,7 @@ function makeIiyamaWorld(){
   for(let z of [-124,54,98]){B(X(16.75),1.59,z,.5,.12,2.3,'#a67e55',5);B(X(16.96),1.83,z,.12,.50,2.3,'#8d735b',5);for(let d of [-.85,.85])B(X(16.75),1.38,z+d,.12,.40,.12,dark,5)}
   // Board frames and separate platform number signs, centred at the two supplied locations.
   for(let z of [-87,13])for(let [x,w,h] of [[MIZ_BOARD_X,MIZ_BOARD_W,MIZ_BOARD_H],[MIZ_TRACK_X,MIZ_TRACK_W,MIZ_TRACK_H]]){
-   B(X(x),MIZ_BOARD_Y,z,w+.08,h+.09,.16,'#3e474a',5);
+   B(X(x),MIZ_BOARD_Y,z,w+.08,h+.09+(x===MIZ_BOARD_X?.20:0),.16,'#3e474a',5);
    for(let d of [-.36,.36])B(X(x+d*w),5.15,z,.055,1.22,.065,dark,5)
   }
   // Platform-mounted inverted-L bracket: post just behind the safety barrier,
@@ -849,7 +849,7 @@ const OMIYA_PLATFORM_SCALE=7.85/9.35,OMIYA_PLATFORM_EDGES=[12.15,30.25,48.35];
 const omiyaX=x=>{let out=x;for(let e of OMIYA_PLATFORM_EDGES)out-=clamp(x-e,0,9.35)*(1-OMIYA_PLATFORM_SCALE);return out};
 const omiyaStairLayout=[{px:430,dir:1},{px:590,dir:-1},{px:865,dir:1},{px:1026,dir:-1}].map(o=>{let center=o.px===865?28.15:-137.5+(o.px-386)*300/770,len=15.8;return {...o,center,len,z:center-o.dir*len/2,x:16.825}});
 const omiyaStairs=omiyaStairLayout;
-const omiyaBoardX=15.35,omiyaBoardZ=19.8,omiyaRoomZ=-14.7,omiyaRoomX=(OMIYA_PLATFORM_EDGES[0]+OMIYA_PLATFORM_EDGES[0]+9.35)/2;
+const omiyaBoardX=14.625,omiyaBoardZ=19.8,omiyaRoomZ=-14.7,omiyaRoomX=(OMIYA_PLATFORM_EDGES[0]+OMIYA_PLATFORM_EDGES[0]+9.35)/2;
 const OMIYA_COLUMN_A=1.80,OMIYA_COLUMN_B=9.35-OMIYA_COLUMN_A,OMIYA_COLUMN_Z=32.0;
 const omiyaColZ=Array.from({length:33},(_,i)=>5.25+(i-16)*15);
 
@@ -880,16 +880,16 @@ function makeOmiyaWorld(){
  for(let k=0;k<islands.length;k++){
   let e=islands[k],center=e+4.675;
   // The middle aisle has openings for the stairways; continuous tile strips on either side.
-  const stairs=omiyaStairLayout, sx=e+4.675, stairW=2.80, leftW=4.675-stairW/2,rightW=9.35-leftW-stairW;
+  const stairs=omiyaStairLayout, sx=e+4.675, stairW=3.20, leftW=4.675-stairW/2,rightW=9.35-leftW-stairW;
   long(e+leftW/2,.50-PLATFORM_RISE/2,leftW,1.24+PLATFORM_RISE,'#c3b5a5',2);long(e+9.35-rightW/2,.50-PLATFORM_RISE/2,rightW,1.24+PLATFORM_RISE,'#c3b5a5',2);
   let last=-235;for(let st of stairs){long(sx,.50-PLATFORM_RISE/2,stairW,1.24+PLATFORM_RISE,'#c3b5a5',2,last,st.center-st.len/2);last=st.center+st.len/2}long(sx,.50-PLATFORM_RISE/2,stairW,1.24+PLATFORM_RISE,'#c3b5a5',2,last,255);
   for(let x of [e+.02,e+9.33])long(x,.52,.10,1.18,'#64645f',2);
   for(let side of [0,1]){
    let x=e+(side?9.35:0),dir=side?-1:1;
-   long(x+dir*.08,1.134,.16,.022,'#af5448',1);long(x+dir*.30,1.138,.30,.024,'#b1ada4',2);
+   long(x+dir*.08,1.134,.16,.022,'#af5448',1);long(x+dir*.47,1.138,.64,.024,'#b1ada4',2);
    tactileStrip(m,x+dir*1.01,1.159,10,.43,490,dir,.36);
    for(let z=-220;z<252;z+=k===0?.48:1.5){
-    B(x+dir*.30,1.154,z,.30,.009,.023,'#686864',1);
+    B(x+dir*.47,1.154,z,.64,.009,.023,'#686864',1);
 
    }
   }
@@ -904,8 +904,6 @@ function makeOmiyaWorld(){
    for(let xx of [sx-stairW/2-.02,sx+stairW/2+.02]){B(xx,1.62,center,.13,1.0,len,'#b5ada0',2);B(xx,2.16,center,.15,.06,len,'#798082',5);m.beam([xx,2.07,open],[xx,-1.15,open+dir*len],.06,.06,'#a0a6a5',5)}
    B(sx,1.62,open+dir*(len-.08),stairW+.26,1,.16,'#b5ada0',2);
    // Station-access signs and escalator-style stainless side panels.
-   B(sx+1.66,2.05,center,.20,1.72,len-.28,'#949b9c',5);
-   B(sx+1.66,2.93,center,.15,.09,len-.28,'#303737',5);
    B(sx,3.7,open-dir*.45,2.1,.37,.08,'#3e494c',5);
    B(sx-.78,3.70,open-dir*.5,.34,.25,.025,'#ebefdc',6);
   }
@@ -918,13 +916,13 @@ function makeOmiyaWorld(){
    if(z< -235||z>255)continue;
    // A matched pair on every platform, both inboard of their tactile strip.
    for(let x of [e+OMIYA_COLUMN_A,e+OMIYA_COLUMN_B]){
-    B(x,3.40,z,.54,4.55,.55,'#e1d8c3',2);B(x,1.49,z,.60,.73,.61,'#243654',0);
-    B(x,1.92,z,.57,.14,.58,'#518b64',0);
+    B(x,3.40,z,.54,4.55,.55,'#e1d8c3',2);B(x,1.49,z,.60,.73,.61,k===0?'#243654':'#a2b5bf',0);
+    if(k===0)B(x,1.92,z,.57,.14,.58,x<e+4.675?'#e5b5c8':'#518b64',0);
+    else {B(x,2.65,z,.57,.32,.58,'#f4f0e7',0);for(let j=0;j<3;j++){let a=x-.27+j*.18;m.quad([a,2.49,z-.296],[a+.08,2.49,z-.296],[a+.17,2.81,z-.296],[a+.09,2.81,z-.296],'#b83e36',0);m.quad([a+.09,2.81,z+.296],[a+.17,2.81,z+.296],[a+.08,2.49,z+.296],[a,2.49,z+.296],'#b83e36',0);}}
    }
   }
-  for(let z of [-100,-30,30,93,137]){let x=e+7.75;for(let j=0;j<5;j++){let zz=z+j*.55;B(x,1.57,zz,.53,.10,.50,'#9e9b91',5);B(x+.24,1.82,zz,.10,.45,.49,'#aaa99e',5)}B(x,1.36,z+1.10,.12,.46,2.75,'#454847',5)}
-  for(let z=-230;z<255;z+=12.5){B(e+4.15,5.16,z,.14,.76,.14,'#73716b',5);B(e+4.15,4.82,z,3.45,.12,.13,'#989992',5)}
-  for(let x of [e+2.5,e+7.6]){long(x,4.98,.17,.18,'#9c9c95',5);long(x,4.86,.14,.055,'#fffde8',6)}
+  for(let z of [-30,137]){let x=e+7.75;for(let j=0;j<5;j++){let zz=z+j*.55;B(x,1.57,zz,.53,.10,.50,'#9e9b91',5);B(x+.24,1.82,zz,.10,.45,.49,'#aaa99e',5)}B(x,1.36,z+1.10,.12,.46,2.75,'#454847',5)}
+  for(let x of [e+2.5,e+6.85]){long(x,4.98,.17,.18,'#9c9c95',5);long(x,4.86,.14,.055,'#fffde8',6);for(let z=-230;z<255;z+=12.5)B(x,5.94,z,.065,1.8,.065,'#777571',5)}
  }
  // Full-span dark steel roof with dense transverse girders, visible cable trays and clerestory glazing.
  long(34,6.98,56.4,.32,'#343a3c',2);
@@ -937,29 +935,31 @@ function makeOmiyaWorld(){
  }
  // Staff room at island centre. The entrance is on platform 17's side,
  // and deliberately not drawn on the 18 side.
- for(const shift of [0,18.1,36.2]){const cx=omiyaRoomX+shift,cz=omiyaRoomZ,roomW=2.65;
- B(cx,2.67,cz,roomW,3.1,6.5,'#77716a',5);B(cx,4.25,cz,roomW+.13,.16,6.65,'#88817a',5);
- B(cx+roomW/2+.025,2.66,cz,.05,2.95,6.35,'#77736e',5);
- for(let z of [cz-3.05,cz-1.05,cz+1.05,cz+3.05])B(cx+roomW/2+.06,2.66,z,.07,3.02,.045,'#514e49',5);
- for(let z of [cz-1.95,cz+.15,cz+2.05]){B(cx+roomW/2+.075,3.20,z,.10,1.05,1.55,'#484b4b',5);B(cx+roomW/2+.135,3.20,z,.035,.88,1.36,'#354b55',4);B(cx+roomW/2+.16,3.20,z,.04,.91,.045,'#b1b2aa',5);B(cx+roomW/2+.16,3.20,z,.04,.045,1.40,'#b1b2aa',5);}
- B(cx+roomW/2+.06,1.42,cz,.10,.28,6.4,'#55534f',5);
+ for(const shift of [0,18.1,36.2]){const cx=omiyaRoomX+shift,cz=omiyaRoomZ,roomW=2.65;const start=m.a.length;
+ B(cx,2.67,cz,roomW,3.1,6.5,'#4e5356',5);B(cx,4.25,cz,roomW+.13,.16,6.65,'#666b6e',5);B(cx,1.28,cz,roomW+.14,.30,6.64,'#b4b6b5',2);B(cx,4.56,cz-1.4,1.35,.48,1.1,'#a4a8a8',5);B(cx,4.43,cz+.5,.12,.12,2.8,'#92999a',5);
  for(let z of [cz-3.27,cz+3.27]){B(cx,2.65,z,roomW+.04,3.02,.06,'#77736e',5);B(cx,3.25,z+Math.sign(z-cz)*.05,1.25,.78,.07,'#414e55',4);}
  for(let z of [cz-2.7,cz-.6,cz+1.65,cz+2.65])B(cx-roomW/2-.01,2.66,z,.026,3.05,.028,'#4c4843',0);
- B(cx-roomW/2-.025,2.75,cz+1.17,.035,1.15,2.1,'#353f42',4);
+ B(cx-roomW/2-.025,2.55,cz+1.17,.045,2.65,1.25,'#30383c',5);B(cx-roomW/2-.055,2.78,cz+1.17,.025,1.85,1.05,'#354b55',4);B(cx-roomW/2-.07,2.32,cz+1.63,.04,.22,.05,'#b5b9ba',5);B(cx-roomW/2-.04,3.15,cz-.65,.045,.95,1.5,'#354b55',4);
  B(cx-roomW/2-.05,2.75,cz+1.17,.02,1.15,.065,'#a9a69c',5);
  for(let i=0;i<3;i++){B(cx-roomW/2-.09,3.76,cz-2+i*1.1,.13,.58,.98,'#252b2f',5);for(let j=0;j<3;j++)B(cx-roomW/2-.16,3.75,cz-2+i*1.1+(j-1)*.28,.018,.42,.24,['#514959','#826447','#364e5c'][j],6)}
+ for(let z of [cz-2.7,cz-.6,cz+1.65,cz+2.65])B(cx+roomW/2+.01,2.66,z,.026,3.05,.028,'#4c4843',0);
+ B(cx+roomW/2+.025,2.55,cz+1.17,.045,2.65,1.25,'#30383c',5);B(cx+roomW/2+.055,2.78,cz+1.17,.025,1.85,1.05,'#354b55',4);B(cx+roomW/2+.07,2.32,cz+1.63,.04,.22,.05,'#b5b9ba',5);B(cx+roomW/2+.04,3.15,cz-.65,.045,.95,1.5,'#354b55',4);
+ B(cx+roomW/2+.05,2.75,cz+1.17,.02,1.15,.065,'#a9a69c',5);
+ for(let i=0;i<3;i++){B(cx+roomW/2+.09,3.76,cz-2+i*1.1,.13,.58,.98,'#252b2f',5);for(let j=0;j<3;j++)B(cx+roomW/2+.16,3.75,cz-2+i*1.1+(j-1)*.28,.018,.42,.24,['#514959','#826447','#364e5c'][j],6)}
+ if(shift===36.2)for(let j=start;j<m.a.length;j+=10){m.a[j]=2*cx-m.a[j];m.a[j+2]=2*cz-m.a[j+2];m.a[j+6]*=-1;m.a[j+8]*=-1;}
  }
  // Paired departure boards and central clock on each island.
  for(let k=0;k<3;k++){
-  let x=omiyaBoardX+18.1*k, z=omiyaBoardZ, h=k===1?.52:.92;
-  for(let dx of [0,3.8]){
-   B(x+dx,4.13,z,3.24,h,.21,'#252927',5);
+  let x=omiyaBoardX+18.1*k, z=omiyaBoardZ, h=[1.52,.68,.92][k];
+  for(let dx of [0,4.4]){
+   B(x+dx,4.13,z,3.76,h,.25,'#777b7d',5);
    for(let offset of [-1.12,1.12]){
     const bottom=4.13+h/2-.025,top=6.83;
     B(x+dx+offset,(bottom+top)/2,z,.085,top-bottom,.085,'#777571',5);
    }
   }
-  B(x+1.9,4.13,z,.56,h,.23,'#a5a6a4',5);
+  B(x+2.2,4.13,z,.56,[.92,.64,.88][k],.23,'#a5a6a4',5);
+  const cb=4.13+[.92,.64,.88][k]/2; B(x+2.2,(cb+6.83)/2,z,.075,6.83-cb,.075,'#777571',5);
  }
  for(let e of islands)for(let z of omiyaNameZ){let x=e+4.675;B(x,4.25,z,.15,.74,2.49,'#666e70',5);for(let d of [-.9,.9])B(x,5.53,z+d,.055,1.82,.055,'#777e80',5);}
  // Signal assemblies are drawn separately so their lenses never sit behind opaque housings.
@@ -971,7 +971,7 @@ function makeOmiyaWorld(){
 
 // Ichinoseki: a physical 17-car platform with spare space at both ends.
 // Tokyo is +Z; the ten-car train occupies platform positions 3 through 12.
-const ICHI_LO=-247.5,ICHI_HI=197.5,ICHI_ROOM_Z=-18,ICHI_BOARD_Z=-3.5;
+const ICHI_LO=-247.5,ICHI_HI=197.5,ICHI_ROOM_Z=-18,ICHI_BOARD_Z=25;
 const ichiStairs=[{x:18.30,z:14,dir:-1,len:13.0},{x:18.30,z:-41,dir:1,len:13.0}];
 let ichiWorld=null;
 function makeIchiWorld(){
@@ -1015,7 +1015,7 @@ function makeIchiWorld(){
   B(X(16.25),6.26,mid,8.45,.16,L,'#656d6d',5);
   B(X(12.04),6.14,mid,.22,.36,L,'#525d5d',5);B(X(20.39),6.14,mid,.22,.36,L,'#525d5d',5);
   for(let x=12.5;x<20.4;x+=1.4)B(X(x),6.12,mid,.12,.24,L,'#7f8885',5);
-  for(let z=ICHI_LO+7.5;z<ICHI_HI;z+=15){B(X(16.25),6.10,z,8.45,.23,.30,'#66706f',5);m.beam([X(13.94),5.55,z],[X(15.1),6.02,z],.10,.12,'#79817b',5)}
+  for(let z=ICHI_LO+7.5;z<ICHI_HI;z+=15){B(X(16.94),6.05,z,6.0,.36,.48,'#e3e0d5',2);m.beam([X(13.94),5.55,z],[X(15.1),6.02,z],.10,.12,'#79817b',5)}
   for(let z=ICHI_LO+5;z<ICHI_HI;z+=8){B(X(15.5),6.05,z,.15,.13,7.3,'#f6f6de',6)}
   let sig=p===1?ICHI_ROOM_Z+10:ICHI_ROOM_Z-10;
   for(let x of [12.95,13.58])B(X(x),5.27,sig,.075,2.00,.08,'#9da7a3',5);
@@ -1023,7 +1023,7 @@ function makeIchiWorld(){
   m.cyl(X(12.95),4.28,sig-.137*p,.223,.09,'#d9ddd7','z',36,.223,false,5);
   for(let j=0;j<36;j++){let a=j*Math.PI/18,b=(j+1)*Math.PI/18,r=.225,x=X(12.95);m.quad([x+r*Math.cos(a),4.28+r*Math.sin(a),sig-.17*p],[x+r*Math.cos(b),4.28+r*Math.sin(b),sig-.17*p],[x+r*Math.cos(b),4.28+r*Math.sin(b),sig-p*(.19+.16*Math.max(0,Math.sin(b)))],[x+r*Math.cos(a),4.28+r*Math.sin(a),sig-p*(.19+.16*Math.max(0,Math.sin(a)))],'#292f30',0)}
   B(X(13.58),4.235,sig,.40,.42,.28,'#41484a',5);B(X(13.58),4.46,sig-.115*p,.43,.06,.20,'#303738',5);
-  B(X(16.9),4.13,ICHI_BOARD_Z,3.26,.92,.22,'#252d2b',5);B(X(16.9),4.83,ICHI_BOARD_Z,.10,.55,.12,'#8b9491',5);
+  for(let z of [ICHI_BOARD_Z,-52]){B(X(16.9),4.13,z,3.76,1.12,.22,'#303536',5);for(let x of [15.45,16.9,18.35])B(X(x),5.43,z,.075,1.52,.10,'#414748',5);}
   raiseVertices(m,from)
  }
  let from=m.a.length;
@@ -1127,8 +1127,8 @@ for(let p of [1]){
  world.box(sx,4.62,10.3,.055,.66,.055,'#c0c6bb',5);world.box(sx,4.27,10.25,.40,.50,.32,'#3e4546',5);world.box(sx,4.40,10.062,.43,.035,.28,'#252c2c',0);world.box(sx,4.235,10.078,.315,.31,.02,'#545b53',0);
  if(p<0)for(let k=indicatorStart;k<world.a.length;k+=10){world.a[k+2]*=-1;world.a[k+8]*=-1}
  // Departure display housing, retained position.
- world.box(p*16.9,4.72,13.5,.075,.50,.075,beamColor,5);world.box(p*16.9,4.13,13.5,3.24,.92,.21,'#252927',5);
- world.box(p*16.9,4.13,13.384,3.13,.83,.025,'#111515',0);
+ world.box(p*16.9,4.72,13.5,.075,.50,.075,beamColor,5);world.box(p*16.9,4.13,13.5,3.24,1.13,.21,'#252927',5);
+ world.box(p*16.9,4.13,13.384,3.13,1.04,.025,'#111515',0);
  for(let i=platformStart;i<world.a.length;i+=10){
   const x=world.a[i];world.a[i]=uedaX(x)+(p<0?15.4:0);world.a[i+1]+=PLATFORM_RISE;
   if(Math.abs(x)>uedaWidthAnchor){const n=norm([world.a[i+6]/uedaWidthScale,world.a[i+7],world.a[i+8]]);world.a[i+6]=n[0];world.a[i+7]=n[1];world.a[i+8]=n[2]}
@@ -1249,11 +1249,11 @@ function mizSignFace(x,y,w,h,z,side){
  gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([l,lo,front,0,1,r,lo,front,1,1,r,hi,front,1,0,l,lo,front,0,1,r,hi,front,1,0,l,hi,front,0,0]),gl.STATIC_DRAW);return b
 }
 function mizBoardBuffer(){if(mizBoardBuffers[stationMode])return mizBoardBuffers[stationMode];return mizBoardBuffers[stationMode]=mizBoardPositions().flatMap(z=>[-1,1].map(side=>mizSignFace(MIZ_BOARD_X,MIZ_BOARD_Y,MIZ_BOARD_W,MIZ_BOARD_H,z,side)))}
-function mizHeader(g,track,w,headerH){
- g.fillStyle=isIiyama()?'#32383d':'#777e7c';g.fillRect(0,0,w,headerH);g.fillStyle='#f0f2ec';g.font='bold '+Math.round(headerH*.74)+'px sans-serif';g.textAlign='left';g.fillText(String(track),15,headerH*.82);
- g.fillStyle='#67aa81';g.fillRect(headerH*.94,8,headerH*.20,headerH-16);
- let x=headerH*1.32;g.fillStyle='#f2f3ee';g.font='bold '+Math.round(headerH*.25)+'px sans-serif';g.fillText(isIiyama()?'北陸新幹線':'東北新幹線',x,headerH*.35,w-x-12);g.font=Math.round(headerH*.17)+'px sans-serif';g.fillText(isIiyama()?'Hokuriku Shinkansen':'Tohoku Shinkansen',x,headerH*.56,w-x-12);
- g.font='bold '+Math.round(headerH*.19)+'px sans-serif';g.fillText(isIiyama()?(track===11?'長野・東京方面':'富山・金沢・敦賀方面'):(track===1?'北上・盛岡方面':'仙台・大宮・東京方面'),x,headerH*.83,w-x-12)
+function mizHeader(g,track,w,headerH,left=true){
+ g.fillStyle=isIiyama()?'#32383d':'#777e7c';g.fillRect(0,0,w,headerH);g.fillStyle='#f0f2ec';g.font='bold '+Math.round(headerH*.74)+'px sans-serif';g.textAlign='left';g.fillText(String(track),left?15:w-headerH*.88,headerH*.82);
+ g.fillStyle='#67aa81';g.fillRect(left?headerH*.94:w-headerH*1.16,8,headerH*.20,headerH-16);
+ let x=left?headerH*1.32:12;let tw=w-headerH*1.32-12;g.fillStyle='#f2f3ee';g.font='bold '+Math.round(headerH*.25)+'px sans-serif';g.fillText(isIiyama()?'北陸新幹線':'東北新幹線',x,headerH*.35,tw);g.font=Math.round(headerH*.17)+'px sans-serif';g.fillText(isIiyama()?'Hokuriku Shinkansen':'Tohoku Shinkansen',x,headerH*.56,tw);
+ g.font='bold '+Math.round(headerH*.19)+'px sans-serif';g.fillText(isIiyama()?(track===11?'長野・東京方面':'富山・金沢・敦賀方面'):(track===1?'北上・盛岡方面':'仙台・大宮・東京方面'),x,headerH*.83,tw)
 }
 function uploadMizTexture(tex,c){
  gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR)
@@ -1281,24 +1281,72 @@ const omiyaPairFaces=[];
 let omiyaPairKey='';
 function drawOmiyaPairBoards(vp){
  if(!omiyaPairFaces.length){for(let k=0;k<3;k++)for(let j=0;j<3;j++){
-  let raw=omiyaBoardX+18.1*k+[0,1.9,3.8][j],w=j===1?.50:3.13,h=k===1?.46:.83,y=4.13+PLATFORM_RISE,z=-(omiyaBoardZ-.135); // Match the Omiya scene shader Z reflection.
+  let raw=omiyaBoardX+18.1*k+[0,2.2,4.4][j],w=j===1?.50:3.68,h=j===1?[.88,.60,.84][k]:[1.43,.62,.83][k],y=4.13+PLATFORM_RISE,z=-(omiyaBoardZ-.135); // Match the Omiya scene shader Z reflection.
   let l=omiyaX(raw-w/2),r=omiyaX(raw+w/2),lo=y-h/2,hi=y+h/2;
   let buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([l,lo,z,0,1,r,lo,z,1,1,r,hi,z,1,0,l,lo,z,0,1,r,hi,z,1,0,l,hi,z,0,0]),gl.STATIC_DRAW);
-  omiyaPairFaces.push({k,j,buf,tex:gl.createTexture()});
+  omiyaPairFaces.push({k,j,buf,side:1,tex:gl.createTexture()});
+  {let back=gl.createBuffer(),zz=-(omiyaBoardZ+.135);gl.bindBuffer(gl.ARRAY_BUFFER,back);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([r,lo,zz,0,1,l,lo,zz,1,1,l,hi,zz,1,0,r,lo,zz,0,1,l,hi,zz,1,0,r,hi,zz,0,0]),gl.STATIC_DRAW);omiyaPairFaces.push({k,j,buf:back,side:-1,tex:gl.createTexture()});}
  }}
- let now=sim?.time??0,t=sim?.train,n=sim?.nextTrain??sim?.next;if(sim&&t&&n&&!sim.omPreview)sim.omPreview={arr:n.arr+sim.interval,service:makeService()};if(sim&&t?.phase==="depart"&&!sim.omPreview2)sim.omPreview2={arr:n.arr+2*sim.interval,service:makeService()};let upcoming=[t,n,sim?.omPreview,sim?.omPreview2].filter(q=>q&&q.phase!=="depart");let key=!!sim?.tour+'|'+Math.floor(now)+'|'+t?.phase+'|'+(t?.arr??0)+'|'+(n?.arr??0);
+ let d=new Date(),now=sim?.tour?d.getHours()*3600+d.getMinutes()*60+d.getSeconds():sim?.time??0,t=sim?.train,n=sim?.nextTrain??sim?.next;if(sim&&t&&n&&!sim.omPreview)sim.omPreview={arr:n.arr+sim.interval,service:makeService()};if(sim&&t?.phase==="depart"&&!sim.omPreview2)sim.omPreview2={arr:n.arr+2*sim.interval,service:makeService()};let upcoming=[t,n,sim?.omPreview,sim?.omPreview2].filter(q=>q&&q.phase!=="depart");let key=!!sim?.tour+'|'+Math.floor(now)+'|'+t?.phase+'|'+(t?.arr??0)+'|'+(n?.arr??0);
  if(key!==omiyaPairKey){omiyaPairKey=key;for(let f of omiyaPairFaces){let {k,j}=f;
-  if(j!==1){let track=18-k*2-(j===2?1:0),rows=k===1?1:3,list=track===18?upcoming:(sim?.omUp||[]).filter(q=>q.track===track&&q.departAt>=now);let faceKey=JSON.stringify([!!sim?.tour,mode,track,track===17?Math.ceil(now/600):0,list.slice(0,rows).map(o=>[o.arr,o.dep,o.service.type,o.service.name,o.service.dest,o.service.seat])]);if(f.faceKey===faceKey)continue;f.faceKey=faceKey;}
-  let c=f.canvas||(f.canvas=document.createElement('canvas'));c.width=j===1?180:1024;c.height=k===1?160:272;let g=c.getContext('2d'),w=c.width,h=c.height;
+  if(j!==1){let track=18-k*2-(j===2?1:0),rows=k===1?2:3,list=track===18?upcoming:(sim?.omUp||[]).filter(q=>q.track===track&&q.departAt>=now);let faceKey=JSON.stringify([!!sim?.tour,mode,track,track===17?Math.ceil(now/600):0,list.slice(0,rows).map(o=>[o.arr,o.dep,o.service.type,o.service.name,o.service.dest,o.service.seat])]);if(f.faceKey===faceKey)continue;f.faceKey=faceKey;}
+  let c=f.canvas||(f.canvas=document.createElement('canvas'));c.width=j===1?180:1024;c.height=j===1?[317,216,302][k]:[434,218,272][k];let g=c.getContext('2d'),w=c.width,h=c.height;
   g.fillStyle=j===1?'#bfc1bf':'#111511';g.fillRect(0,0,w,h);
-  if(j===1){let r=Math.min(w,h)*.42,cx=w/2,cy=h/2;g.fillStyle='#f5f5ef';g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();g.strokeStyle='#333';g.lineWidth=3;for(let i=0;i<12;i++){let a=i*Math.PI/6;g.beginPath();g.moveTo(cx+Math.sin(a)*r*.82,cy-Math.cos(a)*r*.82);g.lineTo(cx+Math.sin(a)*r*.96,cy-Math.cos(a)*r*.96);g.stroke()}for(let [a,len,lw] of [[now/43200,.53,6],[now/3600,.78,4],[now/60,.85,2]]){g.lineWidth=lw;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(a*2*Math.PI)*r*len,cy-Math.cos(a*2*Math.PI)*r*len);g.stroke()}}
-  else{let track=18-k*2-(j===2?1:0);g.fillStyle='#343936';g.fillRect(0,0,w,52);g.fillStyle='#eee';g.font='bold 32px sans-serif';g.fillText(track+'番線　今度の電車',20,36);let rows=k===1?1:3;
-   for(let i=0;i<rows;i++){let y=55+i*(h-55)/rows;g.strokeStyle='#434743';g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke();let o=track===18?upcoming[i]:(sim?.omUp||[]).filter(q=>q.track===track&&q.departAt>=now)[i];if(sim?.tour||track===17&&mode==='peak')continue;if(!o&&track!==17)continue;if(track===18&&!o)continue;let type=o?.service.type??(track===13?['はくたか','とき','あさま'][i]:['はやぶさ','やまびこ','なすの'][i]);let name=o?.service.name??type+' '+(120+i*2)+'号',time=o?(o.dep??o.arr+60):Math.ceil(now/600)*600+(i+1)*600+(track===14?300:0);g.font='bold 35px sans-serif';g.fillStyle=['とき','たにがわ'].includes(type)?'#ff829c':['はくたか','あさま','かがやき'].includes(type)?'#bd9cff':'#6ae376';g.fillText(name,20,y+43,350);g.fillStyle='#eee';g.fillText(fmt(time).slice(0,5),390,y+43);g.fillText(o?.service.dest??(track===17?'仙台':'東京'),570,y+43,190);g.font='25px sans-serif';g.fillText(o?.service.seat??(type==='はやぶさ'?'全車指定席':''),790,y+43,220)}
+  if(j===1){let r=Math.min(w*.43,h*.32),cx=w/2,cy=(h-45)/2;g.fillStyle='#bfc1bf';g.fillRect(0,0,w,h);g.fillStyle='#55585a';g.beginPath();g.arc(cx,cy,r+4,0,Math.PI*2);g.fill();g.fillStyle='#f5f5ef';g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();g.strokeStyle='#292929';g.fillStyle='#222';g.textAlign='center';g.textBaseline='middle';g.font='bold 16px sans-serif';for(let i=1;i<=12;i++){let a=i*Math.PI/6;g.fillText(String(i),cx+Math.sin(a)*r*.73,cy-Math.cos(a)*r*.73);g.lineWidth=2;g.beginPath();g.moveTo(cx+Math.sin(a)*r*.88,cy-Math.cos(a)*r*.88);g.lineTo(cx+Math.sin(a)*r*.98,cy-Math.cos(a)*r*.98);g.stroke()}for(let [a,len,lw] of [[now/43200,.48,6],[now/3600,.68,4],[now/60,.84,1.5]]){g.lineWidth=lw;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(a*2*Math.PI)*r*len,cy-Math.cos(a*2*Math.PI)*r*len);g.stroke()}g.beginPath();g.arc(cx,cy,4,0,Math.PI*2);g.fill();let dy=cy+r+10;g.fillStyle='#343638';g.fillRect(12,dy,w-24,34);g.fillStyle='#f5f5f5';g.font='bold 27px monospace';g.fillText(fmt(now).slice(0,5),cx,dy+17);g.textBaseline='alphabetic';}
+  else{
+   const track=18-k*2-(j===2?1:0),left=f.side===1?j===0:j===2;
+   g.fillStyle='#85888a';g.fillRect(0,0,w,h);g.fillStyle='#292b2d';g.fillRect(5,5,w-10,54);
+   g.fillStyle='#f4f4f4';g.font='bold 30px sans-serif';g.textAlign=left?'left':'right';g.fillText(left?'← '+track+'番線　今度の電車':'今度の電車　'+track+'番線 →',left?20:w-20,40);g.font='18px sans-serif';g.textAlign=left?'right':'left';g.fillText('Next Departure',left?w-20:20,40);
+   g.fillStyle='#d8d9d9';g.fillRect(left?w-9:4,8,5,46);
+   const xs=[12,160,420,560,790],widths=[142,250,132,220,222],labels=['時刻','列車名','番号','行先','記事'],en=['Time','Train','Train No.','Destination','Remarks'];g.textAlign='left';
+   for(let a=0;a<5;a++){g.fillStyle='#303234';g.fillRect(xs[a],64,widths[a],40);g.fillStyle='#eee';g.font='bold 19px sans-serif';g.fillText(labels[a],xs[a]+7,81);g.font='13px sans-serif';g.fillText(en[a],xs[a]+7,98)}
+   const rows=k===1?2:3, list=track===18?upcoming:(sim?.omUp||[]).filter(q=>q.track===track&&q.departAt>=now).sort((a,b)=>a.dep-b.dep);
+   for(let i=0;i<rows;i++){let y=108+i*(k===0?108:54);g.fillStyle='#101113';g.fillRect(5,y,w-10,49);if(k===0)g.fillRect(5,y+54,w-10,49);g.fillStyle='#a0a2a3';g.fillRect(5,y+49,w-10,2);if(k===0)g.fillRect(5,y+103,w-10,2);let o=list[i];if(sim?.tour||track===17&&mode==='peak')continue;if(!o&&track===17){let type=['はやぶさ','やまびこ','なすの'][i];o={dep:Math.ceil(now/600)*600+(i+1)*600,service:{type,name:type+' '+(120+i*2)+'号',dest:'仙台',seat:type==='はやぶさ'?'全車指定席':''}}}if(!o)continue;let type=o.service.type,num=(o.service.name.match(/\d+/)||[''])[0],color=['とき','たにがわ'].includes(type)?'#ff829c':['はくたか','あさま','かがやき'].includes(type)?'#bd9cff':'#6ae376';let vals=[fmt(o.dep??o.arr+60).slice(0,5),type,num?num+'号':'',o.service.dest,o.service.seat];for(let a=0;a<5;a++){g.fillStyle=a===1||a===2?color:'#ffe7ed';g.font='bold '+(a===4?25:32)+'px sans-serif';g.fillText(vals[a]??'',xs[a]+7,y+35,widths[a]-12)}
+    if(k===0&&type!=='回送'){g.font='bold 26px sans-serif';g.fillStyle='#ff8055';g.fillText('停車駅',20,y+88);g.fillStyle='#ffe7ed';let stops=type==='かがやき'?'長野・富山・金沢方面':type==='はくたか'?'高崎・長野・上越妙高方面':type==='あさま'?'高崎・軽井沢・長野方面':type==='とき'||type==='たにがわ'?'熊谷・高崎・越後湯沢方面':type==='はやぶさ'?'仙台方面':'宇都宮・郡山方面';g.fillText(stops,150,y+88,850)}
+   }
+   g.fillStyle="rgba(0,0,0,.16)";for(let yy=109;yy<h-3;yy+=4)g.fillRect(6,yy,w-12,1);
   }uploadMizTexture(f.tex,c);
  }}
  gl.useProgram(boardProgram);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.disableVertexAttribArray(loc[k]);gl.enableVertexAttribArray(bp.pos);gl.enableVertexAttribArray(bp.uv);gl.uniformMatrix4fv(bp.vp,false,vp);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(bp.tex,0);for(let f of omiyaPairFaces){gl.bindBuffer(gl.ARRAY_BUFFER,f.buf);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.bindTexture(gl.TEXTURE_2D,f.tex);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv);
 }
-function drawBoard(vp){if(isOmiya())return drawOmiyaPairBoards(vp);if(!boardLabel)return;gl.useProgram(boardProgram);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.disableVertexAttribArray(loc[k]);let buffers=isDual()?mizBoardBuffer():[isOmiya()?omiyaBoardBuffer:isUeda()?uedaBoardBuffer:stationMode==='ichinoseki'?ichiBoardBuffer:boardBuffer];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[0]);gl.enableVertexAttribArray(bp.pos);gl.enableVertexAttribArray(bp.uv);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.uniformMatrix4fv(bp.vp,false,vp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,boardTex);gl.uniform1i(bp.tex,0);for(let b of buffers){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv)}
+
+const ichiRealFaces=[];
+function ichiRealBoard(vp){
+ if(!ichiRealFaces.length)for(let p of [1,-1])for(let z of [ICHI_BOARD_Z,-52])for(let side of [-1,1]){let x=p===1?16.9:5.8-16.9;let b=mizSignFace(x,4.13,3.70,1.08,z,side*1.4);ichiRealFaces.push({p,side,b,tex:gl.createTexture(),c:document.createElement('canvas')})}
+ let now=sim?.tour?(()=>{let d=new Date();return d.getHours()*3600+d.getMinutes()*60+d.getSeconds()})():sim?.time??0;
+ for(let f of ichiRealFaces){let list=sim?.tour?[]:f.p===1?[sim?.train,sim?.nextTrain??sim?.next].filter(o=>o&&o.phase!=='depart'):(sim?.oppEvents??[]).filter(o=>o.service&&((o.dep??o.departAt??o.finish??0)>=now)).slice(0,2);let key=JSON.stringify([Math.floor(now/60),!!sim?.tour,list.map(o=>[o.arr,o.dep,o.service.name,o.service.dest,o.service.seat])]);if(key===f.key)continue;f.key=key;let c=f.c;c.width=1200;c.height=350;let g=c.getContext('2d');let left=(f.p===1)===(f.side===1),track=f.p===1?12:11,clockX=left?1020:0,x=left?0:180;g.fillStyle='#303536';g.fillRect(0,0,1200,350);g.save();g.translate(x,0);let txt=(v,a,b,size,color,max=1000)=>{g.font='bold '+size+'px sans-serif';g.fillStyle=color;g.fillText(v,a,b,max)};let white='#e8e9e5',green='#50d34d';txt(String(track),left?15:900,68,65,white,100);txt('東北新幹線',left?125:560,38,34,white,310);txt('Tohoku Shinkansen',left?125:560,65,19,white,310);g.fillStyle='#185b3d';g.fillRect(left?480:510,5,32,76);txt(track===12?'仙台・東京方面':'盛岡方面',left?530:25,38,31,white,440);txt(track===12?'for Sendai, Tokyo':'for Morioka',left?530:25,65,19,white,440);g.fillStyle='#101210';g.fillRect(12,86,996,252);['種別','番号','時分','行先','記事'].forEach((v,i)=>txt(v,[55,245,365,570,790][i],111,19,'#bcbfb8'));list.slice(0,2).forEach((o,i)=>{let v=o.service,y=155+i*104;if(v.empty||v.type==='回送'){txt('回送',24,y,40,white);return}txt(v.type,24,y,40,'#f34b37',210);txt((v.name.match(/\d+/)||[''])[0],245,y,40,'#f34b37',100);txt(fmt(boardDeparture(o)).slice(0,5),355,y,40,green,190);txt(v.dest,565,y,40,green,185);txt(v.seat.includes('指定')?v.seat:'自由席'+v.seat,755,y,31,'#efa34a',245);txt('停車駅',24,y+45,32,green,135);txt(track===12?'くりこま高原・古川・仙台…':'水沢江刺・北上・新花巻・盛岡',175,y+45,31,green,820)});g.fillStyle='rgba(0,0,0,.22)';for(let i=12;i<1008;i+=4)g.fillRect(i,116,1,222);for(let j=116;j<338;j+=4)g.fillRect(12,j,996,1);g.restore();g.save();g.translate(clockX,0);g.fillStyle='#171e19';g.fillRect(10,90,160,160);let cx=90,cy=170,r=69;g.fillStyle='#14251b';g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();g.textAlign='center';for(let i=1;i<=12;i++)txt(String(i),cx+54*Math.sin(i*Math.PI/6),cy+5-54*Math.cos(i*Math.PI/6),15,'#a5d55b');g.strokeStyle='#b3e26c';for(let [a,len,w] of [[now/43200,.52,5],[now/3600,.78,3]]){g.lineWidth=w;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(a*2*Math.PI)*r*len,cy-Math.cos(a*2*Math.PI)*r*len);g.stroke()}g.restore();uploadMizTexture(f.tex,c)}
+ gl.useProgram(boardProgram);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.disableVertexAttribArray(loc[k]);gl.enableVertexAttribArray(bp.pos);gl.enableVertexAttribArray(bp.uv);gl.uniformMatrix4fv(bp.vp,false,vp);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(bp.tex,0);for(let f of ichiRealFaces){gl.bindBuffer(gl.ARRAY_BUFFER,f.b);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.bindTexture(gl.TEXTURE_2D,f.tex);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv)
+}
+
+
+const regionalBoardFaces={};
+function regionalBoard(vp){
+ let four=isIiyama()||isUeda(),clock=four,faces=regionalBoardFaces[stationMode];
+ if(!faces){faces=regionalBoardFaces[stationMode]=[];for(let p of [1,-1])for(let z of (isUeda()?[13.5,-13.5]:mizBoardPositions()))for(let side of [-1,1]){
+ let x=isUeda()?uedaX(16.9):MIZ_BOARD_X;if(p<0)x=15.4-x;
+ let w=isUeda()?3.13*.76:MIZ_BOARD_W,h=four?1.08:MIZ_BOARD_H;
+ faces.push({p,side,b:mizSignFace(x,isUeda()?4.13:MIZ_BOARD_Y,w,h,z,side*(isUeda()?1.6:1.08)),tex:gl.createTexture(),c:document.createElement('canvas')});}}
+ let d=new Date(),now=sim?.tour?d.getHours()*3600+d.getMinutes()*60+d.getSeconds():sim?.time??0;
+ for(let f of faces){let track=f.p===1?stationProfile().track:(isUeda()?3-stationProfile().track:otherTrack()),down=isIiyama()?track===12:isUeda()?track===2:track===1;
+ let list=sim?.tour?[]:f.p===1?[sim?.train,sim?.nextTrain??sim?.next].filter(o=>o?.service&&o.phase!=='depart'&&(o.departAt==null||o.departAt>=now)):(sim?.oppEvents??[]).filter(o=>o.service&&(o.finish??o.departAt??o.dep??0)>=now).sort((a,b)=>(a.dep??a.departAt??0)-(b.dep??b.departAt??0));
+ list=list.slice(0,four?2:1);let key=JSON.stringify([clock?Math.floor(now/60):0,!!sim?.tour,list.map(o=>[o.arr,o.dep,o.service.name,o.service.dest,o.service.seat])]);if(key===f.key)continue;f.key=key;
+ let c=f.c;c.width=1200;c.height=four?350:300;let g=c.getContext('2d'),left=(f.p===1)===(f.side===1),cw=clock?180:0,w=1200-cw,x=left?0:cw,H=c.height;
+ g.fillStyle='#303536';g.fillRect(0,0,1200,H);g.save();g.translate(x,0);
+ let txt=(v,a,b,size,color,max=1000)=>{g.font='bold '+size+'px sans-serif';g.fillStyle=color;g.fillText(String(v??''),a,b,max)};
+ let white='#e8e9e5',green='#50d34d',route=isIiyama()?'新幹線':isUeda()?'北陸新幹線':'東北新幹線',en=isIiyama()?'Shinkansen':isUeda()?'Hokuriku Shinkansen':'Tohoku Shinkansen';
+ let dest=isIiyama()?(down?'上越妙高・富山・金沢・福井・敦賀方面':'長野・高崎・東京方面'):isUeda()?(down?'長野・富山・金沢・福井・敦賀方面':'高崎・東京方面'):(down?'盛岡方面':'仙台・東京方面');
+ let eng=isIiyama()?(down?'for Joetsumyoko, Toyama, Kanazawa, Fukui, Tsuruga':'for Nagano, Takasaki, Tokyo'):isUeda()?(down?'for Nagano, Toyama, Kanazawa, Fukui, Tsuruga':'for Takasaki, Tokyo'):(down?'for Morioka':'for Sendai, Tokyo');
+ let split=left?w*.43:w*.57;txt(track,left?12:w-100,68,64,white,90);txt(route,left?115:split+40,36,34,white,left?split-130:w-split-145);txt(en,left?115:split+40,64,19,white,left?split-130:w-split-145);g.fillStyle='#185b3d';g.fillRect(split,5,30,76);txt(dest,left?split+42:18,36,31,white,left?w-split-55:split-30);txt(eng,left?split+42:18,64,19,white,left?w-split-55:split-30);
+ g.fillStyle='#101210';g.fillRect(12,86,w-24,H-98);let scale=w/1020;g.scale(scale,1);['種別','番号','時分','行先','記事'].forEach((v,i)=>txt(v,[55,245,365,570,790][i],111,19,'#bcbfb8'));
+ list.forEach((o,i)=>{let v=o.service,y=(four?155:181)+i*104;if(v.empty||v.type==='回送'){txt('回送',24,y,40,white);return}let color=isMiz()?'#f34b37':v.type==='あさま'?'#f34b37':green;txt(v.type,24,y,40,color,210);txt((String(v.name).match(/\d+/)||[''])[0],245,y,40,color,100);txt(fmt(boardDeparture(o)).slice(0,5),355,y,40,green,190);txt(v.dest,565,y,40,green,185);let seat=String(v.seat??'');txt(seat.includes('指定')||seat.includes('自由席')?seat:'自由席'+seat,755,y,31,'#efa34a',245);txt('停車駅',24,y+(four?45:65),32,green,135);let stops=isIiyama()?(down?'上越妙高・富山・金沢…':'長野・高崎・東京'):isUeda()?(down?'長野・富山・金沢…':'佐久平・軽井沢・高崎…'):isHana()?(down?'盛岡':'北上・水沢江刺・一ノ関…'):(down?'北上・新花巻・盛岡':'一ノ関・くりこま高原・古川…');txt(stops,175,y+(four?45:65),31,green,820)});
+ g.fillStyle='rgba(0,0,0,.22)';for(let i=12;i<1008;i+=4)g.fillRect(i,116,1,H-128);for(let j=116;j<H-12;j+=4)g.fillRect(12,j,996,1);g.restore();
+ if(clock){g.save();g.translate(left?w:0,0);g.fillStyle='#171e19';g.fillRect(10,90,160,160);let cx=90,cy=170,r=69;g.fillStyle='#14251b';g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();g.textAlign='center';for(let i=1;i<=12;i++)txt(String(i),cx+54*Math.sin(i*Math.PI/6),cy+5-54*Math.cos(i*Math.PI/6),15,'#a5d55b');g.strokeStyle='#b3e26c';for(let [a,len,lw] of [[now/43200,.52,5],[now/3600,.78,3]]){g.lineWidth=lw;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(a*2*Math.PI)*r*len,cy-Math.cos(a*2*Math.PI)*r*len);g.stroke()}g.restore()}
+ uploadMizTexture(f.tex,c);
+ }
+ gl.useProgram(boardProgram);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.disableVertexAttribArray(loc[k]);gl.enableVertexAttribArray(bp.pos);gl.enableVertexAttribArray(bp.uv);gl.uniformMatrix4fv(bp.vp,false,vp);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(bp.tex,0);for(let f of faces){gl.bindBuffer(gl.ARRAY_BUFFER,f.b);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.bindTexture(gl.TEXTURE_2D,f.tex);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv)
+}
+
+function drawBoard(vp){if(isDual()||isUeda())return regionalBoard(vp);if(stationMode==='ichinoseki')return ichiRealBoard(vp);if(isOmiya())return drawOmiyaPairBoards(vp);if(!boardLabel)return;gl.useProgram(boardProgram);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.disableVertexAttribArray(loc[k]);let buffers=isDual()?mizBoardBuffer():[isOmiya()?omiyaBoardBuffer:isUeda()?uedaBoardBuffer:stationMode==='ichinoseki'?ichiBoardBuffer:boardBuffer];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[0]);gl.enableVertexAttribArray(bp.pos);gl.enableVertexAttribArray(bp.uv);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.uniformMatrix4fv(bp.vp,false,vp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,boardTex);gl.uniform1i(bp.tex,0);for(let b of buffers){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv)}
 // Shared JR-style station name artwork; direction is in the face's own coordinates.
 function stationNameArt(g,w,h,name,kana,roman,left,right,arrow){
  g.save();g.scale(w/768,h/180);
@@ -1355,10 +1403,10 @@ function drawMizSigns(vp){
   for(let platform of [1,-1]){
    let track=platform===1?stationProfile().track:otherTrack();
    let canvas=document.createElement('canvas');canvas.width=640;canvas.height=230;let cx=canvas.getContext('2d');if(!cx)continue;
-   mizHeader(cx,track,640,230);let tex=gl.createTexture();uploadMizTexture(tex,canvas);
    let x=platform===1?MIZ_TRACK_X:15.4-MIZ_TRACK_X;
-   for(let z of mizBoardPositions())for(let side of [-1,1])list.push({buf:mizSignFace(x,MIZ_BOARD_Y,MIZ_TRACK_W,MIZ_TRACK_H,z,side),tex});
-   if(platform===-1){let c=document.createElement('canvas');c.width=1024;c.height=272;let g=c.getContext('2d');if(g){drawMizBoardTexture(g,null,null,track);let tex=gl.createTexture();uploadMizTexture(tex,c);for(let z of mizBoardPositions())for(let side of [-1,1])list.push({buf:mizSignFace(15.4-MIZ_BOARD_X,MIZ_BOARD_Y,MIZ_BOARD_W,MIZ_BOARD_H,z,side),tex,oppositeBoard:true})}}
+   for(let side of [-1,1]){mizHeader(cx,track,640,230,platform===side);let tex=gl.createTexture();uploadMizTexture(tex,canvas);for(let z of mizBoardPositions())list.push({buf:mizSignFace(x,MIZ_BOARD_Y,MIZ_TRACK_W,MIZ_TRACK_H,z,side),tex});}
+   let tex=gl.createTexture();
+   if(false){let c=document.createElement('canvas');c.width=1024;c.height=272;let g=c.getContext('2d');if(g){drawMizBoardTexture(g,null,null,track);let tex=gl.createTexture();uploadMizTexture(tex,c);for(let z of mizBoardPositions())for(let side of [-1,1])list.push({buf:mizSignFace(15.4-MIZ_BOARD_X,MIZ_BOARD_Y,MIZ_BOARD_W,MIZ_BOARD_H,z,side),tex,oppositeBoard:true})}}
   }
   mizSigns[key]=list
  }
@@ -1376,12 +1424,12 @@ const OMIYA_SIGNAL_X=11.96,OMIYA_SIGNAL_Z=16.5,OMIYA_SIGNAL_Y=4.16+PLATFORM_RISE
 const OMIYA_SIGNAL_SPACING=.68,OMIYA_CUE_X=1.38;
 const omiyaSignalSites=[[OMIYA_SIGNAL_X,OMIYA_SIGNAL_Z],[21.5,OMIYA_SIGNAL_Z],[30.13,OMIYA_SIGNAL_Z],[39.6,-8],[48.23,-8],[57.7,-8]];
 const omiyaSignGlyphs=[[40,7,2,51,7,3,56,7,1,18,8,4,39,8,3,51,8,3,55,8,3,18,9,4,39,9,3,51,9,3,55,9,3,18,10,4,36,10,10,51,10,3,56,10,2,18,11,4,36,11,10,47,11,12,18,12,4,36,12,10,47,12,12,18,13,4,39,13,3,47,13,12,18,14,4,39,14,3,47,14,3,52,14,2,18,15,4,35,15,11,47,15,3,52,15,2,18,16,13,35,16,11,47,16,3,52,16,3,56,16,3,18,17,13,35,17,11,47,17,3,52,17,3,56,17,2,18,18,13,40,18,3,47,18,3,52,18,6,18,19,4,40,19,3,47,19,3,52,19,6,18,20,4,36,20,3,40,20,3,47,20,3,52,20,5,18,21,4,36,21,3,40,21,6,47,21,10,18,22,4,36,22,3,40,22,6,47,22,5,53,22,3,18,23,4,36,23,3,40,23,6,47,23,9,57,23,3,18,24,4,36,24,3,40,24,3,45,24,5,51,24,5,57,24,3,18,25,4,36,25,7,45,25,4,50,25,9,18,26,4,36,26,7,46,26,1,50,26,3,54,26,5,18,27,4,35,27,8,50,27,2,55,27,3,9,28,24,35,28,3,39,28,5,9,29,24,35,29,3,40,29,19,9,30,24,34,30,3,41,30,18,35,31,2,44,31,14],[20,7,2,19,8,4,42,8,3,48,8,3,19,9,4,42,9,3,48,9,3,9,10,24,42,10,3,48,10,3,9,11,24,42,11,3,48,11,3,10,12,23,42,12,3,48,12,3,56,12,1,19,13,4,42,13,3,48,13,3,55,13,3,12,14,19,35,14,10,48,14,3,54,14,5,12,15,19,35,15,10,48,15,10,12,16,3,19,16,4,27,16,4,35,16,10,48,16,8,12,17,3,19,17,4,27,17,4,42,17,3,48,17,7,12,18,19,42,18,3,48,18,5,12,19,19,42,19,3,48,19,4,12,20,3,19,20,4,27,20,4,42,20,3,48,20,3,12,21,3,19,21,4,27,21,4,42,21,3,48,21,3,12,22,19,42,22,3,48,22,3,12,23,19,41,23,4,48,23,3,16,24,10,39,24,6,48,24,3,56,24,2,16,25,10,36,25,9,48,25,3,56,25,4,14,26,14,35,26,10,48,26,3,56,26,3,13,27,5,19,27,4,24,27,5,35,27,5,42,27,3,48,27,3,56,27,3,11,28,6,19,28,4,25,28,6,36,28,2,42,28,3,48,28,4,56,28,3,9,29,7,19,29,4,26,29,7,42,29,3,48,29,11,10,30,4,19,30,4,28,30,5,42,30,3,49,30,9,10,31,3,19,31,4,29,31,3,42,31,3,50,31,8,19,32,3]];
-function makeOmiyaRailIndicators(single=false,mirror=false){
+function makeOmiyaRailIndicators(single=false,mirror=false,repShift=0,cueShift=0){
  let m=new Mesh();
  for(let k=0;k<(single?1:2);k++){
-  let x=k*OMIYA_SIGNAL_SPACING;
+  let x=k*OMIYA_SIGNAL_SPACING+repShift;
   // support tube, pale metal circular body, separate open lens recess.
-  m.cyl(x,1.33,.05,.033,1.45,'#c9c9bc','y',10,.033,true,5);
+  m.cyl(x,1.88,.05,.033,2.55,'#c9c9bc','y',10,.033,true,5);
   m.box(x,.33,.06,.13,.67,.13,'#c6c4b9',5);
   m.cyl(x,0,.075,.234,.24,'#dad9cb','z',36,.223,false,5);
   m.cyl(x,0,.19,.226,.027,'#b5b8ac','z',32,.226,true,5);
@@ -1403,8 +1451,8 @@ function makeOmiyaRailIndicators(single=false,mirror=false){
    m.quad([l,d,-.074],[r,d,-.074],[r,u,-.074],[l,u,-.074],'#211b12',6)
   }
  }
- const q=OMIYA_CUE_X;
- m.cyl(q,1.34,.04,.035,1.45,'#c4c6bb','y',10,.035,true,5);
+ const q=OMIYA_CUE_X+cueShift;
+ m.cyl(q,1.89,.04,.035,2.55,'#c4c6bb','y',10,.035,true,5);
  // Black rectangular housing and visor; the lit square is drawn at its front.
  m.box(q,.082,.036,.43,.55,.22,'#343b3e',5);
  m.box(q,.39,-.105,.47,.055,.39,'#20282b',0);
@@ -1415,17 +1463,18 @@ function makeOmiyaRailIndicators(single=false,mirror=false){
  return m.upload()
 }
 const omiyaIndicators=makeOmiyaRailIndicators(),omiyaSingleIndicators=makeOmiyaRailIndicators(true),omiyaMirrorIndicators=makeOmiyaRailIndicators(false,true);
+const omiyaAdjustedIndicators=[makeOmiyaRailIndicators(false,false,.65,.65),makeOmiyaRailIndicators(false,true,.65,.65),makeOmiyaRailIndicators(false,false,.65,.65),makeOmiyaRailIndicators(true,false,.65,0),makeOmiyaRailIndicators(true,false,-.65,0),makeOmiyaRailIndicators(true,false,.65,0)];
 function omiyaIndicatorState(active=false,cue=false){return {joetsu:!!active,tohoku:false,cue:!!cue}}
 function drawOmiyaIndicators(active,cue){
  const state=omiyaIndicatorState(active,cue);
  for(let i=0;i<omiyaSignalSites.length;i++){
   let [rawX,z]=omiyaSignalSites[i],x=omiyaX(rawX),dir=z<0?-1:1,rot=dir<0?Math.PI:0;
   const single=i>=3; // tracks 15, 14, 13
-  const side=i===1?-dir:dir; draw(i===1?omiyaMirrorIndicators:single?omiyaSingleIndicators:omiyaIndicators,x,OMIYA_SIGNAL_Y,z,rot);
+  const side=i===1?-dir:dir; const rs=(i===4?- .65:.65)*side,cs=i<3?rs:0; draw(omiyaAdjustedIndicators[i],x,OMIYA_SIGNAL_Y,z,rot);
   const track=18-i, now=sim?.time??-Infinity, opp=(sim?.omUp||[]).find(o=>o.track===track&&now>=o.repeaterOn&&now<o.departAt+15), oppCue=(sim?.omUp||[]).some(o=>o.track===track&&now>=o.cueStart&&now<o.cueEnd);
-  draw((i===0&&state.joetsu)||(i!==2&&opp)?lampOn:lampOff,x,OMIYA_SIGNAL_Y,z-dir*.15,rot);
-  if(!single)draw(i===2&&opp?lampOn:lampOff,x+side*OMIYA_SIGNAL_SPACING,OMIYA_SIGNAL_Y,z-dir*.15,rot);
-  draw((sim?.tour?track===(sim.tourTrack||18)&&state.cue:i===0&&state.cue)||oppCue?cueOn:cueOff,x+side*OMIYA_CUE_X,OMIYA_SIGNAL_Y+.08,z-dir*.21,rot)
+  draw((i===0&&state.joetsu)||(i!==2&&opp)?lampOn:lampOff,x+rs,OMIYA_SIGNAL_Y,z-dir*.15,rot);
+  if(!single)draw(i===2&&opp?lampOn:lampOff,x+rs+side*OMIYA_SIGNAL_SPACING,OMIYA_SIGNAL_Y,z-dir*.15,rot);
+  draw((sim?.tour?track===(sim.tourTrack||18)&&state.cue:i===0&&state.cue)||oppCue?cueOn:cueOff,x+cs+side*OMIYA_CUE_X,OMIYA_SIGNAL_Y+.08,z-dir*.21,rot)
  }
 }
 
@@ -3451,7 +3500,7 @@ function updatePassengerFlow(t,dt,now){
 function makeAmbientCrowd(){
  if(!isOmiya())return [];
  const a=[],chosen=[],doors=Array.from({length:12},(_,i)=>slotsFor(i,12).map(d=>CENTER(i,12)+d)).flat();
- const occupied=(x,z)=>Math.abs(z-omiyaRoomZ)<4.4&&Math.abs(x-omiyaRoomX)<1.85||omiyaStairLayout.some(st=>Math.abs(z-st.center)<st.len/2+.4&&Math.abs(x-st.x)<1.95)||omiyaColZ.some(c=>Math.abs(z-c)<.65)&&[12.15+OMIYA_COLUMN_A,12.15+OMIYA_COLUMN_B].some(p=>Math.abs(x-p)<.65);
+ const occupied=(x,z)=>Math.abs(z-omiyaRoomZ)<4.4&&Math.abs(x-omiyaRoomX)<1.85||omiyaStairLayout.some(st=>Math.abs(z-st.center)<st.len/2+.4&&Math.abs(x-st.x)<2.15)||omiyaColZ.some(c=>Math.abs(z-c)<.65)&&[12.15+OMIYA_COLUMN_A,12.15+OMIYA_COLUMN_B].some(p=>Math.abs(x-p)<.65);
  // Keep a 2 m clear cross-platform aisle at the staff position in peak mode.
  const staffAisleZ=eye[2];
  function add(x,z,angle,role){if((mode==='peak'&&Math.abs(z-staffAisleZ)<1.25)||Math.abs(z-eye[2])>44||occupied(x,z)||chosen.some(p=>Math.hypot(p.x-x,p.z-z)<.39))return;chosen.push({x,z,angle,role})}
@@ -3899,7 +3948,7 @@ function ngLabelFaces(){
  ngBoardFaces={};ngSigns=[];
  for(let tr of [11,12,13,14]){
   let q=NG_TRACK[tr],x=q.c-q.s*1.48,tex=gl.createTexture(),faces=NG_BOARDS.flatMap(z=>[-1,1].map(s=>mizSignFace(x,4.57-PLATFORM_RISE,2.82,.92,z,s)));
-  ngBoardFaces[tr]={tex,faces,key:''};
+  ngBoardFaces[tr]={tex,faces,key:'',backTex:gl.createTexture()};
  }
  for(let c of [NG_CENTER,NG_OPP])for(let side of [-1,1]){
   let tr=c===NG_CENTER?(side===-1?13:14):(side===-1?11:12),north=['飯山','Iiyama'],south=['上田','Ueda'];
@@ -3908,14 +3957,15 @@ function ngLabelFaces(){
   let tex=gl.createTexture();uploadMizTexture(tex,canvas);for(let z of NG_SIGN_Z)ngSigns.push({tex,buf:ngStationFace(c,4.25,2.45,.70,z,side)});
  }
 }
-function ngBoardTexture(tr,list){
+function ngBoardTexture(tr,list,side=1){
+ let left=NG_TRACK[tr].s===side;
  let c=ngSignCanvas(1024,320,(g,w,h)=>{
   g.fillStyle='#151a19';g.fillRect(0,0,w,h);g.fillStyle='#535b5e';g.fillRect(0,0,w,87);
-  g.fillStyle='#53aa70';g.fillRect(19,10,14,66);g.fillStyle='#fff';g.font='bold 30px sans-serif';g.fillText('北陸新幹線　'+(tr===12?'富山・金沢・敦賀方面':'東京方面'),52,36);g.font='22px sans-serif';g.fillText('Hokuriku Shinkansen',52,65);g.font='bold 64px sans-serif';g.fillText(String(tr),900,70);
+  g.fillStyle='#53aa70';g.fillRect(left?125:19,10,14,66);g.fillStyle='#fff';g.font='bold 30px sans-serif';g.fillText('北陸新幹線　'+(tr===12?'富山・金沢・敦賀方面':'東京方面'),left?155:52,36,820);g.font='22px sans-serif';g.fillText('Hokuriku Shinkansen',left?155:52,65);g.font='bold 64px sans-serif';g.fillText(String(tr),left?15:900,70);
   g.font='22px sans-serif';g.fillStyle='#acb0aa';g.fillText('列車名',25,115);g.fillText('時刻',390,115);g.fillText('行先',590,115);
   list.slice(0,2).forEach((t,i)=>{let y=178+i*78;g.font='bold 47px sans-serif';g.fillStyle=t.service.type==='かがやき'?'#ffad58':'#fd6963';g.fillText(t.service.name,20,y,355);g.fillStyle='#79d28b';g.fillText(fmt(t.dep).slice(0,5),390,y,170);g.fillText(t.service.dest,590,y,155);g.fillStyle='#e8a54d';g.font='bold 34px sans-serif';g.fillText('12両編成',785,y,223)});
   g.fillStyle='rgba(0,0,0,.24)';for(let x=0;x<w;x+=4)g.fillRect(x,88,1,h-88);for(let y=88;y<h;y+=4)g.fillRect(0,y,w,1);
- });uploadMizTexture(ngBoardFaces[tr].tex,c)
+ });uploadMizTexture(side===1?ngBoardFaces[tr].tex:ngBoardFaces[tr].backTex,c)
 }
 function ngDrawBoards(vp){
  ngLabelFaces();let all=sim?.nag;
@@ -3923,7 +3973,7 @@ function ngDrawBoards(vp){
  const face=(tex,b)=>{gl.bindTexture(gl.TEXTURE_2D,tex);gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.drawArrays(gl.TRIANGLES,0,6)};
  for(let tr of [11,12,13,14]){
   let it=ngBoardFaces[tr],list=all?([all.active[tr],...all.queue.filter(t=>t.track===tr)].filter(t=>t&&t.phase!=='depart')):[],key=list.slice(0,2).map(t=>t.dep+t.service.name).join('|')||'empty';
-  if(it.key!==key){ngBoardTexture(tr,list);it.key=key}for(let b of it.faces)face(it.tex,b)
+  if(it.key!==key){ngBoardTexture(tr,list,1);ngBoardTexture(tr,list,-1);it.key=key}for(let [i,b] of it.faces.entries())face(i%2===0?it.backTex:it.tex,b)
  }
  for(let q of ngSigns)face(q.tex,q.buf);gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv)
 }
@@ -4651,9 +4701,9 @@ function tourWalk(dt){
  let z=clamp(eye[2]+(Math.cos(yaw)*v+Math.sin(yaw)*a)*dt*1.8/l,walkOrigin[2]-15,walkOrigin[2]+15);
  eye[0]=x;eye[2]=z;
 }
-function localWalk(dt){if(sim?.tour&&isOmiya()){const i=Math.floor((18-(sim.tourTrack||18))/2),shift=i*18.1,e=OMIYA_PLATFORM_EDGES[i];let v=Number(keys.has('KeyW'))-Number(keys.has('KeyS'))+touchMoveY,a=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))+touchMoveX,l=Math.max(1,Math.hypot(v,a));let x=clamp(eye[0]+(Math.sin(yaw)*v-Math.cos(yaw)*a)*dt*1.8/l,omiyaX(e+.4),omiyaX(e+8.95)),z=clamp(eye[2]-(Math.cos(yaw)*v+Math.sin(yaw)*a)*dt*1.8/l,-12,12);const blocked=(x,z)=>omiyaColZ.some(c=>Math.abs(z-c)<.65)&&[OMIYA_COLUMN_A,OMIYA_COLUMN_B].some(a=>Math.abs(x-omiyaX(e+a))<.55)||Math.abs(z-omiyaRoomZ)<3.7&&Math.abs(x-omiyaX(omiyaRoomX+shift))<1.55||omiyaStairLayout.some(st=>Math.abs(z-st.center)<st.len/2+.4&&Math.abs(x-omiyaX(st.x+shift+.12))<1.85)||[-100,-30,30,93,137].some(c=>Math.abs(z-c-1.1)<1.7&&Math.abs(x-omiyaX(19.9+shift))<.55);if(!blocked(x,eye[2]))eye[0]=x;if(!blocked(eye[0],z))eye[2]=z;return;}if(sim?.tour&&(isDual()||isUeda()))return tourWalk(dt);if(!walkOrigin||!(isOmiya()||stationMode==='ichinoseki'||isUeda()))return;let v=Number(keys.has("KeyW"))-Number(keys.has("KeyS"))+touchMoveY,a=Number(keys.has("KeyD"))-Number(keys.has("KeyA"))+touchMoveX;if(!v&&!a)return;let l=Math.max(1,Math.hypot(v,a));if(isOmiya()||stationMode==='ichinoseki'){
+function localWalk(dt){if(sim?.tour&&isOmiya()){const i=Math.floor((18-(sim.tourTrack||18))/2),shift=i*18.1,e=OMIYA_PLATFORM_EDGES[i];let v=Number(keys.has('KeyW'))-Number(keys.has('KeyS'))+touchMoveY,a=Number(keys.has('KeyD'))-Number(keys.has('KeyA'))+touchMoveX,l=Math.max(1,Math.hypot(v,a));let x=clamp(eye[0]+(Math.sin(yaw)*v-Math.cos(yaw)*a)*dt*1.8/l,omiyaX(e+.4),omiyaX(e+8.95)),z=clamp(eye[2]-(Math.cos(yaw)*v+Math.sin(yaw)*a)*dt*1.8/l,-12,12);const blocked=(x,z)=>omiyaColZ.some(c=>Math.abs(z-c)<.65)&&[OMIYA_COLUMN_A,OMIYA_COLUMN_B].some(a=>Math.abs(x-omiyaX(e+a))<.55)||Math.abs(z-omiyaRoomZ)<3.7&&Math.abs(x-omiyaX(omiyaRoomX+shift))<1.55||omiyaStairLayout.some(st=>Math.abs(z-st.center)<st.len/2+.4&&Math.abs(x-omiyaX(st.x+shift+.12))<2.05)||[-30,137].some(c=>Math.abs(z-c-1.1)<1.7&&Math.abs(x-omiyaX(19.9+shift))<.55);if(!blocked(x,eye[2]))eye[0]=x;if(!blocked(eye[0],z))eye[2]=z;return;}if(sim?.tour&&(isDual()||isUeda()))return tourWalk(dt);if(!walkOrigin||!(isOmiya()||stationMode==='ichinoseki'||isUeda()))return;let v=Number(keys.has("KeyW"))-Number(keys.has("KeyS"))+touchMoveY,a=Number(keys.has("KeyD"))-Number(keys.has("KeyA"))+touchMoveX;if(!v&&!a)return;let l=Math.max(1,Math.hypot(v,a));if(isOmiya()||stationMode==='ichinoseki'){
  const om=isOmiya(), speed=1.8, range=om?12:10;
- const blocked=(x,z)=>{if(om){return omiyaColZ.some(c=>Math.abs(z-c)<.65)&&[OMIYA_COLUMN_A,OMIYA_COLUMN_B].some(a=>Math.abs(x-omiyaX(12.15+a))<.55) || Math.abs(z-omiyaRoomZ)<3.7&&Math.abs(x-omiyaX(omiyaRoomX))<1.55 || omiyaStairLayout.some(st=>Math.abs(z-st.center)<st.len/2+.4&&Math.abs(x-omiyaX(st.x+.12))<1.85) || [-85.9,78.1].some(c=>Math.abs(z-c)<2.15&&Math.abs(x-omiyaX(16.825))<1.55) || [-100,-30,30,93,137].some(c=>Math.abs(z-c-1.1)<1.7&&Math.abs(x-omiyaX(19.9))<.55);}return Math.abs(x-13.94)<.55&&Math.abs(z-(ICHI_LO+7.5+15*Math.round((z-ICHI_LO-7.5)/15)))<.55;};
+ const blocked=(x,z)=>{if(om){return omiyaColZ.some(c=>Math.abs(z-c)<.65)&&[OMIYA_COLUMN_A,OMIYA_COLUMN_B].some(a=>Math.abs(x-omiyaX(12.15+a))<.55) || Math.abs(z-omiyaRoomZ)<3.7&&Math.abs(x-omiyaX(omiyaRoomX))<1.55 || omiyaStairLayout.some(st=>Math.abs(z-st.center)<st.len/2+.4&&Math.abs(x-omiyaX(st.x+.12))<2.05) || [-85.9,78.1].some(c=>Math.abs(z-c)<2.15&&Math.abs(x-omiyaX(16.825))<1.55) || [-30,137].some(c=>Math.abs(z-c-1.1)<1.7&&Math.abs(x-omiyaX(19.9))<.55);}return Math.abs(x-13.94)<.55&&Math.abs(z-(ICHI_LO+7.5+15*Math.round((z-ICHI_LO-7.5)/15)))<.55;};
  let z=clamp(eye[2]+(om?-1:1)*(Math.cos(yaw)*v+Math.sin(yaw)*a)*dt*speed/l,walkOrigin[2]-range,walkOrigin[2]+range),x=clamp(eye[0]+(Math.sin(yaw)*v-Math.cos(yaw)*a)*dt*speed/l,om?omiyaX(12.15+.40):walkOrigin[0]-.08,om?omiyaX(21.5-.40):16.6);
  if(!blocked(x,eye[2]))eye[0]=x;if(!blocked(eye[0],z))eye[2]=z;return;
  }eye[2]=clamp(eye[2]+(isOmiya()?-1:1)*(Math.cos(yaw)*v+Math.sin(yaw)*a)*dt*1.4/l,walkOrigin[2]-1.2,walkOrigin[2]+1.2);eye[0]=clamp(eye[0]+(Math.sin(yaw)*v-Math.cos(yaw)*a)*dt*1.4/l,Math.max(walkOrigin[0]-.08,hasGates()&&walkOrigin[0]>=GATE_X?GATE_X+.25:-Infinity),Math.min(walkOrigin[0]+.40,hasGates()&&walkOrigin[0]<GATE_X?GATE_X-.25:Infinity));}
@@ -4696,7 +4746,7 @@ function startTour(){
 }
 function start(){if($('tourMode').checked&&tourAvailable())return startTour();if(isNagano())return ngStart();$('nagDelay').style.display="none";$('nagKeys').style.display=(isOmiya()||stationMode==='ichinoseki'||isUeda())?"inline":"none";$('ngTracks').style.display="none";syncModeMenu(false);let int=Number($('interval').value);if(!Number.isFinite(int)||int<(isOmiya()?2:1.5)||int>120||(isOmiya()?!Number.isInteger(int):Math.abs(int*4-Math.round(int*4))>1e-7)){$('interval').reportValidity();return}let [h,m,sec=0]=($('startTime').value||'12:00').split(':').map(Number),now=h*3600+m*60+sec;soundEnabled=$('soundOn').checked;initAudio();prepareArrivalAudio();if(soundEnabled)unlockAudio().catch(()=>{});resetPA();sim={time:now,interval:isOmiya()?int*60:Math.round(int*4)*15,train:null,next:null,serviceNumbers:{...(isOmiya()?OMIYA_NUMBERS:UP_NUMBERS),...(isMiz()&&mizDown()?{やまびこ:51}:(uedaDown()||isIiyama()&&mizDown())?{はくたか:551,あさま:601}:{})},exitPeople:[],ambientCrowd:makeAmbientCrowd(),fans:[],oppEvents:[],extraPassEvents:[],forceOppositePending:false,forceEvents:{},gate:{value:0,target:0,from:0,start:now,duration:0}};let first=makeService();while(first.empty)first=makeService();sim.train=makeScheduledTrain(ceilSlot(now+68),now,first);populateWaitingImmediately(sim.train);scheduleOpposite(sim.train);scheduleExtraPass(sim.train);spawnFans(sim.train);if(announceAudio.src!==selectedAnnouncement())announceAudio.src=selectedAnnouncement();sim.next={arr:nextArrival(sim.train),service:makeService()};running=true;paused=false;signal=false;flag=false;flagPosition=0;setupRailAudio();walkOrigin=eye.slice();yaw=initialYaw();pitch=defaultPitch;$('menu').style.display='none';$('pause').style.display='none';$('hud').style.display='block';$('radio').style.display='none';radioUntil=0;updateHUD();lock()}
 function lock(){if(document.body.classList.contains("mobile-mode"))return;if(C.requestPointerLock)try{let p=C.requestPointerLock();if(p?.catch)p.catch(()=>{})}catch(e){}}
-function pause(){if(isNagano()&&sim?.nag)return ngPause();if(!running||paused)return;for(let o of [...(sim?.oppEvents||[]),...(sim?.omUp||[])]){o.pausedSounds=Object.values(o.sounds).filter(a=>!a.paused);for(let a of o.pausedSounds)a.pause()}arrivalPaused=!!arrivalAudio&&!arrivalAudio.paused;arrivalAudio?.pause();gateAudioOpen?.pause();gateAudioClose?.pause();paused=true;keys.clear();setSignal(false);setFlag(false);bellPaused=melodyAudio&&!melodyAudio.paused;announcePaused=announceActive&&announceAudio&&!announceAudio.paused;melodyAudio?.pause();announceAudio?.pause();railUpdate(null);$('pause').style.display='flex';if(document.pointerLockElement)document.exitPointerLock()}
+function pause(){$('resume').textContent=sim?.tour?'戻る':'勤務に戻る';if(isNagano()&&sim?.nag)return ngPause();if(!running||paused)return;for(let o of [...(sim?.oppEvents||[]),...(sim?.omUp||[])]){o.pausedSounds=Object.values(o.sounds).filter(a=>!a.paused);for(let a of o.pausedSounds)a.pause()}arrivalPaused=!!arrivalAudio&&!arrivalAudio.paused;arrivalAudio?.pause();gateAudioOpen?.pause();gateAudioClose?.pause();paused=true;keys.clear();setSignal(false);setFlag(false);bellPaused=melodyAudio&&!melodyAudio.paused;announcePaused=announceActive&&announceAudio&&!announceAudio.paused;melodyAudio?.pause();announceAudio?.pause();railUpdate(null);$('pause').style.display='flex';if(document.pointerLockElement)document.exitPointerLock()}
 function resume(){if(isNagano()&&sim?.nag)return ngResume();for(let o of [...(sim?.oppEvents||[]),...(sim?.omUp||[])]){for(let a of o.pausedSounds||[])safePlay(a);o.pausedSounds=[]}if(soundEnabled)unlockAudio().catch(()=>{});paused=false;if(sim?.tour&&hasGates()&&sim.gate.value!==sim.gate.target)safePlay(sim.gate.target?gateAudioOpen:gateAudioClose);railUpdate(sim?.train);$('pause').style.display='none';if(bellPaused&&(bell||isHana()))safePlay(melodyAudio);if(announcePaused&&announceActive)safePlay(announceAudio);if(arrivalPaused&&isMiz())safePlay(arrivalAudio);arrivalPaused=false;bellPaused=false;announcePaused=false;lock()}
 function end(){$('end').textContent='勤務終了';$('tourNav').style.display='none';if(sim?.tour){$('scheduleStack').style.display='';$('trainInfo').style.display='';$('skip').style.display='';$('mobileSkip').style.display='';boardLabel='';omiyaPairKey='';}if(isNagano()&&sim?.nag)return ngEnd();for(let o of [...(sim?.oppEvents||[]),...(sim?.omUp||[])])stopOppositeAudio(o);gateAudioOpen?.pause();gateAudioClose?.pause();running=false;paused=false;setSignal(false);setFlag(false);resetPA();railUpdate(null);keys.clear();releaseAmbientCrowd(sim?.ambientCrowd);sim=null;$('radio').style.display='none';$('hud').style.display='none';$('pause').style.display='none';$('menu').style.display='flex';yaw=initialYaw();pitch=defaultPitch;if(document.pointerLockElement)document.exitPointerLock()}
 document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{let old=mode;mode=b.dataset.mode;syncModeMenu(true);if(isMiz()&&old==='school'&&mode==='normal'){let d=new Date();$('startTime').value=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,'0')).join(':')}});
