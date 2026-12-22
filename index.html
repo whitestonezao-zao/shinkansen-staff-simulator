@@ -3271,7 +3271,9 @@ function makeAmbientCrowd(){
  if(!isOmiya())return [];
  const a=[],chosen=[],doors=Array.from({length:12},(_,i)=>slotsFor(i,12).map(d=>CENTER(i,12)+d)).flat();
  const occupied=(x,z)=>Math.abs(z-omiyaRoomZ)<4.4&&Math.abs(x-omiyaRoomX)<1.85||omiyaStairLayout.some(st=>Math.abs(z-st.center)<st.len/2+.4&&Math.abs(x-st.x)<1.95)||omiyaColZ.some(c=>Math.abs(z-c)<.65)&&[12.15+OMIYA_COLUMN_A,12.15+OMIYA_COLUMN_B].some(p=>Math.abs(x-p)<.65);
- function add(x,z,angle,role){if(Math.abs(z-eye[2])>44||occupied(x,z)||chosen.some(p=>Math.hypot(p.x-x,p.z-z)<.39))return;chosen.push({x,z,angle,role})}
+ // Keep a 2 m clear cross-platform aisle at the staff position in peak mode.
+ const staffAisleZ=eye[2];
+ function add(x,z,angle,role){if((mode==='peak'&&Math.abs(z-staffAisleZ)<1.25)||Math.abs(z-eye[2])>44||occupied(x,z)||chosen.some(p=>Math.hypot(p.x-x,p.z-z)<.39))return;chosen.push({x,z,angle,role})}
  const crowd=mode==='peak'?3:mode==='busy'?2:1;
  for(let z of doors.filter(z=>Math.abs(z-eye[2])<42)){
   // Peak: no queue for track 17; concentrate waiting rows on track 18.
