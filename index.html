@@ -1713,7 +1713,7 @@ function person(col,staff=false,raised=false,step=0,seed=0,school=false,extra=''
  if(extra==='deputy-omFlag'||extra==='deputy-Lantern'){m.cyl(0,1.609,0,.126,.044,'#ad252d','y',24,.126,true,7);m.cyl(0,1.582,0,.127,.009,'#d7b66d','y',24,.127,true,5)}
  if(extra==='deputy'){m.cyl(0,1.609,0,.126,.044,'#ad252d','y',24,.126,true,7);m.cyl(0,1.582,0,.127,.009,'#d7b66d','y',24,.127,true,5);m.ellipsoid(0,1.655,.126,.034,.026,.010,'#d8b576',5,12,8);m.tube([.25,.87,0],[.25,.39,-.03],.016,.016,'#7d674e',12,5);m.box(.25,.58,-.025,.082,.36,.075,'#c52b3b',7)}
  if(school){m.tri([-.075,1.365,.119],[.075,1.365,.119],[0,1.22,.145],'#e1e3df',7);m.box(0,1.23,.144,.027,.17,.012,'#8c3a40',7);m.box(.087,1.23,.127,.046,.025,.012,'#d9d2c3',5);m.box(0,1.03,-.16,.28,.33,.20,'#373d46',7);for(let s of [-1,1])m.box(s*.115,1.18,.13,.028,.25,.015,'#424751',7)}else if(!staff&&seed%3===0){m.ellipsoid(0,1.04,-.155,.15,.20,.09,'#535f60',7,10,7)}
- return m.upload(!staff&&!school&&!extra&&step===0)}
+ return m.upload(!staff&&!school&&step===0)}
 function lodPerson(col,seed,school=false){let m=new Mesh();let skin=skinColors[seed%skinColors.length],hair=['#282a2c','#41352b','#312820'][seed%3];m.ellipsoid(0,1.08,0,.20,.30,.135,col,7,7,5);m.ellipsoid(0,1.52,0,.105,.14,.105,skin,0,8,5);m.ellipsoid(0,1.598,-.02,.109,.08,.105,hair,0,8,4);for(let s of [-1,1]){m.tube([s*.085,.86,0],[s*.085,.13,0],.075,.055,'#41484d',5,7);m.box(s*.085,.08,.04,.125,.10,.23,'#292f31',0);m.tube([s*.19,1.22,0],[s*.245,.86,0],.06,.042,col,5,7)}if(school){m.box(0,1.04,-.16,.27,.32,.18,'#373d46',7);m.tri([-.06,1.34,.13],[.06,1.34,.13],[0,1.21,.14],'#d9dcd9',7);m.box(0,1.23,.141,.024,.16,.012,'#87414b',7)}return m.upload(true)}
 const lodPpl=personColors.map(lodPerson);
 const ppl=personColors.map((c,i)=>[0,Math.PI/2,Math.PI,Math.PI*1.5].map(p=>person(c,false,false,p,i))),staff=person('#263e51',true,false,0,0),staffHand=person('#263e51',true,true,0,0);
@@ -3863,6 +3863,12 @@ function ngTraffic(t){
  for(let {d,a,b} of doorCounts){
   let step=rand(.66,1.20),aStart=rand(.2,1.9);
   if(express&&d.car<11)step=(target-5)/Math.max(1,maxCount)*1.02;
+  if(t.track===12){
+   if(a>0)t.alightFinish=Math.max(t.alightFinish,aStart+(a-1)*step+1.5);
+   let base=Math.max(1.1,aStart+a*step+1.6),rate=rand(.74,1.14);
+   if(b>0)t.boardFinish=Math.max(t.boardFinish,base+(b-1)*rate+1.9);
+   continue;
+  }
   for(let i=0;i<a;i++){
    let at=aStart+i*step;t.people.push(ngPassenger(t,d,'alight',i,at,at+1.5));t.alightFinish=Math.max(t.alightFinish,at+1.5)
   }
@@ -3908,6 +3914,7 @@ function ngOppPlan(t){
   let r=Math.random(),d=r<.68?30:r<.80?ri(31,40):Math.random()<.5?ri(20,29):ri(41,65);
   end=start+d;cueStart=Math.max(end+7,t.dep-5);
  }else if(start<t.openAt+3){start=t.openAt+3;end=start+30;cueStart=Math.max(end+7,t.dep-5)}
+ end=Math.max(end,t.openAt+3+Math.max(t.alightFinish,t.boardFinish));cueStart=Math.max(cueStart,end);
  t.auto={bellStart:start,bellEnd:end,cueStart,cueEnd:cueStart+dur,closeAt:cueStart+dur+3};
 }
 function ngNewSchedule(n){
@@ -4062,14 +4069,15 @@ function ngShiftActual(t,actual){
 function ngActivate(){
  let n=sim.nag,now=sim.time;
  for(let tr of [12,13,14]){
-  let active=n.active[tr];if(tr===12&&active?.phase==='depart')n.last12Departure=active.departAt;if(active?.phase==='depart'&&now-active.departAt>=36){releaseTrainSounds(active);n.active[tr]=null;active=null}
+  let active=n.active[tr];if(tr===12&&active?.phase==='depart')n.last12Departure=active.departAt;if(active?.phase==='depart'&&now-active.departAt>=36){ngReleaseWaitBatches(active);releaseTrainSounds(active);n.active[tr]=null;active=null}
   if(active)continue;
   let i=n.queue.findIndex(t=>t.track===tr);if(i<0)continue;
   let t=n.queue[i];if(t.actual-t.approach<now-1)ngShiftActual(t,now+t.approach);
   n.active[tr]=t;n.queue.splice(i,1);
   if(n.started){
-   for(let p of t.people){if(p.kind!=='board'||Math.random()>.57)continue;let st=p.st,bot=ngStairBottom(st);
-    let dist=Math.abs(p.queueZ-bot);if(dist>65)continue;
+   for(let p of t.people){if(!['board','overflow','selfTransfer'].includes(p.kind))continue;let st=p.st,bot=ngStairBottom(st);
+    let dist=Math.abs(p.queueZ-bot);
+    if(Math.abs(p.queueZ-NG_STAND)>30){p.appearAt=now+rand(0,Math.max(0,Math.min(70,t.actual-now-2)));continue;}
     p.waitEnter=now+rand(0,Math.max(1,Math.min(70,t.actual-now-dist/1.55-18)));p.waitBottom=p.waitEnter+8.8/1.1;
     p.waitReady=p.waitBottom+dist/1.55+7;
    }
@@ -4178,7 +4186,7 @@ function ngResume(){if(sim.nag.emptyBellOn)safePlay(sim.nag.emptyBell);if(soundE
 }
 function ngEnd(){
  if(sim.nag.emptyBell)releaseSound(sim.nag.emptyBell);
- for(let t of Object.values(sim.nag.active))if(t)releaseTrainSounds(t);for(let b of sim.nag.ambientBatches||[]){releaseMesh(b.mesh);releaseMesh(b.mid);releaseMesh(b.remote);releaseMesh(b.far);}
+ for(let t of Object.values(sim.nag.active))if(t){ngReleaseWaitBatches(t);releaseTrainSounds(t);}for(let b of sim.nag.ambientBatches||[]){releaseMesh(b.mesh);releaseMesh(b.mid);releaseMesh(b.remote);releaseMesh(b.far);}
  running=paused=signal=bell=flag=false;keys.clear();sim=null;$('radio').style.display='none';$('hud').style.display='none';$('pause').style.display='none';$('ngTracks').style.display='none';$('menu').style.display='flex';if(document.pointerLockElement)document.exitPointerLock();
 }
 function ngDisplayTime(t){return t.track===14&&! ['arrival','alighting','cleanClosing'].includes(t.stage)?t.dep:t.arr}
@@ -4234,6 +4242,8 @@ function ngExitPath(q,d,elapsed,pace=1){
  let f=(elapsed-dur)/8.9;return f<1?ngStairsPt(q.c,st,f,false):null
 }
 function ngPPosition(p,t,now){
+ if(p.appearAt!=null&&now<p.appearAt)return null;
+ if(t.phase==='waiting'||t.phase==='approach'){if(p.kind==='alight')return null;if(p.kind==='board'&&(p.waitReady==null||now>=p.waitReady))return p.ngWaitPt??=ngPt(p.queueX,p.queueZ,NG_FLOOR,-NG_TRACK[t.track].s*Math.PI/2);}
  let pace=t.track===13&&t.md==='peak'&&t.service.type==='はくたか'&&p.d.car<=t.service.freeCount&&['alight','board'].includes(p.kind)? .9:1;
  let q=NG_TRACK[t.track],d=p.d,side=q.s,face=-side*Math.PI/2,wait=ngPt(p.queueX,p.queueZ,NG_FLOOR,face),door=ngPt(q.x+side*1.32,d.z,NG_FLOOR,face),edge=ngPt(q.x+side*2.73,d.z,NG_FLOOR,face);
  if(p.kind==='alight'){
@@ -4338,11 +4348,11 @@ function ngBatchAmbient(n){
  const luggage=new Mesh();luggage.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);luggage.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);luggage.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let x of [.25,.47])luggage.box(x,.055,-.12,.065,.10,.08,'#24282b',0);
  for(let p of n.ambient){let q=[13,12,11].map(t=>NG_TRACK[t]).sort((a,b)=>Math.abs(a.c-p.x)-Math.abs(b.c-p.x))[0],c=Math.cos(p.rot),d=Math.sin(p.rot);p.luggage=p.skiGear==null&&Math.random()<.65&&!ngObstacle(p.x+.36*c-.12*d,p.z-.36*d-.12*c,q.c,.25);}
 
- for(let p of n.ambient){if(p.skiGear!=null){n.nearAmbient.push(p);continue}let key=Math.floor(p.x/4)+':'+Math.floor(p.z/9);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
+ for(let p of n.ambient){let key=Math.floor(p.x/4)+':'+Math.floor(p.z/9);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
  let models=ngFarModels();
  for(let rows of cells.values()){
   let meshes=[new Mesh(),new Mesh(),new Mesh(),new Mesh()],x=0,z=0;
-  for(let p of rows){let c=Math.cos(p.rot),d=Math.sin(p.rot);x+=p.x;z+=p.z;let variants=[ppl[p.model][0],lodPpl[p.model],models[p.model],ultraCrowd()[p.model]];
+  for(let p of rows){let c=Math.cos(p.rot),d=Math.sin(p.rot);x+=p.x;z+=p.z;let variants=[p.skiGear!=null?getIiyamaGear(p,0):ppl[p.model][0],p.skiGear!=null?getIiyamaGear(p,0):lodPpl[p.model],models[p.model],ultraCrowd()[p.model]];
    for(let i=0;i<4;i++){crowdAppend(meshes[i],variants[i].data,p.x,NG_FLOOR,p.z,c,d);if(p.luggage)crowdAppend(meshes[i],luggage.a,p.x,NG_FLOOR,p.z,c,d)}
   }
   n.ambientBatches.push({mesh:meshes[0].upload(),mid:meshes[1].upload(),remote:meshes[2].upload(),far:meshes[3].upload(),x:x/rows.length,z:z/rows.length,near:rows.some(p=>Math.abs(p.z-NG_STAND)<16)})
@@ -4356,6 +4366,21 @@ function ngDrawPerson(p,pt,now,clean=false){
  let model=clean?(ngCleaners??=(Array.from({length:4},(_,i)=>ngCleanerModel(i*Math.PI/2))))[phase]:p.skiGear!=null&&dist<32?getIiyamaGear(p,phase):dist<15?ppl[p.model][phase]:dist<32?lodPpl[p.model]:ngFarModels()[p.model];
  draw(model,pt.x,pt.y+(pt.moving?Math.sin(now*7+(p.i||0))*.012:0),pt.z,pt.rot);
  if(!clean&&p.luggage&&p.skiGear==null&&(p.role==='linger'||dist<40))drawSuitcase(pt.x,pt.y,pt.z,pt.rot);
+}
+// Waiting passengers: immutable per-door batches, released when the train stops.
+function ngReleaseWaitBatches(t){if(!t?.ngWaitGroups)return;for(let g of t.ngWaitGroups)if(g.meshes)for(let m of g.meshes)releaseMesh(m);t.ngWaitGroups=null;t.ngWaitOther=null;}
+let ngWaitLuggageData=null;
+function ngDrawWaitingPeople(t,now){
+ if(t.phase!=='waiting'&&t.phase!=='approach'){ngReleaseWaitBatches(t);for(let p of t.people)ngDrawPerson(p,ngPPosition(p,t,now),now);return;}
+ if(!t.ngWaitGroups){let groups=new Map();t.ngWaitOther=[];for(let p of t.people){if(p.kind==='alight')continue;if(p.kind!=='board'){t.ngWaitOther.push(p);continue;}let key=p.d.car+':'+p.d.j+':'+Math.floor(p.queueZ/6);if(!groups.has(key))groups.set(key,{rows:[],ready:-Infinity});let g=groups.get(key);g.rows.push(p);g.ready=Math.max(g.ready,p.waitReady??-Infinity,p.appearAt??-Infinity);}t.ngWaitGroups=[...groups.values()];}
+ for(let p of t.ngWaitOther)ngDrawPerson(p,ngPPosition(p,t,now),now);
+ for(let g of t.ngWaitGroups){if(now<g.ready){for(let p of g.rows)ngDrawPerson(p,ngPPosition(p,t,now),now);continue;}
+  if(!g.meshes){let ms=[new Mesh(),new Mesh(),new Mesh()];let x=0,z=0;
+   if(!ngWaitLuggageData){let m=new Mesh();m.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);m.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);m.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let a of [.25,.47])m.box(a,.055,-.12,.065,.10,.08,'#24282b',0);ngWaitLuggageData=m.a;}
+   for(let p of g.rows){let pt=ngPPosition(p,t,now),c=Math.cos(pt.rot),d=Math.sin(pt.rot);x+=pt.x;z+=pt.z;let models=[p.skiGear!=null?getIiyamaGear(p,0):ppl[p.model][0],p.skiGear!=null?getIiyamaGear(p,0):lodPpl[p.model],ngFarModels()[p.model]];for(let i=0;i<3;i++){crowdAppend(ms[i],models[i].data,pt.x,pt.y,pt.z,c,d);if(p.luggage&&p.skiGear==null)crowdAppend(ms[i],ngWaitLuggageData,pt.x,pt.y,pt.z,c,d);}}
+   g.x=x/g.rows.length;g.z=z/g.rows.length;g.meshes=ms.map(m=>m.upload());}
+  if(ngVisible(g.x,g.z,8)){let d=Math.hypot(g.x-eye[0],g.z-eye[2]);draw(g.meshes[d<15?0:d<32?1:2]);}
+ }
 }
 let ngReverseEnds;
 function ngDrawTrain(t,now){
@@ -4415,7 +4440,7 @@ function ngRender(){
   draw(on?lampOn:lampOff,q.x+q.s*2.6,4.41,z-.19*(tr===12?-1:1),rot);
   draw(t?.signal?cueOn:cueOff,q.x+q.s*3.3,4.36,z-.16*(tr===12?-1:1),rot);
   if(t)ngDrawTrain(t,now);
-  if(t&&tr!==11&&tr!==12)for(let p of t.people)ngDrawPerson(p,ngPPosition(p,t,now),now);
+  if(t&&tr!==11&&tr!==12)ngDrawWaitingPeople(t,now);
   if(t&&tr===13&&t.phase==='stopped')for(let g of t.guideLeaders||[]){
    let clock=t.boardClock;if(clock<g.start||clock>=g.end)continue;
    let p=g.people.find(p=>clock>=p.moveStart&&clock<p.reach);if(!p)continue;
