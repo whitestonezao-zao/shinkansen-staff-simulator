@@ -3274,14 +3274,28 @@ function makeAmbientCrowd(){
  function add(x,z,angle,role){if(Math.abs(z-eye[2])>44||occupied(x,z)||chosen.some(p=>Math.hypot(p.x-x,p.z-z)<.39))return;chosen.push({x,z,angle,role})}
  const crowd=mode==='peak'?3:mode==='busy'?2:1;
  for(let z of doors.filter(z=>Math.abs(z-eye[2])<42)){
+  // Peak: no queue for track 17; concentrate waiting rows on track 18.
+  if(mode!=='peak'){
   // 17 platform, rows of people facing the other track.
   for(let j=0,n=ri(crowd*3,crowd*7);j<n;j++)add(20.5-Math.floor(j/3)*.43,z+(j%3-1)*.45+rand(-.045,.045),Math.PI/2,'track17');
   // Next and next-next passengers keep their separate waiting rows.
   for(let j=0,n=ri(crowd*2,crowd*5);j<n;j++)add(15.48+Math.floor(j/4)*.46,z+(j%4-1.5)*.44, -Math.PI/2,'next18');
   if(crowd>1)for(let j=0,n=ri(crowd*2,crowd*4);j<n;j++)add(17.22+Math.floor(j/4)*.45,z+(j%4-1.5)*.44+.20,-Math.PI/2,'later18');
+  }else{
+   for(let j=0,n=ri(22,34);j<n;j++)add(15.48+Math.floor(j/5)*.43,z+(j%5-2)*.44,-Math.PI/2,'next18');
+   for(let j=0,n=ri(10,18);j<n;j++)add(18.10+Math.floor(j/5)*.43,z+(j%5-2)*.44+.20,-Math.PI/2,'later18');
+  }
  }
  const limit=mode==='peak'?560:mode==='busy'?285:105;
- for(let i=0;i<1600&&chosen.length<limit;i++){let x=rand(15.2,20.75),z=eye[2]+rand(-42,42);add(x,z,rand(-Math.PI,Math.PI),'linger')}
+ if(mode==='peak'){
+  let count=0;
+  for(let i=0;i<500&&count<65;i++){
+   let before=chosen.length;add(rand(19.65,20.65),eye[2]+rand(-42,42),rand(-Math.PI,Math.PI),'linger');count+=chosen.length-before;
+  }
+  for(let i=0;i<1600&&chosen.length<limit;i++)add(rand(15.48,17.65),eye[2]+rand(-42,42),-Math.PI/2,'next18');
+ }else{
+  for(let i=0;i<1600&&chosen.length<limit;i++){let x=rand(15.2,20.75),z=eye[2]+rand(-42,42);add(x,z,rand(-Math.PI,Math.PI),'linger')}
+ }
  for(let i=0;i<chosen.length;i++){let {x,z,angle,role}=chosen[i],renderX=omiyaX(x)+omiyaCurve(z),rot=Math.atan2(OMIYA_PLATFORM_SCALE*Math.sin(angle),Math.cos(angle))+omiyaAngle(z);a.push({kind:'ambient',role,x,z,rot:angle,renderX,renderRot:rot,model:ri(0,ppl.length-1),i})}
  // Near guests keep normal full detail. Remote guests are merged in small,
  // independently culled groups using their standing low-poly geometry.
