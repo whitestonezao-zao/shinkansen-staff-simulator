@@ -4093,8 +4093,8 @@ function ngOppPlan(t){
   let r=Math.random(),d=r<.68?30:r<.80?ri(31,40):Math.random()<.5?ri(20,29):ri(41,65);
   end=start+d;cueStart=Math.max(end+7,t.dep-5);
  }else if(start<t.openAt+3){start=t.openAt+3;end=start+30;cueStart=Math.max(end+7,t.dep-5)}
- end=Math.max(end,t.openAt+3+Math.max(t.alightFinish,t.boardFinish));cueStart=Math.max(cueStart,end);
- t.auto={bellStart:start,bellEnd:end,cueStart,cueEnd:cueStart+dur,closeAt:cueStart+dur+3};
+ end=Math.max(end,t.openAt+3+Math.max(t.alightFinish,t.boardFinish));cueStart=end+ri(5,10);
+ t.auto={bellStart:start,bellEnd:end,cueStart,cueDuration:dur,cueEnd:cueStart+dur,closeAt:cueStart+dur+3};
 }
 function ngNewSchedule(n){
  while(n.queue.filter(t=>t.track!==12).length<6){
@@ -4107,14 +4107,14 @@ function ngNewSchedule(n){
   let tr=type==='あさま'?14:13,num=n.numbers[type];n.numbers[type]+=2;
   let arr=pair?pair.arr:n.nextArr;
   let t=ngMakeTrain(tr,type,arr,num,mode,pair?pair.dep:null);
-  if(tr===14){let min=(n.lastExpressDep??-Infinity)+300;if(t.dep<min){let delta=min-t.dep;t.dep+=delta;t.signalAt+=delta;if(t.connection)t.connection.radioAt+=delta}n.lastAsamaDep=t.dep;if(pair)t.precedingKagayaki=pair.link;}
+  if(tr===14){let min=(n.lastExpressDep??-Infinity)+(!pair&&n.lastExpressType==='かがやき'?360:300);if(t.dep<min){let delta=min-t.dep;t.dep+=delta;t.signalAt+=delta;if(t.connection)t.connection.radioAt+=delta}n.lastAsamaDep=t.dep;if(pair)t.precedingKagayaki=pair.link;}
   else{
    let makePair=type==='かがやき'&&((n.kagayakiCount=(n.kagayakiCount??0)+1)%3===0);
-   let min=(n.lastAsamaDep??-Infinity)+300;
+   let min=(n.lastAsamaDep??-Infinity)+(type==='かがやき'?360:300);
    let turn=makePair?ri(10,15)*60:0;
    if(makePair)min=Math.max(min,Math.max((n.lastAsamaDep??-Infinity)+60,Math.ceil((sim.time+68)/60)*60)+turn-300);
    if(t.dep<min){let delta=min-t.dep;t.arr+=delta;t.dep+=delta;t.actual+=delta;t.openAt+=delta;t.signalAt+=delta;n.nextArr+=delta}
-   n.lastExpressDep=t.dep;
+   n.lastExpressDep=t.dep;n.lastExpressType=type;
    if(makePair){let link={departedAt:null};t.kagayakiLink=link;n.pendingAsama={arr:t.dep+300-turn,dep:t.dep+300,link};}
   }
   n.queue.push(t);n.lastType=type;if(!pair)n.nextArr+=Math.ceil(sim.interval/60)*60;
@@ -4253,8 +4253,8 @@ function ngAdvanceTrain(t,dt,now){
    let a=t.auto;
    if(!t.played.bell){let ready=Math.max(t.signalAt,(sim.nag.last12Departure??-Infinity)+180);if(ready>a.bellStart){let oldEnd=a.bellEnd;a.bellStart=ready;t.shortBell??=ri(12,18);a.bellEnd=Math.max(ready+t.shortBell,t.openAt+3+Math.max(t.alightFinish,t.boardFinish));let shift=a.bellEnd-oldEnd;for(let k of ['cueStart','cueEnd','closeAt'])a[k]+=shift;}}
    if(!t.played.bell&&ngReadySignal(t,now)&&now>=a.bellStart){t.played.bell=true;ngSetBell(t,true,a.bellStart)}
-   if(t.bell&&now>=a.bellEnd)ngSetBell(t,false);
-   if(!t.played.cue&&ngReadySignal(t,now)&&now>=a.cueStart){t.played.cue=true;ngSetCue(t,true)}
+   if(t.bell&&now>=a.bellEnd){ngSetBell(t,false);t.bellStoppedAt=now;a.cueStart=now+ri(5,10);a.cueEnd=a.cueStart+a.cueDuration;a.closeAt=a.cueEnd+3;}
+   if(!t.played.cue&&t.bellStoppedAt!=null&&ngReadySignal(t,now)&&now>=a.cueStart){let dur=a.cueDuration;a.cueStart=now;a.cueEnd=now+dur;a.closeAt=a.cueEnd+3;t.played.cue=true;ngSetCue(t,true)}
    if(t.signal&&now>=a.cueEnd){ngSetCue(t,false);t.closeStart=a.cueEnd;t.closeAt=t.closeStart+3;t.departAt=Math.max(t.dep,t.closeAt+5);t.stage='closing'}
   }
   if(t.connection){ngSpawnConnection(t,now);let c=t.connection;if(c.created){
