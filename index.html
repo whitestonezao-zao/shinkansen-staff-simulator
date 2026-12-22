@@ -1237,9 +1237,10 @@ function drawMizBoardTexture(g,t,next,track){
  g.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<1024;i+=4)g.fillRect(i,89,1,183);for(let j=89;j<272;j+=4)g.fillRect(0,j,1024,1);
 }
 const boardTex=gl.createTexture();let boardLabel='';
-function updateBoard(t,next){if(!t)return;const key=stationMode+'|'+t.arr+'|'+t.service.name+'|'+next.arr+'|'+next.service.name;if(boardLabel===key)return;boardLabel=key;let c=document.createElement('canvas');c.width=1024;c.height=272;let g=c.getContext('2d');if(!g)return;if(isDual()){drawMizBoardTexture(g,t,next,stationProfile().track);uploadMizTexture(boardTex,c);return}g.fillStyle='#111511';g.fillRect(0,0,1024,272);g.fillStyle='#282c29';g.fillRect(0,0,1024,57);g.font='bold 30px "Yu Gothic",Meiryo,sans-serif';g.fillStyle='#ecebe4';g.fillText(isOmiya()?'18番線　今度の電車':isMiz()?stationProfile().track+'番線　'+(mizDown()?'盛岡方面':'東京方面'):uedaDown()?'新幹線（下り）':'新幹線（上り）　東京方面',24,34);g.font='15px sans-serif';g.fillText(isOmiya()?'Next Departure':isMiz()&&mizDown()?'Shinkansen   for Morioka':'Shinkansen   for Tokyo',635,34);
+function boardDeparture(o){return o.dep??(o.arr+(stationMode==='ichinoseki'&&o.service.empty?240:isOmiya()?60:45))}
+function updateBoard(t,next){if(!t)return;const key=stationMode+'|'+boardDeparture(t)+'|'+t.service.name+'|'+boardDeparture(next)+'|'+next.service.name;if(boardLabel===key)return;boardLabel=key;let c=document.createElement('canvas');c.width=1024;c.height=272;let g=c.getContext('2d');if(!g)return;if(isDual()){drawMizBoardTexture(g,t,next,stationProfile().track);uploadMizTexture(boardTex,c);return}g.fillStyle='#111511';g.fillRect(0,0,1024,272);g.fillStyle='#282c29';g.fillRect(0,0,1024,57);g.font='bold 30px "Yu Gothic",Meiryo,sans-serif';g.fillStyle='#ecebe4';g.fillText(isOmiya()?'18番線　今度の電車':isMiz()?stationProfile().track+'番線　'+(mizDown()?'盛岡方面':'東京方面'):uedaDown()?'新幹線（下り）':'新幹線（上り）　東京方面',24,34);g.font='15px sans-serif';g.fillText(isOmiya()?'Next Departure':isMiz()&&mizDown()?'Shinkansen   for Morioka':'Shinkansen   for Tokyo',635,34);
  const cols=[22,343,514,710,784];g.fillStyle='#b0b4a9';g.font='17px sans-serif';['列車名','時刻','行先','番線','自由席'].forEach((s,i)=>g.fillText(s,cols[i],79));
- const row=(o,y)=>{let s=o.service;g.font='bold 40px "Yu Gothic",Meiryo,sans-serif';g.fillStyle=s.type==='回送'?'#f1b14b':isOmiya()?(['とき','たにがわ'].includes(s.type)?'#ff829c':'#bd9cff'):'#f28542';g.fillText(s.name,cols[0],y,310);g.fillStyle='#6ae376';g.fillText(fmt(o.arr+(isOmiya()?60:45)).slice(0,5),cols[1],y);g.fillText(s.dest,cols[2],y,180);g.fillStyle='#f07a49';g.fillText(String(stationProfile().track),cols[3],y);g.fillStyle='#efa94b';g.font='bold 30px sans-serif';g.fillText(s.seat,cols[4],y,225)};
+ const row=(o,y)=>{let s=o.service;g.font='bold 40px "Yu Gothic",Meiryo,sans-serif';g.fillStyle=s.type==='回送'?'#f1b14b':isOmiya()?(['とき','たにがわ'].includes(s.type)?'#ff829c':'#bd9cff'):'#f28542';g.fillText(s.name,cols[0],y,310);g.fillStyle='#6ae376';g.fillText(fmt(boardDeparture(o)).slice(0,5),cols[1],y);g.fillText(s.dest,cols[2],y,180);g.fillStyle='#f07a49';g.fillText(String(stationProfile().track),cols[3],y);g.fillStyle='#efa94b';g.font='bold 30px sans-serif';g.fillText(s.seat,cols[4],y,225)};
  row(t,132);row(next,216);g.fillStyle='#101710';g.fillRect(10,148,1004,2);
  // fine dark dot matrix grid over LED portion
  g.fillStyle='rgba(0,0,0,.28)';for(let i=0;i<1024;i+=4)g.fillRect(i,82,1,190);for(let j=82;j<272;j+=4)g.fillRect(0,j,1024,1);
@@ -2306,10 +2307,10 @@ function waitingPosition(p,now){
 function planFollowing(t,now){
  if(sim.nextTrain)return;
  let release=Math.max(now,t.departAt+36),s=sim.next;
- sim.nextTrain=makeScheduledTrain(s.arr,release,s.service);scheduleOpposite(sim.nextTrain);scheduleExtraPass(sim.nextTrain);
+ sim.nextTrain=makeScheduledTrain(s.arr,release,s.service);s.dep=sim.nextTrain.dep;scheduleOpposite(sim.nextTrain);scheduleExtraPass(sim.nextTrain);
  if(s.service.empty){
   let e=sim.nextTrain,release2=Math.max(e.dep,Math.ceil(e.repeaterOn+1))+36;
-  sim.afterEmpty=makeScheduledTrain(s.arr+sim.interval,release2,makeService(true));scheduleOpposite(sim.afterEmpty);scheduleExtraPass(sim.afterEmpty);
+  sim.afterEmpty=makeScheduledTrain(nextArrival(e),release2,makeService(true));scheduleOpposite(sim.afterEmpty);scheduleExtraPass(sim.afterEmpty);
   initWaiting(sim.afterEmpty,now)
  }else initWaiting(sim.nextTrain,now)
 }
@@ -2564,7 +2565,10 @@ function buildTrain(arr,now,service=makeService(),options={}){
  const previous=options.previous;
  let approach=previous?.approach??rand(44,48),jitter=arrivalJitter(),actual=previous?.actual??Math.max(now+approach,arr+jitter),openAt=previous?.openAt??actual+rand(2,5);
  let t={n:carCount(),flowTime:now,flowStarted:false,flowPaused:false,resumeUntil:null,reopenStart:null,reopenAt:null,reopenFrom:0,needRelease:false,taps:[],arr,dep:arr+(isOmiya()?60:45),actual,approach,openAt,phase:'waiting',offset:-430,speed:0,door:0,people:[],repeaterOn:actual+(stationMode==='ichinoseki'?rand(9,11):rand(2,6)),departAt:null,closeAt:null,closeStart:null,handAt:null,crew:'rear',radioAt:null,radioSent:false,service,group:null,loads:[],transfers:[]};
- if(service.empty)return t;
+ if(service.empty){if(stationMode==='ichinoseki'){
+  t.passingWait=true;t.dep=t.arr+240;t.passAt=t.actual+Math.round((ri(135,165)+ri(135,165))/2);
+  t.repeaterOn=Math.max(t.repeaterOn,t.dep-73,t.passAt+45);
+ }return t;}
  if(previous){for(let k of ['dep','repeaterOn','passingWait','passAt','oppEventScheduled','fansChecked'])if(k in previous)t[k]=previous[k]}
  else if(stationMode==='ichinoseki'&&Math.random()<.25){
   t.passingWait=true;t.dep=t.arr+240;t.passAt=t.arr+Math.round((ri(135,165)+ri(135,165))/2);
@@ -2775,6 +2779,23 @@ function makeScheduledTrain(arr,now,service){
  if(school&&t.schoolGroups?.length)pending.school=false;
  if(waitKind&&t.radioAt!==null)pending[waitKind]=false;
  return t
+}
+function ichiForceEmpty(){
+ if(!sim||paused||stationMode!=='ichinoseki')return;
+ const now=sim.time,empty=serviceFor('回送'),t=sim.train;
+ if(t.service.empty||sim.next.service.empty){notice('回送列車を設定済み');return;}
+ const eligible=q=>q&&q.phase==='waiting'&&now<q.actual-q.approach;
+ if(eligible(t)||eligible(sim.nextTrain)){
+  const current=eligible(t),old=current?t:sim.nextTrain;
+  const q=buildTrain(old.arr,now,empty,{previous:old});
+  const release=Math.max(q.dep,Math.ceil(q.repeaterOn+1))+36;
+  const following=makeScheduledTrain(nextArrival(q),release,old.service);
+  initWaiting(following,now);
+  if(current){sim.train=q;sim.nextTrain=following;sim.afterEmpty=null;sim.next={arr:following.arr,service:following.service,dep:following.dep};}
+  else{sim.nextTrain=q;sim.afterEmpty=following;sim.next={arr:q.arr,service:q.service,dep:q.dep};}
+  scheduleExtraPass(following);
+ }else{sim.next={arr:sim.next.arr,service:empty,dep:sim.next.arr+240};}
+ updateHUD();notice('次列車を回送に変更しました');
 }
 function requestForcedEvent(kind){
  if(!sim||paused)return false;
@@ -4001,13 +4022,27 @@ function ngCleaningCommand(){
 function ngGuide(t){
  if(!t?.guideEnabled||t.guideStage>=2||t.phase!=='stopped'||t.stage!=='boarding'||t.door<.999)return false;
  if(t.guideStage===1&&(t.guideMax<7||t.boardClock<t.guideReadyAt))return false;
- let stage=t.guideStage,limit=stage===0?5:7,people=t.people.filter(p=>p.kind==='overflow');
+ let stage=t.guideStage,limit=stage===0?5:7;
+ if(stage===0){
+  // Freeze all remaining free-seat boarding and merge unfinished self-transfers.
+  for(const p of t.people){
+   if(!((p.kind==='board'&&p.d.car<=t.service.freeCount)||p.kind==='selfTransfer')||p.end<=t.boardClock)continue;
+   const pos=ngPPosition(p,t,sim.time);
+   if(pos){p.queueX=pos.x;p.queueZ=pos.z;}
+   p.kind='overflow';p.at=p.end=Infinity;
+   p.waitEnter=p.waitBottom=p.waitReady=p.appearAt=null;p.ngWaitPt=null;
+  }
+  ngReleaseWaitBatches(t);
+  t.boardFinish=t.people.reduce((m,p)=>p.kind!=='alight'&&Number.isFinite(p.end)?Math.max(m,p.end):m,0);
+ }
+ let people=t.people.filter(p=>p.kind==='overflow');
  if(!people.length)return false;
  let move=stage===0&&t.guideMax===7?people.slice(0,Math.ceil(people.length*.68)):people;
  let target=ngDoors.filter(d=>d.car>=limit-1&&d.car<=limit),totals=new Map(),maxEnd=0;
  move.forEach((p,i)=>{
   let d=target[i%target.length],j=totals.get(d)||0;totals.set(d,j+1);
-  let from={x:p.queueX,z:p.queueZ},dist=Math.abs(from.z-d.z),start=t.boardClock+Math.floor(i/2)*.36,reach=start+dist/(3.1/1.5)+3,at=Math.max(reach,t.boardFinish*.65)+j*1.23;
+  let from={x:p.queueX,z:p.queueZ},dist=Math.abs(from.z-d.z),start=t.boardClock+Math.floor(i/2)*.36,reach=start+dist/(3.1/1.5)+3;
+  let tail=t.people.reduce((m,r)=>r!==p&&r.d===d&&['board','guide','selfTransfer'].includes(r.kind)&&Number.isFinite(r.end)?Math.max(m,r.end):m,0),at=Math.max(reach,tail);
   Object.assign(p,{kind:'guide',from,d,guideRow:Math.floor(i/2),guideCol:i%2,moveStart:start,reach,at,end:at+3,queueX:NG_TRACK[t.track].x+NG_TRACK[t.track].s*(3.38+.44*(j%3)),queueZ:d.z+(d.j===0?-1:1)*(1+Math.floor(j/3)*.48)});
   maxEnd=Math.max(maxEnd,p.end)
  });
@@ -4518,7 +4553,7 @@ $('guideButton').onclick=()=>{if(isNagano()&&ngSelect()===14&&ngCleaningReady(si
 C.addEventListener('click',()=>{if(running&&!paused){if(soundEnabled)unlockAudio().catch(()=>{});lock()}});C.addEventListener('mousedown',e=>{if(running&&!paused){sliding=true;prevMouse=[e.clientX,e.clientY]}});window.addEventListener('mouseup',()=>{sliding=false;prevMouse=null});
 document.addEventListener('mousemove',e=>{if(!running||paused)return;let dx=0,dy=0;if(document.pointerLockElement===C){dx=e.movementX;dy=e.movementY}else if(sliding&&prevMouse){dx=e.clientX-prevMouse[0];dy=e.clientY-prevMouse[1];prevMouse=[e.clientX,e.clientY]}else return;yaw-=dx*.003;pitch=clamp(pitch-dy*.003,-1.12,1.12)});
 let hadLock=false;document.addEventListener('pointerlockchange',()=>{let locked=document.pointerLockElement===C;$('cross').style.display=locked?'block':'none';if(hadLock&&!locked&&running&&!paused)pause();hadLock=locked});
-document.addEventListener('keydown',e=>{if(!running){if(e.code==='Escape'&&$('infoMenu').style.display==='flex'){e.preventDefault();closeInfo()}else if(e.code==='Escape'&&$('audioMenu').style.display==='flex')$('audioBack').onclick();return}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyB','KeyN','KeyM','KeyT','KeyO','KeyP','KeyI','Escape'].includes(e.code))e.preventDefault();if(e.code==='Escape'){if($('audioMenu').style.display==='flex'){$('audioBack').onclick();return}if(paused)resume();else pause();return}if(paused)return;if(isOmiya()&&e.shiftKey&&e.code==='Digit7'){e.preventDefault();if(!e.repeat)omForce15();return}if(e.shiftKey&&e.code==='Digit5'){e.preventDefault();if(!e.repeat){if(isNagano()){let n=sim.nag;if(n.active[12]||n.forcePassAt){notice('対向線使用中')}else{n.forcePassAt=sim.time+8;notice('対向通過列車を設定しました')}}else if(extraPassEnabled()&&!sim.oppEvents.some(o=>sim.time+25>=o.begin&&sim.time<=o.clearAt)){sim.extraPassEvents.push({at:sim.time+13,n:carCount()});notice('対向通過列車を設定しました')}else notice('対向線使用中または通過非対応駅')}return}if(isNagano()){ngKey(e);return}if(e.shiftKey&&['Digit1','Digit2','Digit3','Digit4'].includes(e.code)){e.preventDefault();if(!e.repeat){if(e.code==='Digit1')requestOpposite();else requestForcedEvent({Digit2:'wait',Digit3:'connection',Digit4:'school'}[e.code])}return}keys.add(e.code);if(e.repeat)return;if(soundEnabled&&['KeyB','KeyN','KeyO','KeyP'].includes(e.code))unlockAudio().catch(()=>{});if(e.code==='KeyB')setBell(!bell);if(e.code==='KeyN')setSignal(true);if(e.code==='KeyM')setFlag(true);if(e.code==='KeyT')skipTime();if(e.code==='KeyO')gateCommand(true);if(e.code==='KeyP')gateCommand(false);if(e.code==='KeyI')guideCommand()});
+document.addEventListener('keydown',e=>{if(!running){if(e.code==='Escape'&&$('infoMenu').style.display==='flex'){e.preventDefault();closeInfo()}else if(e.code==='Escape'&&$('audioMenu').style.display==='flex')$('audioBack').onclick();return}if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space','KeyB','KeyN','KeyM','KeyT','KeyO','KeyP','KeyI','Escape'].includes(e.code))e.preventDefault();if(e.code==='Escape'){if($('audioMenu').style.display==='flex'){$('audioBack').onclick();return}if(paused)resume();else pause();return}if(paused)return;if(isOmiya()&&e.shiftKey&&e.code==='Digit7'){e.preventDefault();if(!e.repeat)omForce15();return}if(e.shiftKey&&e.code==='Digit5'){e.preventDefault();if(!e.repeat){if(isNagano()){let n=sim.nag;if(n.active[12]||n.forcePassAt){notice('対向線使用中')}else{n.forcePassAt=sim.time+8;notice('対向通過列車を設定しました')}}else if(extraPassEnabled()&&!sim.oppEvents.some(o=>sim.time+25>=o.begin&&sim.time<=o.clearAt)){sim.extraPassEvents.push({at:sim.time+13,n:carCount()});notice('対向通過列車を設定しました')}else notice('対向線使用中または通過非対応駅')}return}if(isNagano()){ngKey(e);return}if(stationMode==='ichinoseki'&&e.shiftKey&&e.code==='Digit6'){e.preventDefault();if(!e.repeat)ichiForceEmpty();return}if(e.shiftKey&&['Digit1','Digit2','Digit3','Digit4'].includes(e.code)){e.preventDefault();if(!e.repeat){if(e.code==='Digit1')requestOpposite();else requestForcedEvent({Digit2:'wait',Digit3:'connection',Digit4:'school'}[e.code])}return}keys.add(e.code);if(e.repeat)return;if(soundEnabled&&['KeyB','KeyN','KeyO','KeyP'].includes(e.code))unlockAudio().catch(()=>{});if(e.code==='KeyB')setBell(!bell);if(e.code==='KeyN')setSignal(true);if(e.code==='KeyM')setFlag(true);if(e.code==='KeyT')skipTime();if(e.code==='KeyO')gateCommand(true);if(e.code==='KeyP')gateCommand(false);if(e.code==='KeyI')guideCommand()});
 document.addEventListener('keyup',e=>{keys.delete(e.code);if(e.code==='KeyN')setSignal(false);if(e.code==='KeyM')setFlag(false)});
 window.addEventListener('focus',()=>{if(running&&!paused&&soundEnabled)unlockAudio().catch(()=>{})});
 document.addEventListener('pointerdown',()=>{if(soundEnabled)unlockAudio().catch(()=>{})},true);
