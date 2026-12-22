@@ -69,7 +69,7 @@ body:not(.mobile-mode) label[for="mobileQuality"],body:not(.mobile-mode) #mobile
 <div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">v5.3</p><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="ski" style="display:none">スキーシーズン</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><button class="secondary" id="infoOpen">ゲーム情報</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b><kbd>M</kbd> <span id="flagMenuHint">フライ旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
 <div class="overlay" id="pause"><div class="panel"><h2>一時停止</h2><button class="primary" id="resume">勤務に戻る</button><button class="secondary" id="skip">次の列車までスキップ</button><button class="secondary" id="end">勤務終了</button></div></div>
 <div class="overlay" id="audioMenu" style="display:none"><div class="panel"><h2>設定</h2><div class="field"><label for="deviceMode">操作モード</label><select id="deviceMode"><option value="auto">自動</option><option value="pc">PC</option><option value="mobile">モバイル</option></select><label for="mobileQuality">モバイル画質</label><select id="mobileQuality"><option value="high">高</option><option value="medium" selected>中</option><option value="low">低</option></select><label for="touchSensitivity">視点操作感度 <span id="touchSensitivityValue">100%</span></label><input id="touchSensitivity" type="range" min="50" max="200" step="10" value="100"></div>
-<div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="omiya">大宮</option><option value="ichinoseki">一ノ関</option><option value="mizusawa">水沢江刺</option><option value="hanamaki">新花巻</option><option value="ueda">上田</option><option value="nagano">長野</option><option value="iiyama">飯山</option></select></div><div class="field" id="tourField"><label><input type="checkbox" id="tourMode"> 駅設備操作体験モード</label></div>
+<div class="field"><label for="stationType">駅タイプ</label><select id="stationType"><option value="open">デフォルト</option><option value="omiya">大宮</option><option value="ichinoseki">一ノ関</option><option value="mizusawa">水沢江刺</option><option value="hanamaki">新花巻</option><option value="ueda">上田</option><option value="nagano">長野</option><option value="iiyama">飯山</option></select></div><div class="field" id="tourField"><label><input type="checkbox" id="tourMode"> 駅設備体験モード</label></div>
 <div class="field"><label>発車メロディ</label><div id="melodyName">デフォルト</div><select id="uedaMelody" style="display:none"><option value="0">JRE-IKST-105-02</option><option value="1">JR-SH1-1</option></select></div>
 <div id="customAudio"><div class="field"><label for="melodyInput">音源を選択</label><input id="melodyInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac"></div>
 <button class="secondary" id="defaultMelody">デフォルトに戻す</button></div>
@@ -101,19 +101,28 @@ body:not(.mobile-mode) label[for="mobileQuality"],body:not(.mobile-mode) #mobile
     <tr><td><kbd>T</kbd></td><td>時間スキップ</td></tr>
     <tr><td><kbd>Esc</kbd></td><td>一時停止・メニュー</td></tr>
    </tbody></table>
+   <h3>モバイルモードについて</h3>
+   <p>画面右のワイヤレスマイクで発車メロディ・乗降終了合図を取り扱ってください。青色のボタンは発車メロディ（トグル式）、赤色のボタンを押している間は乗降終了合図が鳴動します。</p>
+   <p>乗降終了合図時のフライ旗・カンテラの掲出は、合図音と連動します。</p>
+   <p>指定席誘導、車椅子対応、折り返し作業時の閉扉などは、画面上部の表示をタップしてください。</p>
    <h3>各駅の説明</h3>
    <div class="info-station"><h4>デフォルト駅</h4><p>架空駅です。発車メロディの音源を自前の音源に変更できます。</p></div>
-   <div class="info-station"><h4>大宮</h4><p>所定60秒停車です。最繁忙期モードでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。</p></div>
-   <div class="info-station"><h4>一ノ関</h4><p>所定45秒停車です。一定確率で待避が発生します。</p></div>
+   <div class="info-station"><h4>大宮</h4><p>所定60秒停車です。最繁忙期モードでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホーム上を一定範囲移動することができます。</p></div>
+   <div class="info-station"><h4>一ノ関</h4><p>所定45秒停車です。一定確率で待避が発生します。ホーム上を一定範囲移動することができます。</p></div>
    <div class="info-station"><h4>水沢江刺</h4><p>所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。</p></div>
-   <div class="info-station"><h4>新花巻</h4><p>所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。当駅は立川式のため右上にランプが表示されます。点灯中はスイッチがONの状態となります。</p></div>
-   <div class="info-station"><h4>上田</h4><p>所定45秒停車です。一定確率で団体乗降があります。発車メロディはJR-SH1-1に変更可能です。</p></div>
-   <div class="info-station"><h4>長野</h4><p>所定120秒停車です。最繁忙期モードでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホームを移動して島の両番線を取り扱ってください。</p></div>
+   <div class="info-station"><h4>新花巻</h4><p>所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。当駅は立川式のため右上にランプが表示されます（モバイルモードではワイヤレスマイクの青ボタン左）。点灯中はスイッチがONの状態となります。</p></div>
+   <div class="info-station"><h4>上田</h4><p>所定45秒停車です。一定確率で団体乗降があります。発車メロディはJR-SH1-1に変更可能です。ホーム上を一定範囲移動することができます。</p></div>
+   <div class="info-station"><h4>長野</h4><p>所定120秒停車です。最繁忙期モードでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホームを移動して島の両番線を取り扱ってください。あさまは到着後、車内清掃となります。清掃員が乗車したらUキーで閉扉してください。発車約5分前に自動でドアが開きます。ホーム上を一定範囲移動することができます。</p></div>
    <div class="info-station"><h4>飯山</h4><p>所定45秒停車です。通常期モード・スキーシーズンモードでは一定確率で団体乗降があります。</p></div>
    <h3>その他イベント</h3>
    <p>大宮・長野を除く各駅は通常期などに低確率で客待ちが発生します。（矢印の方向から乗車。）無線連絡表示が消えたら乗車完了となります。</p>
    <p>一ノ関、新花巻、飯山、長野（あさまのみ）では低確率で在来線からの乗り換え待ちが発生します。客待ちと挙動は同じです。</p>
-   <p>一ノ関、上田は低確率で修学旅行団体の乗降があります。水沢江刺などの修学旅行モードと挙動は同じです。</p>
+   <p>一ノ関、上田は低確率で修学旅行団体の乗降があります。画面上部に乗降終了が表示されます。</p>
+   <p>稀に車いす対応が発生します。到着後、Kキーで業務放送をかけてください。対応終了が表示されたら、再度Kキーで業務放送をかけてください。</p>
+   <p>輸送指令から抑止がかかった場合、抑止解除の無線連絡があるまで発車を見合わせてください。</p>
+   <h3>駅設備体験モードについて</h3>
+   <p>駅選択画面の「駅設備体験モード」を有効にすると、発車メロディ・乗降終了合図・安全柵開閉の操作を体験できます。列車は来ません。静かな環境で音響を楽しみましょう。</p>
+   <p>一部駅は1、2キーを押すとチャンネルの切り替えができます。対向ホームの発車メロディ・乗降終了合図が扱えます。</p>
    <h3>各駅推奨取り扱い（ゲーム内）</h3>
    <h4>発車メロディ</h4>
    <p>レピーター点灯を確認後扱い</p>
@@ -2123,7 +2132,7 @@ function beep(freq=720,dur=.13,vol=.04,type='sine'){
 function tourChannelEnabled(){return !!sim?.tour&&(isDual()||isUeda())}
 function tourOppSelected(){return tourChannelEnabled()&&!!sim.tourOpp}
 function tourChannelLocked(){return bell||signal||(isHana()&&soundEnabled&&melodyAudio&&!melodyAudio.paused)}
-function syncTourChannel(){const enabled=running&&!paused&&tourChannelEnabled(),track=enabled?STATIONS[tourOppSelected()?oppTrackMode():stationMode].track:0;for(const id of ['tourChannelMobile','tourChannelPC']){const b=$(id);b.hidden=!enabled;if(enabled){const label='番線切り替え\n操作中：'+track+'番線';if(b.textContent!==label)b.textContent=label;b.disabled=!!tourChannelLocked()}}}
+function syncTourChannel(){const enabled=running&&!paused&&tourChannelEnabled(),track=enabled?STATIONS[tourOppSelected()?oppTrackMode():stationMode].track:0;for(const id of ['tourChannelMobile','tourChannelPC']){const b=$(id);b.hidden=!enabled;if(enabled){const label='番線切り替え\n操作中：'+track+'番線'+(id==='tourChannelPC'?(stationKey()==='iiyama'?'\n1：11番線　2：12番線':'\n1：1番線　2：2番線'):'');if(b.textContent!==label)b.textContent=label;b.disabled=!!tourChannelLocked()}}}
 function switchTourChannel(){if(!running||paused||!tourChannelEnabled()||tourChannelLocked())return;sim.tourOpp=!sim.tourOpp;syncTourChannel()}
 $('tourChannelMobile').onclick=switchTourChannel;$('tourChannelPC').onclick=switchTourChannel;
 function setBell(v){
