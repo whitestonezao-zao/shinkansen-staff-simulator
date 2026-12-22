@@ -817,6 +817,7 @@ const omiyaColZ=Array.from({length:33},(_,i)=>5.25+(i-16)*15);
 
 const omiyaCurve=z=>z<-75?Math.min(20,.00048*(z+75)**2):0;
 const omiyaAngle=z=>Math.atan((omiyaCurve(z+.05)-omiyaCurve(z-.05))/.10);
+function splitOmiyaWorld(mesh){const cells=new Map();let a=mesh.a;for(let i=0;i<a.length;i+=30){let x0=Math.min(a[i],a[i+10],a[i+20]),x1=Math.max(a[i],a[i+10],a[i+20]),z0=Math.min(a[i+2],a[i+12],a[i+22]),z1=Math.max(a[i+2],a[i+12],a[i+22]);let key=x1-x0>32||z1-z0>40?'wide':Math.floor((x0+x1)/48)+':'+Math.floor((z0+z1)/48);let q=cells.get(key);if(!q){q=new Mesh();cells.set(key,q)}for(let j=i;j<i+30;j++)q.a.push(a[j]);}mesh.a=[];return Array.from(cells.values(),q=>q.upload())}
 let omiyaWorld=null;
 function makeOmiyaWorld(){
  if(omiyaWorld)return omiyaWorld;
@@ -927,7 +928,7 @@ function makeOmiyaWorld(){
  raiseVertices(m,platformStart);
  // Curve only the rear part of the model; all long pieces were subdivided.
  for(let i=0;i<m.a.length;i+=10){let z=m.a[i+2],a=omiyaAngle(z);m.a[i]=omiyaX(m.a[i])+omiyaCurve(z);let nx=m.a[i+6],nz=m.a[i+8];m.a[i+6]=nx*Math.cos(a)+nz*Math.sin(a);m.a[i+8]=-nx*Math.sin(a)+nz*Math.cos(a)}
- return omiyaWorld=m.upload();
+ return omiyaWorld=splitOmiyaWorld(m);
 }
 
 // Ichinoseki: a physical 17-car platform with spare space at both ends.
@@ -1261,11 +1262,13 @@ function drawOmiyaPairBoards(vp){
 function drawBoard(vp){if(isOmiya())return drawOmiyaPairBoards(vp);if(!boardLabel)return;gl.useProgram(boardProgram);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.disableVertexAttribArray(loc[k]);let buffers=isDual()?mizBoardBuffer():[isOmiya()?omiyaBoardBuffer:isUeda()?uedaBoardBuffer:stationMode==='ichinoseki'?ichiBoardBuffer:boardBuffer];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[0]);gl.enableVertexAttribArray(bp.pos);gl.enableVertexAttribArray(bp.uv);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.uniformMatrix4fv(bp.vp,false,vp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,boardTex);gl.uniform1i(bp.tex,0);for(let b of buffers){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv)}
 // Shared JR-style station name artwork; direction is in the face's own coordinates.
 function stationNameArt(g,w,h,name,kana,roman,left,right,arrow){
- g.save();g.scale(w/768,h/180);g.fillStyle='#f7f8f5';g.fillRect(0,0,768,180);
- g.textAlign='center';g.fillStyle='#202529';g.font='bold 52px sans-serif';g.fillText(name,384,57,540);g.font='bold 19px sans-serif';g.fillText(kana,384,84,540);
- g.fillStyle='#287d38';g.beginPath();g.moveTo(arrow==='left'||arrow==='both'?12:30,120);g.lineTo(30,102);g.lineTo(738,102);g.lineTo(arrow==='right'||arrow==='both'?756:738,120);g.lineTo(738,138);g.lineTo(30,138);g.closePath();g.fill();
- g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='left';g.fillText(left[0],54,130,300);g.textAlign='right';g.fillText(right[0],714,130,300);
- g.fillStyle='#202529';g.font='20px sans-serif';g.textAlign='left';g.fillText(left[1],54,164,280);g.textAlign='right';g.fillText(right[1],714,164,280);g.textAlign='center';g.font='bold 24px sans-serif';g.fillText(roman,384,166,270);g.restore();
+ g.save();g.scale(w/768,h/180);
+ g.fillStyle='#343936';g.fillRect(0,0,768,180);
+ let bg=g.createLinearGradient(0,4,0,176);bg.addColorStop(0,'#f9faf8');bg.addColorStop(.48,'#f4f5f1');bg.addColorStop(1,'#e9ece5');g.fillStyle=bg;g.fillRect(4,4,760,172);
+ g.textAlign='center';g.fillStyle='#20242a';g.font='bold 51px "Noto Sans JP", "Yu Gothic", sans-serif';g.fillText(name.length===2?name.split('').join('　'):name,384,58,560);g.font='bold 19px "Yu Gothic", sans-serif';g.fillText(kana,384,83,540);
+ g.fillStyle='#27833b';g.beginPath();g.moveTo(arrow==='left'||arrow==='both'?24:48,120);g.lineTo(48,103);g.lineTo(720,103);g.lineTo(arrow==='right'||arrow==='both'?744:720,120);g.lineTo(720,137);g.lineTo(48,137);g.closePath();g.fill();
+ g.fillStyle='#fff';g.font='bold 29px "Yu Gothic", sans-serif';g.textAlign='left';g.fillText(left[0],70,130,275);g.textAlign='right';g.fillText(right[0],698,130,275);
+ g.fillStyle='#25292b';g.font='19px Arial, sans-serif';g.textAlign='left';g.fillText(left[1],70,161,265);g.textAlign='right';g.fillText(right[1],698,161,265);g.textAlign='center';g.font='bold 23px Arial, sans-serif';g.fillText(roman,384,163,265);g.restore();
 }
 const omiyaNameZ=[480,645,875,1059].map(px=>-137.5+(px-386)*300/770);
 let omiyaNameFaces=null;
@@ -3755,7 +3758,9 @@ function ngWorldMake(){
   }
  }
  for(let i=0;i<95;i++){let x=pick([-1,1])*rand(32,105),z=rand(-310,310),h=rand(3.5,23);if(x>-49&&x<0)continue;m.box(x,h/2-.4,z,rand(6,15),h,rand(6,20),pick(['#bdbdb5','#b7b0a7','#cbd1ce','#9ea7a8']),2)}
- ngWorld=m.upload();ngGlass=g.upload();return ngWorld;
+ // Spatial batches retain the original triangles and materials.
+ function split(mesh){const cells=new Map();let a=mesh.a;for(let i=0;i<a.length;i+=30){let x0=Math.min(a[i],a[i+10],a[i+20]),x1=Math.max(a[i],a[i+10],a[i+20]),z0=Math.min(a[i+2],a[i+12],a[i+22]),z1=Math.max(a[i+2],a[i+12],a[i+22]);let key=x1-x0>32||z1-z0>40?'wide':Math.floor((x0+x1)/48)+':'+Math.floor((z0+z1)/48);let q=cells.get(key);if(!q){q=new Mesh();cells.set(key,q)}for(let j=i;j<i+30;j++)q.a.push(a[j]);}mesh.a=[];return Array.from(cells.values(),q=>q.upload())}
+ ngWorld=split(m);ngGlass=split(g);return ngWorld;
 }
 function ngSignCanvas(w,h,drawFn){let c=document.createElement('canvas');c.width=w;c.height=h;let g=c.getContext('2d');drawFn(g,w,h);return c}
 const NG_SIGN_Z=[-140,-44,8,100];
@@ -4403,7 +4408,7 @@ function ngTrackSnowMesh(){
 function ngRender(){
  let w=Math.floor(C.clientWidth*Math.min(devicePixelRatio,1.35)),h=Math.floor(C.clientHeight*Math.min(devicePixelRatio,1.35));if(C.width!==w||C.height!==h){C.width=w;C.height=h}
  gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let proj=perspective(Math.PI/3.05,w/Math.max(h,1),.2,900),vp=mul(proj,view(eye,yaw,pitch));
- useScene(vp,eye);gl.uniform1f(loc.ichiLight,2);draw(sky,eye[0],0,eye[2]);draw(ngWorldMake());if(mode==='busy')draw(ngTrackSnowMesh());
+ useScene(vp,eye);gl.uniform1f(loc.ichiLight,2);draw(sky,eye[0],0,eye[2]);for(let part of ngWorldMake())draw(part);if(mode==='busy')draw(ngTrackSnowMesh());
  let n=sim?.nag,now=sim?.time||0;
  for(let tr of [11,12,13,14]){
   let q=NG_TRACK[tr],t=n?.active[tr],on=ngReadySignal(t,now),rot=tr===12?Math.PI:0,z=NG_STAND+(tr===12?-9:9);
@@ -4434,12 +4439,12 @@ function ngRender(){
  if(n){for(let p of n.nearAmbient)ngDrawPerson(p,ngPt(p.x,p.z,NG_FLOOR,p.rot),now);for(let b of n.ambientBatches)if(ngVisible(b.x,b.z,8)){let d=Math.hypot(b.x-eye[0],b.z-eye[2]);draw(d<15&&b.near?b.mesh:d<32&&b.near?b.mid:(b.low=b.low?d>96:d>104)?b.far:b.remote)}}
  if(mode==='busy'&&n){if(!ngSnow){let m=new Mesh();for(let i=0;i<850;i++){let x=3.9+(i*71%853)/853*7.5,z=-170+(i*199%853)/853*315,y=1.0+(i*137%853)/853*10;if(z>-74&&z<-20)continue;m.ellipsoid(x,y,z,.035,.05,.035,'#f2f6fa',6,5,3);}ngSnow=m.upload();}draw(ngSnow,0,-(now*.7%2),0);}
  // Draw transparent panes after all opaque geometry, side-by-side boards afterwards.
- gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(ngGlass);gl.depthMask(true);gl.disable(gl.BLEND);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);for(let part of ngGlass)draw(part);gl.depthMask(true);gl.disable(gl.BLEND);
  ngDrawBoards(vp);
  if(flagPosition>.015&&running){gl.clear(gl.DEPTH_BUFFER_BIT);let e=[0,0,0];useScene(mul(proj,view(e,0,0)),e,1);draw(lanternScene()?lanternMesh:flagMesh,0,-(1-flagPosition)*1.1,0)}
 }
 
-function render(){if(isNagano())return ngRender();let w=Math.floor(C.clientWidth*Math.min(devicePixelRatio,1.35)),h=Math.floor(C.clientHeight*Math.min(devicePixelRatio,1.35));if(C.width!==w||C.height!==h){C.width=w;C.height=h}gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let proj=perspective(Math.PI/3.05,w/Math.max(h,1),.20,900),worldEye=isOmiya()?[eye[0],eye[1],-eye[2]]:eye,vp=mul(proj,view(worldEye,yaw,pitch));useScene(vp,worldEye);draw(sky,eye[0],0,eye[2]);if(isOmiya())draw(makeOmiyaWorld());else if(isUeda()){let w=makeUedaWorld();draw(w.station);draw(w.portals);drawGates()}else if(isDual()){drawMizShared(makeMizWorld());drawGates();drawStaffRoomDoors();if(isIiyama())drawIiyamaSnow(sim?.time??performance.now()/1000)}else if(stationMode==='ichinoseki')draw(makeIchiWorld());else{draw(station);draw(openPortals);}let t=sim?.train,now=sim?.time??0;let active=t&&now>=t.repeaterOn&&(t.departAt===null||now<t.departAt+15);
+function render(){if(isNagano())return ngRender();let w=Math.floor(C.clientWidth*Math.min(devicePixelRatio,1.35)),h=Math.floor(C.clientHeight*Math.min(devicePixelRatio,1.35));if(C.width!==w||C.height!==h){C.width=w;C.height=h}gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);let proj=perspective(Math.PI/3.05,w/Math.max(h,1),.20,900),worldEye=isOmiya()?[eye[0],eye[1],-eye[2]]:eye,vp=mul(proj,view(worldEye,yaw,pitch));useScene(vp,worldEye);draw(sky,eye[0],0,eye[2]);if(isOmiya()){for(const part of makeOmiyaWorld())draw(part)}else if(isUeda()){let w=makeUedaWorld();draw(w.station);draw(w.portals);drawGates()}else if(isDual()){drawMizShared(makeMizWorld());drawGates();drawStaffRoomDoors();if(isIiyama())drawIiyamaSnow(sim?.time??performance.now()/1000)}else if(stationMode==='ichinoseki')draw(makeIchiWorld());else{draw(station);draw(openPortals);}let t=sim?.train,now=sim?.time??0;let active=t&&now>=t.repeaterOn&&(t.departAt===null||now<t.departAt+15);
  if(isOmiya())drawOmiyaIndicators(active,signal);else if(isDual()){let z=mizStand()+10;draw(active?lampOn:lampOff,12.95,MIZ_REPEATER_Y+PLATFORM_RISE,z-.16);draw(signal?cueOn:cueOff,13.58,MIZ_CUE_Y+PLATFORM_RISE,z-.16);let oz=mizStand()-10;let o=oppositeNow();draw(o&&now>=o.arr+3&&now<o.departAt+15?lampOn:lampOff,2.45,MIZ_REPEATER_Y+PLATFORM_RISE,oz+.16,Math.PI);draw(o&&now>=o.cueStart&&now<o.cueEnd?cueOn:cueOff,1.82,MIZ_CUE_Y+PLATFORM_RISE,oz+.16,Math.PI)}else{
   let iz=stationMode==='ichinoseki'?ICHI_ROOM_Z:0;draw(active?lampOn:lampOff,12.95,4.28+PLATFORM_RISE,iz+(stationMode==='ichinoseki'?9.84:10.08));draw(signal?cueOn:cueOff,13.58,4.235+PLATFORM_RISE,iz+(stationMode==='ichinoseki'?9.84:10.059));
   let o=isUeda()?oppositeNow():null;draw(o&&now>=o.arr+3&&now<o.departAt+15?lampOn:lampOff,isUeda()?2.45:-7.15,4.28+PLATFORM_RISE,iz-(stationMode==='ichinoseki'?9.84:10.08),Math.PI);draw(o&&now>=o.cueStart&&now<o.cueEnd?cueOn:cueOff,isUeda()?1.82:-7.78,4.235+PLATFORM_RISE,iz-(stationMode==='ichinoseki'?9.84:10.059),Math.PI);
