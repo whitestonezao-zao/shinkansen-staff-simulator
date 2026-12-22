@@ -3822,6 +3822,13 @@ function ngTraffic(t){
  }
  const peakHakutaka=t.track===13&&t.md==='peak'&&t.service.type==='はくたか';
  if(peakHakutaka)for(let o of doorCounts)if(o.d.car<=t.service.freeCount){o.a=Math.round(o.a*rand(1.3,1.5));o.b=Math.round(o.b*rand(1.3,1.5));}
+ const selfTransfers=[];
+ if(peakHakutaka){
+  for(const car of [1,3]){
+   const ds=doorCounts.filter(o=>o.d.car===car),total=ds.reduce((n,o)=>n+o.b,0),cap=car===1?70:130;
+   if(total>cap){let left=cap;ds.forEach((o,i)=>{let old=o.b;o.b=i===ds.length-1?left:Math.round(cap*old/total);left-=o.b;if(car===3&&old>o.b)selfTransfers.push({d:o.d,count:old-o.b,b:o.b});});}
+  }
+ }
  let peakTarget=0;
  if(peakHakutaka){let r=Math.random();peakTarget=r<.25?rand(70,100):r<.60?rand(100,120):r<.90?rand(120,150):r<.98?rand(150,180):rand(180,200);}
  const target=express?(t.service.type==='はくたか'?(t.md==='peak'?peakTarget:rand(60,90)):(t.md==='peak'?rand(50,70):rand(40,70))):0;
@@ -3840,6 +3847,24 @@ function ngTraffic(t){
  if(express){
   if(!t.group){let scale=target/Math.max(t.alightFinish,t.boardFinish,1);t.alightFinish=0;t.boardFinish=0;for(let p of t.people){p.at*=scale;p.end*=scale;if(p.kind==='alight')t.alightFinish=Math.max(t.alightFinish,p.end);else t.boardFinish=Math.max(t.boardFinish,p.end);}}
   for(let p of t.people){p.luggage=Math.random()<(t.md==='peak'?.70:.60);if(p.luggage&&t.md==='busy'&&Math.random()<.18)p.skiGear=ri(0,1);}
+ }
+ if(selfTransfers.length){
+  const regular=t.people.filter(p=>p.kind==='board'&&p.d.car===3).map(p=>p.end).sort((a,b)=>a-b);
+  const trigger=regular[Math.ceil(regular.length*.7)-1]??0,targets=ngDoors.filter(d=>d.car===4),pending=[];
+  for(const src of selfTransfers)for(let i=0;i<src.count;i++){
+   let d=targets[i%targets.length],p=ngPassenger(t,src.d,'selfTransfer',src.b+i,0,0,true),q=NG_TRACK[t.track],lane=q.x+q.s*3.16;
+   let start=trigger+Math.floor(i/3)*.36,from={x:p.queueX,z:p.queueZ},reach=start+Math.abs(from.x-lane)/1.1+Math.abs(from.z-d.z)/2.2;
+   Object.assign(p,{d,from,lane,moveStart:start,reach});pending.push(p);
+  }
+  pending.sort((a,b)=>a.reach-b.reach);
+  const tails=new Map();
+  for(const p of pending){let d=p.d,q=NG_TRACK[t.track],normal=t.people.filter(r=>r.kind==='board'&&r.d===d),last=normal.reduce((v,r)=>Math.max(v,r.end),0),tail=tails.get(d)||0;
+   let queued=p.reach<last||p.reach<tail,j=normal.filter(r=>r.end>p.reach).length;
+   p.queueX=queued?q.x+q.s*(3.38+.43*(j%3)):p.lane;p.queueZ=queued?d.z+(d.j===0?-1:1)*(1+Math.floor(j/3)*.45):d.z;
+   p.joinAt=p.reach+Math.hypot(p.queueX-p.lane,p.queueZ-d.z)/1.55;
+   p.at=Math.max(p.joinAt,last,tail)+Math.hypot(p.queueX-(q.x+q.s*2.73),p.queueZ-d.z)/1.55;p.end=p.at+1.9;
+   tails.set(d,p.at+.85);t.people.push(p);t.boardFinish=Math.max(t.boardFinish,p.end);
+  }
  }
  if(t.guideEnabled){
   for(let car=1;car<=3;car++){
@@ -4206,6 +4231,13 @@ function ngPPosition(p,t,now){
  }
  if(p.kind==='overflow'||p.kind==='leftover')return t.phase==='depart'&&now-t.departAt>27?null:wait;
  let clock=t.boardClock;
+ if(p.kind==='selfTransfer'&&clock<p.joinAt){
+  let from=ngPt(p.from.x,p.from.z,NG_FLOOR,face),lane=ngPt(p.lane,p.from.z),dest=ngPt(p.lane,d.z),across=Math.abs(p.from.x-p.lane)/1.1;
+  if(clock<p.moveStart)return from;
+  if(clock<p.moveStart+across)return ngAlong(from,lane,(clock-p.moveStart)/Math.max(.001,across));
+  if(clock<p.reach)return ngAlong(lane,dest,(clock-p.moveStart-across)/Math.max(.001,p.reach-p.moveStart-across));
+  return ngAlong(dest,wait,(clock-p.reach)/Math.max(.001,p.joinAt-p.reach));
+ }
  if(p.kind==='guide'&&clock<p.reach){
   if(clock<p.moveStart)return ngPt(p.from.x,p.from.z,NG_FLOOR,face);
   let f=smooth((clock-p.moveStart)/(p.reach-p.moveStart)),lane=q.x+side*(3.95+(p.guideCol||0)*.48);
@@ -4214,7 +4246,7 @@ function ngPPosition(p,t,now){
   return ngAlong(ngPt(lane,p.queueZ),wait,(f-.87)/.13)
  }
  if(clock>=p.end)return null;
- let walk=Math.hypot(wait.x-edge.x,wait.z-edge.z)/(p.luggage&&t.track===13&&['はくたか','かがやき'].includes(t.service.type)?1.32:1.55)/pace,begin=Math.max(p.kind==='guide'?p.reach:0,p.at-walk);
+ let walk=Math.hypot(wait.x-edge.x,wait.z-edge.z)/(p.luggage&&t.track===13&&['はくたか','かがやき'].includes(t.service.type)?1.32:1.55)/pace,begin=Math.max(p.kind==='guide'?p.reach:p.kind==='selfTransfer'?p.joinAt:0,p.at-walk);
  if(clock<begin)return wait;
  if(clock<p.at+.38)return ngAlong(wait,edge,(clock-begin)/Math.max(.38,p.at+.38-begin));
  return ngAlong(edge,door,(clock-p.at-.38)/(p.end-p.at-.38))
@@ -4293,7 +4325,7 @@ let ngSuitcase=null,ngSnow=null;
 function drawSuitcase(x,y,z,rot){if(!ngSuitcase){let m=new Mesh();m.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);m.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);m.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let x of [.25,.47])m.box(x,.055,-.12,.065,.10,.08,'#24282b',0);ngSuitcase=m.upload();}draw(ngSuitcase,x,y,z,rot);}
 function ngDrawPerson(p,pt,now,clean=false){
  if(!pt||!ngVisible(pt.x,pt.z,1))return;
- let dist=Math.hypot(pt.x-eye[0],pt.z-eye[2]),phase=pt.moving?Math.floor(now*5+(p.i||0))%4:0;
+ let dist=Math.hypot(pt.x-eye[0],pt.z-eye[2]),phase=pt.moving?Math.floor(now*(p.kind==='selfTransfer'?8:5)+(p.i||0))%4:0;
  let model=clean?(ngCleaners??=(Array.from({length:4},(_,i)=>ngCleanerModel(i*Math.PI/2))))[phase]:p.skiGear!=null&&dist<32?getIiyamaGear(p,phase):dist<15?ppl[p.model][phase]:dist<32?lodPpl[p.model]:ngFarModels()[p.model];
  draw(model,pt.x,pt.y+(pt.moving?Math.sin(now*7+(p.i||0))*.012:0),pt.z,pt.rot);
  if(!clean&&p.luggage&&p.skiGear==null&&(p.role==='linger'||dist<40))drawSuitcase(pt.x,pt.y,pt.z,pt.rot);
