@@ -922,6 +922,7 @@ function makeOmiyaWorld(){
   }
   B(x+1.9,4.13,z,.56,h,.23,'#a5a6a4',5);
  }
+ for(let e of islands)for(let z of omiyaNameZ){let x=e+4.675;B(x,4.25,z,.15,.74,2.49,'#666e70',5);for(let d of [-.9,.9])B(x,5.53,z+d,.055,1.82,.055,'#777e80',5);}
  // Signal assemblies are drawn separately so their lenses never sit behind opaque housings.
  raiseVertices(m,platformStart);
  // Curve only the rear part of the model; all long pieces were subdivided.
@@ -1258,6 +1259,26 @@ function drawOmiyaPairBoards(vp){
  gl.useProgram(boardProgram);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.disableVertexAttribArray(loc[k]);gl.enableVertexAttribArray(bp.pos);gl.enableVertexAttribArray(bp.uv);gl.uniformMatrix4fv(bp.vp,false,vp);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(bp.tex,0);for(let f of omiyaPairFaces){gl.bindBuffer(gl.ARRAY_BUFFER,f.buf);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.bindTexture(gl.TEXTURE_2D,f.tex);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv);
 }
 function drawBoard(vp){if(isOmiya())return drawOmiyaPairBoards(vp);if(!boardLabel)return;gl.useProgram(boardProgram);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.disableVertexAttribArray(loc[k]);let buffers=isDual()?mizBoardBuffer():[isOmiya()?omiyaBoardBuffer:isUeda()?uedaBoardBuffer:stationMode==='ichinoseki'?ichiBoardBuffer:boardBuffer];gl.bindBuffer(gl.ARRAY_BUFFER,buffers[0]);gl.enableVertexAttribArray(bp.pos);gl.enableVertexAttribArray(bp.uv);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.uniformMatrix4fv(bp.vp,false,vp);gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,boardTex);gl.uniform1i(bp.tex,0);for(let b of buffers){gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv)}
+// Shared JR-style station name artwork; direction is in the face's own coordinates.
+function stationNameArt(g,w,h,name,kana,roman,left,right,arrow){
+ g.save();g.scale(w/768,h/180);g.fillStyle='#f7f8f5';g.fillRect(0,0,768,180);
+ g.textAlign='center';g.fillStyle='#202529';g.font='bold 52px sans-serif';g.fillText(name,384,57,540);g.font='bold 19px sans-serif';g.fillText(kana,384,84,540);
+ g.fillStyle='#287d38';g.beginPath();g.moveTo(arrow==='left'||arrow==='both'?12:30,120);g.lineTo(30,102);g.lineTo(738,102);g.lineTo(arrow==='right'||arrow==='both'?756:738,120);g.lineTo(738,138);g.lineTo(30,138);g.closePath();g.fill();
+ g.fillStyle='#fff';g.font='bold 30px sans-serif';g.textAlign='left';g.fillText(left[0],54,130,300);g.textAlign='right';g.fillText(right[0],714,130,300);
+ g.fillStyle='#202529';g.font='20px sans-serif';g.textAlign='left';g.fillText(left[1],54,164,280);g.textAlign='right';g.fillText(right[1],714,164,280);g.textAlign='center';g.font='bold 24px sans-serif';g.fillText(roman,384,166,270);g.restore();
+}
+const omiyaNameZ=[480,645,875,1059].map(px=>-137.5+(px-386)*300/770);
+let omiyaNameFaces=null;
+function drawOmiyaNames(vp){
+ if(!omiyaNameFaces){omiyaNameFaces=[];for(let k=0;k<3;k++)for(let side of [-1,1]){
+  let tr=18-2*k-(side===1?1:0),down=tr>=16, north=tr===18?['熊谷','Kumagaya']:tr===13?['熊谷','Kumagaya']:['小山','Oyama'],south=['上野','Ueno'];
+  let left=side===1?north:south,right=side===1?south:north,arrow=(down===(side===1))?'left':'right';
+  let c=document.createElement('canvas');c.width=768;c.height=220;stationNameArt(c.getContext('2d'),768,220,'大宮','おおみや','Omiya',left,right,arrow);let tex=gl.createTexture();uploadMizTexture(tex,c);
+  for(let z of omiyaNameZ){let raw=OMIYA_PLATFORM_EDGES[k]+4.675,x=omiyaX(raw)+omiyaCurve(z)+side*.086,a=z-1.225,b=z+1.225;if(side===1)[a,b]=[b,a];a=-a;b=-b;let y=4.25+PLATFORM_RISE,l=y-.35,u=y+.35,buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,l,a,0,1,x,l,b,1,1,x,u,b,1,0,x,l,a,0,1,x,u,b,1,0,x,u,a,0,0]),gl.STATIC_DRAW);omiyaNameFaces.push({tex,buf});}
+ }}
+ gl.useProgram(boardProgram);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.disableVertexAttribArray(loc[k]);gl.enableVertexAttribArray(bp.pos);gl.enableVertexAttribArray(bp.uv);gl.uniformMatrix4fv(bp.vp,false,vp);gl.activeTexture(gl.TEXTURE0);gl.uniform1i(bp.tex,0);for(let q of omiyaNameFaces){gl.bindBuffer(gl.ARRAY_BUFFER,q.buf);gl.vertexAttribPointer(bp.pos,3,gl.FLOAT,false,20,0);gl.vertexAttribPointer(bp.uv,2,gl.FLOAT,false,20,12);gl.bindTexture(gl.TEXTURE_2D,q.tex);gl.drawArrays(gl.TRIANGLES,0,6)}gl.disableVertexAttribArray(bp.pos);gl.disableVertexAttribArray(bp.uv);
+}
+
 const mizSigns={};
 function drawMizSigns(vp){
  let key=stationMode;
@@ -1266,9 +1287,9 @@ function drawMizSigns(vp){
   for(let side of [1,-1]){
    const canvas=document.createElement('canvas');canvas.width=768;canvas.height=180;let cx=canvas.getContext('2d');
    if(!cx)continue;
-   cx.fillStyle='#eef1e8';cx.fillRect(0,0,768,180);cx.fillStyle='#28413d';cx.font='bold 53px sans-serif';cx.textAlign='center';cx.fillText(isIiyama()?'飯山':isHana()?'新花巻':'水沢江刺',384,65);cx.font='20px sans-serif';cx.fillText(isIiyama()?'いいやま　 Iiyama':isHana()?'しんはなまき　 Shin-Hanamaki':'みずさわえさし　 Mizusawaesashi',384,93);
-   cx.fillStyle='#72a56a';cx.fillRect(12,105,744,41);cx.fillStyle='#fff';cx.font='bold 26px sans-serif';cx.textAlign='left';cx.fillText(isIiyama()?((mizDown()=== (side===1))?'上越妙高':'長野'):mizDown()?(side===1?(isHana()?'北上':'一ノ関'):(isHana()?'盛岡':'北上')):(side===1?(isHana()?'盛岡':'北上'):(isHana()?'北上':'一ノ関')),35,134);cx.textAlign='right';cx.fillText(isIiyama()?((mizDown()=== (side===1))?'長野':'上越妙高'):mizDown()?(side===1?(isHana()?'盛岡':'北上'):(isHana()?'北上':'一ノ関')):(side===1?(isHana()?'北上':'一ノ関'):(isHana()?'盛岡':'北上')),735,134);
-   cx.fillStyle='#303f40';cx.font='bold 20px sans-serif';cx.textAlign='center';cx.fillText(String(side===1?stationProfile().track:otherTrack())+'番線',384,169);
+   let north=isIiyama()?['上越妙高','Joetsumyoko']:isHana()?['盛岡','Morioka']:['北上','Kitakami'],south=isIiyama()?['長野','Nagano']:isHana()?['北上','Kitakami']:['一ノ関','Ichinoseki'];
+   let northLeft=isIiyama()?(mizDown()===(side===1)):!(mizDown()===(side===1)),down=side===1?mizDown():!mizDown();
+   stationNameArt(cx,768,180,isIiyama()?'飯山':isHana()?'新花巻':'水沢江刺',isIiyama()?'いいやま':isHana()?'しんはなまき':'みずさわえさし',isIiyama()?'Iiyama':isHana()?'Shin-Hanamaki':'Mizusawaesashi',northLeft?north:south,northLeft?south:north,down===northLeft?'left':'right');
    let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
    for(let dz of (isIiyama()?[-55,0,126]:[-40,-12,44])){let z=mizFixedAnchor()+(mizDown()?-dz:dz),wallOffset=isIiyama()?((mizDown()?dualPivot()-z:z)>IY_WA&&(mizDown()?dualPivot()-z:z)<IY_WB?1.9:0):mizWallOffset(mizDown()?25-z:z),x=side===1?(isIiyama()?16.645:16.85)+wallOffset:15.4-(isIiyama()?16.645:16.85)-wallOffset,a=z-1.34*side,b=z+1.34*side,y0=3.465+PLATFORM_RISE,y1=4.06+PLATFORM_RISE,buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,y0,a,0,1,x,y0,b,1,1,x,y1,b,1,0,x,y0,a,0,1,x,y1,b,1,0,x,y1,a,0,0]),gl.STATIC_DRAW);list.push({buf,tex})}
   }
@@ -3746,10 +3767,11 @@ function ngLabelFaces(){
   let q=NG_TRACK[tr],x=q.c-q.s*1.48,tex=gl.createTexture(),faces=NG_BOARDS.flatMap(z=>[-1,1].map(s=>mizSignFace(x,4.57-PLATFORM_RISE,2.82,.92,z,s)));
   ngBoardFaces[tr]={tex,faces,key:''};
  }
- for(let c of [NG_CENTER,NG_OPP]){
-  let canvas=ngSignCanvas(512,180,(g,w,h)=>{g.fillStyle='#f2f5f0';g.fillRect(0,0,w,h);g.fillStyle='#202a2d';g.textAlign='center';g.font='bold 54px sans-serif';g.fillText('長 野',256,62);g.font='25px sans-serif';g.fillText('ながの　Nagano',256,94);g.fillStyle='#428b54';g.fillRect(0,108,w,38);g.fillStyle='#fff';g.font='22px sans-serif';g.fillText('飯山　　　　　　上田',256,135);g.fillStyle='#202a2d';g.font='20px sans-serif';g.fillText('Iiyama　　　　　Ueda',256,170)});
-  let tex=gl.createTexture();uploadMizTexture(tex,canvas);
-  for(let z of NG_SIGN_Z)for(let s of [-1,1])ngSigns.push({tex,buf:ngStationFace(c,4.25,2.45,.70,z,s)});
+ for(let c of [NG_CENTER,NG_OPP])for(let side of [-1,1]){
+  let tr=c===NG_CENTER?(side===-1?13:14):(side===-1?11:12),north=['飯山','Iiyama'],south=['上田','Ueda'];
+  let northLeft=side===1,down=tr===12||tr===11;
+  let canvas=ngSignCanvas(768,220,(g,w,h)=>stationNameArt(g,w,h,'長野','ながの','Nagano',northLeft?north:south,northLeft?south:north,tr===14?'both':down===northLeft?'left':'right'));
+  let tex=gl.createTexture();uploadMizTexture(tex,canvas);for(let z of NG_SIGN_Z)ngSigns.push({tex,buf:ngStationFace(c,4.25,2.45,.70,z,side)});
  }
 }
 function ngBoardTexture(tr,list){
@@ -4055,21 +4077,21 @@ function ngEmpty11(dep,now,approach=false){
  let r=Math.random(),dur=r<.25?0:r<.45?ri(8,12):r<.60?ri(13,17):r<.75?ri(18,22):30;
  return {track:11,n:12,service:{type:'回送',name:'回送',empty:true},dir:-1,dep,actual:now+46,approach:46,phase:approach?'approach':'stopped',stage:'hold',offset:approach?430:0,door:0,speed:0,people:[],sounds:{},signalAt:dep-40,paDur:dur,melodyStart:dep-5-dur,melodyEnd:dep-5,paStart:dep-5-dur+6};
 }
-function ng11BlockedUntil(n,now){
- let t=n.active[12],until=(n.last12Departure??-Infinity)+120;
- if(t){if(t.phase==='depart')until=Math.max(until,t.departAt+120);else if(t.phase==='approach'||t.phase==='stopped')return Infinity;}
+function ng11BlockedUntil(n,now,forced=false){
+ let t=n.active[12],until=forced?-Infinity:(n.last12Departure??-Infinity)+120;
+ if(t){if(t.phase==='depart'){if(!forced)until=Math.max(until,t.departAt+120);}else if(t.phase==='approach'||t.phase==='stopped')return Infinity;}
  if(n.forcePassAt!=null)return Infinity;
  return until;
 }
 function ng11SetDep(t,dep){t.dep=dep;t.signalAt=dep-40;t.melodyStart=dep-5-t.paDur;t.melodyEnd=dep-5;t.paStart=t.melodyStart+6;t.paStopped=false;}
-function ng11Window(n,now,dep){
- if(now<ng11BlockedUntil(n,now))return false;
+function ng11Window(n,now,dep,forced=false){
+ if(now<ng11BlockedUntil(n,now,forced))return false;
  let trains=[n.active[12],...n.queue.filter(t=>t.track===12)].filter(Boolean);
  return !trains.some(t=>t.phase==='waiting'&&t.actual-t.approach<=dep);
 }
 function ngForce11(){let n=sim.nag,t=n.active[11],now=sim.time,dep=Math.ceil((now+60)/60)*60;
- if(!t||t.phase!=='stopped'||t.dispatch11||!ng11Window(n,now,dep)){notice('11番線回送発車不可');return false;}
- ng11SetDep(t,dep);t.staffBegin=Math.min(now,dep-70);t.dispatch11=true;notice('11番線回送発車を設定しました');return true;
+ if(!t||t.phase!=='stopped'||t.dispatch11||!ng11Window(n,now,dep,true)){notice('11番線回送発車不可');return false;}
+ ng11SetDep(t,dep);t.staffBegin=Math.min(now,dep-70);t.forced11=true;t.dispatch11=true;notice('11番線回送発車を設定しました');return true;
 }
 function ngTick11(now){
  let n=sim.nag,t=n.active[11];
@@ -4080,7 +4102,7 @@ function ngTick11(now){
    let dep=Math.ceil(Math.max(t.dep,now+70)/60)*60;
    if(ng11Window(n,now,dep)){ng11SetDep(t,dep);t.dispatch11=true;}
   }
-  if(t.dispatch11&&!ng11Window(n,now,t.dep)){releaseSound(t.sounds.melody);delete t.sounds.melody;releaseSound(t.sounds.pa);delete t.sounds.pa;t.dispatch11=false;ng11SetDep(t,Math.ceil((now+70)/60)*60);}
+  if(t.dispatch11&&!ng11Window(n,now,t.dep,!!t.forced11)){releaseSound(t.sounds.melody);delete t.sounds.melody;releaseSound(t.sounds.pa);delete t.sounds.pa;t.dispatch11=false;t.forced11=false;ng11SetDep(t,Math.ceil((now+70)/60)*60);}
   if(t.dispatch11&&t.paDur>0&&now>=t.melodyStart&&now<t.melodyEnd&&!t.sounds.melody)ngAudio(t,'melody',NG_MELODY,true,.30);
   if(now>=t.melodyEnd&&t.sounds.melody&&!t.sounds.melody.paused)ngStop(t,'melody');
   if(t.dispatch11&&t.paDur&&now>=t.paStart&&now<t.dep&&soundEnabled&&!t.sounds.pa){let a=ngAudio(t,'pa',NG_PA11,false,.30);if(a)a.currentTime=Math.max(0,now-t.paStart)}
@@ -4388,7 +4410,7 @@ function ngRender(){
   draw(on?lampOn:lampOff,q.x+q.s*2.6,4.41,z-.19*(tr===12?-1:1),rot);
   draw(t?.signal?cueOn:cueOff,q.x+q.s*3.3,4.36,z-.16*(tr===12?-1:1),rot);
   if(t)ngDrawTrain(t,now);
-  if(t&&tr!==11)for(let p of t.people)ngDrawPerson(p,ngPPosition(p,t,now),now);
+  if(t&&tr!==11&&tr!==12)for(let p of t.people)ngDrawPerson(p,ngPPosition(p,t,now),now);
   if(t&&tr===13&&t.phase==='stopped')for(let g of t.guideLeaders||[]){
    let clock=t.boardClock;if(clock<g.start||clock>=g.end)continue;
    let p=g.people.find(p=>clock>=p.moveStart&&clock<p.reach);if(!p)continue;
@@ -4402,7 +4424,7 @@ function ngRender(){
     let f=now<leave?clamp((now-begin)/10,0,1):1-clamp((now-leave)/10,0,1);
     let a=q.c-q.s*1.68,b=q.x+q.s*3,z0=NG_ROOM+1.63;
     let k=clamp(f*3,0,1),j=clamp((f-1/3)*1.5,0,1),x=a+(b-a)*k,z=z0+(NG_STAND-z0)*j;
-    let moving=f<1,rot=moving?(k<1?Math.atan2(b-a,0):Math.atan2(0,NG_STAND-z0))+(now>=leave?Math.PI:0):Math.PI;
+    let moving=f<1,rot=moving?(k<1?Math.atan2(b-a,0):Math.atan2(0,NG_STAND-z0))+(now>=leave?Math.PI:0):(tr===12&&(t.phase==='waiting'||t.phase==='approach')?0:Math.PI);
     draw(nightStaffLantern()?(!moving&&t.signal?omLanternRaised:omLanternWalk[moving?Math.floor(now*5)%4:0]):(!moving&&t.signal?omStaffFlag:omStaffWalk[moving?Math.floor(now*5)%4:0]),x,NG_FLOOR,z,rot);
    }
   }
@@ -4423,7 +4445,7 @@ function render(){if(isNagano())return ngRender();let w=Math.floor(C.clientWidth
   let o=isUeda()?oppositeNow():null;draw(o&&now>=o.arr+3&&now<o.departAt+15?lampOn:lampOff,isUeda()?2.45:-7.15,4.28+PLATFORM_RISE,iz-(stationMode==='ichinoseki'?9.84:10.08),Math.PI);draw(o&&now>=o.cueStart&&now<o.cueEnd?cueOn:cueOff,isUeda()?1.82:-7.78,4.235+PLATFORM_RISE,iz-(stationMode==='ichinoseki'?9.84:10.059),Math.PI);
  }
  if(t){renderTrain(t,now);renderIchiPass(t,now);renderExtraPass(now);renderPeople(t,now)}else{let demo={n:carCount(),phase:'stopped',offset:0,door:0,crew:'middle',openAt:Infinity,service:{empty:false}};renderTrain(demo,0)}
- if(sim&&fanStation())drawFans();if(oppositeEnabled())renderOpposite(now);if(isOmiya())omUpRender(now);if(isDual())drawMizRoomGlass();if(isUeda()){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(makeUedaWorld().glass);gl.depthMask(true);gl.disable(gl.BLEND)}drawNightHeadlight(t);drawBoard(vp);if(isDual())drawMizSigns(vp);
+ if(sim&&fanStation())drawFans();if(oppositeEnabled())renderOpposite(now);if(isOmiya())omUpRender(now);if(isDual())drawMizRoomGlass();if(isUeda()){gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(makeUedaWorld().glass);gl.depthMask(true);gl.disable(gl.BLEND)}drawNightHeadlight(t);drawBoard(vp);if(isDual())drawMizSigns(vp);if(isOmiya())drawOmiyaNames(vp);
  if(flagPosition>.015&&running){gl.clear(gl.DEPTH_BUFFER_BIT);let e=[0,0,0];useScene(mul(proj,view(e,0,0)),e,1);draw(lanternScene()?lanternMesh:flagMesh,0,-(1-flagPosition)*1.1,0)}
 }
 let walkOrigin=null;
