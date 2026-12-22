@@ -3049,7 +3049,7 @@ function om16Crowd(){
  if(!om16CrowdMesh){
   om16CrowdMesh=[];
   for(let i=0;i<10;i++){
-   const m=new Mesh();
+   const m=new Mesh(),far=new Mesh();
    const slots=slotsFor(i,10),count=ri(20,40);
    for(let j=0;j<count;j++){
     const k=j%slots.length,idx=Math.floor(j/slots.length),row=idx%2,rank=Math.floor(idx/2);
@@ -3058,14 +3058,14 @@ function om16Crowd(){
     const columnX=30.25+OMIYA_COLUMN_A;
     if(omiyaColZ.some(c=>Math.abs(z-c)<.95)&&Math.abs(omiyaX(raw)-omiyaX(columnX))<.85)raw+=1.75;
     const x=omiyaX(raw)+omiyaCurve(z),y=1.125+PLATFORM_RISE;
-    const b=lodPpl[ri(0,lodPpl.length-1)].data;
+    const model=ri(0,lodPpl.length-1),b=lodPpl[model].data;crowdAppend(far,ultraCrowd()[model].data,x,y,z,0,-1);
     for(let q=0;q<b.length;q+=10)m.a.push(x-b[q+2],y+b[q+1],z+b[q],b[q+3],b[q+4],b[q+5],-b[q+8],b[q+7],b[q+6],b[q+9]);
-    if(Math.random()<.65){m.box(x+.12,y+.36,z+.30,.25,.56,.27,'#414b59',5);m.box(x+.12,y+.76,z+.30,.025,.28,.025,'#8d969b',5);m.box(x+.12,y+.90,z+.30,.035,.035,.16,'#33383b',5);}
+    if(Math.random()<.65){far.box(x+.12,y+.36,z+.30,.25,.56,.27,'#414b59',5);m.box(x+.12,y+.36,z+.30,.25,.56,.27,'#414b59',5);m.box(x+.12,y+.76,z+.30,.025,.28,.025,'#8d969b',5);m.box(x+.12,y+.90,z+.30,.035,.035,.16,'#33383b',5);}
    }
-   om16CrowdMesh.push(m.upload());
+   let mesh=m.upload();om16CrowdMesh.push({mesh,far:far.upload(),x:mesh.bounds.x,z:mesh.bounds.z});
   }
  }
- for(const mesh of om16CrowdMesh)draw(mesh);
+ for(const b of om16CrowdMesh)draw(crowdLOD(b));
 }
 function omUpRender(now){
  if(!isOmiya()||!sim)return;
@@ -4126,7 +4126,7 @@ function ngResume(){if(sim.nag.emptyBellOn)safePlay(sim.nag.emptyBell);if(soundE
 }
 function ngEnd(){
  if(sim.nag.emptyBell)releaseSound(sim.nag.emptyBell);
- for(let t of Object.values(sim.nag.active))if(t)releaseTrainSounds(t);for(let b of sim.nag.ambientBatches||[])releaseMesh(b.mesh);
+ for(let t of Object.values(sim.nag.active))if(t)releaseTrainSounds(t);for(let b of sim.nag.ambientBatches||[]){releaseMesh(b.mesh);releaseMesh(b.mid);releaseMesh(b.remote);releaseMesh(b.far);}
  running=paused=signal=bell=flag=false;keys.clear();sim=null;$('radio').style.display='none';$('hud').style.display='none';$('pause').style.display='none';$('ngTracks').style.display='none';$('menu').style.display='flex';if(document.pointerLockElement)document.exitPointerLock();
 }
 function ngDisplayTime(t){return t.track===14&&! ['arrival','alighting','cleanClosing'].includes(t.stage)?t.dep:t.arr}
@@ -4270,17 +4270,23 @@ function ngFarModels(){
  if(ngFarPeople)return ngFarPeople;
  return ngFarPeople=personColors.map((col,i)=>{let m=new Mesh();m.box(0,1.10,0,.34,.52,.23,col,7);m.ellipsoid(0,1.52,0,.105,.138,.106,skinColors[i%skinColors.length],0,7,5);m.ellipsoid(0,1.59,-.018,.110,.072,.11,'#303237',7,7,4);for(let side of [-1,1]){m.box(side*.087,.48,0,.13,.74,.14,'#3b4247',7);m.box(side*.087,.085,.04,.14,.12,.21,'#2b2e32',0);m.box(side*.21,1.08,0,.09,.43,.11,col,7)}return m.upload(true)});
 }
+let ultraCrowdModels=null;
+function ultraCrowd(){return ultraCrowdModels??=personColors.map((col,i)=>{let m=new Mesh();m.box(0,1.08,0,.42,.60,.25,col,7);m.box(0,1.52,0,.20,.25,.20,skinColors[i%skinColors.length],0);m.box(0,1.65,0,.21,.07,.21,'#303237',7);for(let k of [-1,1])m.box(k*.09,.44,0,.15,.83,.17,'#41484d',7);return m.upload(true)})}
+function crowdAppend(m,data,x,y,z,c,d){for(let j=0;j<data.length;j+=10)m.a.push(c*data[j]+d*data[j+2]+x,data[j+1]+y,-d*data[j]+c*data[j+2]+z,data[j+3],data[j+4],data[j+5],c*data[j+6]+d*data[j+8],data[j+7],-d*data[j+6]+c*data[j+8],data[j+9])}
+function crowdLOD(b){let dist=Math.hypot(b.x-eye[0],b.z-eye[2]);if(b.far)b.low= b.low?dist>96:dist>104;return b.low&&b.far?b.far:b.mesh}
 function ngBatchAmbient(n){
  let cells=new Map();n.nearAmbient=[];n.ambientBatches=[];
  const luggage=new Mesh();luggage.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);luggage.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);luggage.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let x of [.25,.47])luggage.box(x,.055,-.12,.065,.10,.08,'#24282b',0);
  for(let p of n.ambient){let q=[13,12,11].map(t=>NG_TRACK[t]).sort((a,b)=>Math.abs(a.c-p.x)-Math.abs(b.c-p.x))[0],c=Math.cos(p.rot),d=Math.sin(p.rot);p.luggage=p.skiGear==null&&Math.random()<.65&&!ngObstacle(p.x+.36*c-.12*d,p.z-.36*d-.12*c,q.c,.25);}
 
- for(let p of n.ambient){if(Math.abs(p.z-NG_STAND)<16){n.nearAmbient.push(p);continue}let key=Math.floor(p.x/4)+':'+Math.floor(p.z/9);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
+ for(let p of n.ambient){if(p.skiGear!=null){n.nearAmbient.push(p);continue}let key=Math.floor(p.x/4)+':'+Math.floor(p.z/9);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
  let models=ngFarModels();
  for(let rows of cells.values()){
-  let m=new Mesh(),x=0,z=0;
-  for(let p of rows){let c=Math.cos(p.rot),s=Math.sin(p.rot);x+=p.x;z+=p.z;for(let a of (p.luggage?[models[p.model].data,luggage.a]:[models[p.model].data]))for(let j=0;j<a.length;j+=10)m.a.push(c*a[j]+s*a[j+2]+p.x,a[j+1]+NG_FLOOR,-s*a[j]+c*a[j+2]+p.z,a[j+3],a[j+4],a[j+5],c*a[j+6]+s*a[j+8],a[j+7],-s*a[j+6]+c*a[j+8],a[j+9])}
-  n.ambientBatches.push({mesh:m.upload(),x:x/rows.length,z:z/rows.length})
+  let meshes=[new Mesh(),new Mesh(),new Mesh(),new Mesh()],x=0,z=0;
+  for(let p of rows){let c=Math.cos(p.rot),d=Math.sin(p.rot);x+=p.x;z+=p.z;let variants=[ppl[p.model][0],lodPpl[p.model],models[p.model],ultraCrowd()[p.model]];
+   for(let i=0;i<4;i++){crowdAppend(meshes[i],variants[i].data,p.x,NG_FLOOR,p.z,c,d);if(p.luggage)crowdAppend(meshes[i],luggage.a,p.x,NG_FLOOR,p.z,c,d)}
+  }
+  n.ambientBatches.push({mesh:meshes[0].upload(),mid:meshes[1].upload(),remote:meshes[2].upload(),far:meshes[3].upload(),x:x/rows.length,z:z/rows.length,near:rows.some(p=>Math.abs(p.z-NG_STAND)<16)})
  }
 }
 let ngSuitcase=null,ngSnow=null;
@@ -4371,7 +4377,7 @@ function ngRender(){
  }
  if(n?.forcePassAt){let d=now-n.forcePassAt;if(d>14)n.forcePassAt=null;else ngDrawTrain({track:12,phase:"approach",offset:-(d)*55,door:0,dir:-1},now)}
  if(!n){for(let tr of [11,14])ngDrawTrain({track:tr,phase:'stopped',service:{},dir:1,offset:0,door:0},now)}
- if(n){for(let p of n.nearAmbient)ngDrawPerson(p,ngPt(p.x,p.z,NG_FLOOR,p.rot),now);for(let b of n.ambientBatches)if(ngVisible(b.x,b.z,6))draw(b.mesh)}
+ if(n){for(let p of n.nearAmbient)ngDrawPerson(p,ngPt(p.x,p.z,NG_FLOOR,p.rot),now);for(let b of n.ambientBatches)if(ngVisible(b.x,b.z,8)){let d=Math.hypot(b.x-eye[0],b.z-eye[2]);draw(d<15&&b.near?b.mesh:d<32&&b.near?b.mid:(b.low=b.low?d>96:d>104)?b.far:b.remote)}}
  if(mode==='busy'&&n){if(!ngSnow){let m=new Mesh();for(let i=0;i<850;i++){let x=3.9+(i*71%853)/853*7.5,z=-170+(i*199%853)/853*315,y=1.0+(i*137%853)/853*10;if(z>-74&&z<-20)continue;m.ellipsoid(x,y,z,.035,.05,.035,'#f2f6fa',6,5,3);}ngSnow=m.upload();}draw(ngSnow,0,-(now*.7%2),0);}
  // Draw transparent panes after all opaque geometry, side-by-side boards afterwards.
  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);draw(ngGlass);gl.depthMask(true);gl.disable(gl.BLEND);
