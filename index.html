@@ -401,7 +401,7 @@ function drawMizRoomGlass(){if(!mizRoomGlass)return;gl.enable(gl.BLEND);gl.blend
 const localHour=()=>{const a=running&&sim?sim.time:($('startTime').value||'12:00').split(':').reduce((t,v)=>t*60+Number(v),0)*(($('startTime').value||'12:00').split(':').length===2?60:1);return ((a%86400)+86400)%86400/3600};
 const nightAmount=()=>{if(mode==='busy'||mode==='peak')return 0;if(!isMiz()&&!isNagano()&&stationMode!=='ichinoseki'&&mode!=='normal')return 0;let h=localHour();return h<7?1-smooth((h-5.5)/1.5):smooth((h-15.8)/2.2)};
 const nightScene=()=>nightAmount()>.50;
-const lanternScene=()=>(isMiz()||mode==='normal')&&(localHour()>=16.5||localHour()<6);
+const lanternScene=()=> (isMiz()&&mode==='school'&&mizDown()) || (mode==='normal'&&(localHour()>=16.5||localHour()<6));
 function updateTimeEquipment(){let name=lanternScene()?'カンテラ':'フライ旗';$('flagHint').textContent=$('flagMenuHint').textContent=name;let l=$('bellLamp');if(l){l.style.display=isHana()?'block':'none';l.classList.toggle('on',bell)}}
 let mizWorld=null,mizRoomGlass=null;const mizWorldCache={};
 // Iiyama: twelve-car side platforms. The central wider section follows the supplied plan.
@@ -1682,7 +1682,7 @@ function person(col,staff=false,raised=false,step=0,seed=0,school=false,extra=''
  m.ellipsoid(0,1.00,0,.19,.31,.125,col,7,12,9);m.ellipsoid(0,1.225,0,.22,.17,.13,col,7,12,8);
  m.cyl(0,1.37,0,.060,.13,skin,'y',10,.060,true,0);m.ellipsoid(0,1.51,0,.111,.145,.111,skin,0,14,10);if(!staff){let hc=['#302d2b','#443a32','#292c2d','#55433a','#202528','#655149'][seed%6];m.ellipsoid(0,1.585,-.018,.116,.092,.115,hc,0,14,8);m.ellipsoid(0,1.535,-.065,.115,.105,.060,hc,0,12,8);for(let j of [-1,1])m.ellipsoid(j*.097,1.535,-.013,.027,.076,.075,hc,0,10,6);if(seed%4===1){m.ellipsoid(0,1.46,-.082,.109,.15,.071,hc,0,12,8);m.ellipsoid(.055,1.59,.083,.069,.040,.027,hc,0,10,6)}else m.ellipsoid(-.038,1.606,.07,.081,.037,.057,hc,0,12,6);for(let j of [-1,1])m.ellipsoid(j*.041,1.53,.104,.012,.008,.009,'#34302e',0,7,4)}
  if(staff){m.cyl(0,1.65,0,.137,.075,'#253746','y',16,.14,true,7);m.ellipsoid(0,1.615,.052,.128,.018,.134,'#1c2934',5,12,5);m.box(0,1.27,.129,.051,.16,.009,'#e6e7df',0);m.box(.075,1.25,.128,.042,.021,.009,'#d8c48d',5)}
- for(let s of [-1,1]){let shoulder=[s*.195,1.25,0],elbow,hand;if(extra.startsWith('fan')&&s===1){elbow=[.23,1.59,.09];hand=[.19,1.82,.12]}else if(raised&&s=== ((extra.endsWith('omFlag')||extra.endsWith('Lantern'))?-1:1)){elbow=[s*.27,1.22,.015];hand=[s*.30,1.63,.035]}else{elbow=[s*.245,1.03,-s*stride*.67];hand=[s*.25,.82,-s*stride]};m.tube(shoulder,elbow,.072,.059,col,10,7);m.tube(elbow,hand,.059,.045,col,10,7);m.ellipsoid(...hand,.048,.072,.045,skin,0,9,6);if(extra.endsWith('Lantern')&&s===-1){let [x,y,z]=hand;m.box(x,y-.13,z,.14,.17,.10,'#82b5ae',5);m.box(x,y-.035,z,.045,.09,.045,'#82b5ae',5);m.cyl(x,y-.13,z+.06,.058,.025,'#a4b5b2','z',16,.058,true,5);m.cyl(x,y-.13,z+.08,.048,.015,'#ffffff','z',20,.048,true,6)}else if(extra.endsWith('omFlag')&&s===-1){let d=raised?1:-1;m.tube(hand,[hand[0],hand[1]+d*.43,hand[2]],.014,.014,'#79634e',10,5);m.box(hand[0],hand[1]+d*.25,hand[2],.075,.30,.065,'#c52b3b',7)}}
+ for(let s of [-1,1]){let shoulder=[s*.195,1.25,0],elbow,hand;if(extra.startsWith('fan')&&s===1){elbow=[.23,1.59,.09];hand=[.19,1.82,.12]}else if(raised&&s=== 1){elbow=[s*.27,1.22,.015];hand=[s*.30,1.63,.035]}else{elbow=[s*.245,1.03,-s*stride*.67];hand=[s*.25,.82,-s*stride]};m.tube(shoulder,elbow,.072,.059,col,10,7);m.tube(elbow,hand,.059,.045,col,10,7);m.ellipsoid(...hand,.048,.072,.045,skin,0,9,6);if(extra.endsWith('Lantern')&&s===1){let [x,y,z]=hand;m.box(x,y-.13,z,.14,.17,.10,'#82b5ae',5);m.box(x,y-.035,z,.045,.09,.045,'#82b5ae',5);m.cyl(x,y-.13,z+.06,.058,.025,'#a4b5b2','z',16,.058,true,5);m.cyl(x,y-.13,z+.08,.048,.015,'#ffffff','z',20,.048,true,6)}else if(extra.endsWith('omFlag')&&s===1){let d=raised?1:-1;m.tube(hand,[hand[0],hand[1]+d*.43,hand[2]],.014,.014,'#79634e',10,5);m.box(hand[0],hand[1]+d*.25,hand[2],.075,.30,.065,'#c52b3b',7)}}
  if(extra==='fanHand'){m.box(.19,1.90,.12,.055,.13,.045,'#343a3c',5);m.ellipsoid(.19,1.978,.12,.034,.035,.034,'#252b2b',7,10,8)}
  if(extra==='fanPole'){m.tube([.19,1.82,.12],[.19,2.15,.12],.018,.014,'#34383b',10,5);m.ellipsoid(.19,2.19,.12,.038,.052,.038,'#292e30',7,10,8)}
  if(['skis','board','bag'].includes(extra)){m.ellipsoid(0,1.04,0,.208,.34,.154,col,7,10,7);m.ellipsoid(0,1.62,-.015,.125,.106,.125,'#37414c',7,10,7);m.ellipsoid(0,1.36,0,.13,.066,.13,'#9eaaad',7,10,5);m.box(0,1.08,-.215,.30,.38,.24,'#424d53',7);if(extra==='skis'){for(let d of [-.065,.065]){m.beam([d,.40,-.32],[d+.18,2.16,-.32],.075,.032,'#f1b537',5);m.box(d+.10,1.18,-.34,.09,.14,.08,'#2c3338',5)}m.beam([.23,.36,-.25],[.41,1.79,-.25],.025,.025,'#c2c7c7',5)}else if(extra==='board'){m.beam([-.19,.48,-.32],[.26,1.98,-.32],.23,.055,'#5da3b7',5);m.box(.0,1.1,-.37,.15,.13,.08,'#252f39',5)}else{m.box(.31,.40,.04,.26,.60,.40,'#424e5f',7);m.tube([.31,.68,.04],[.25,.87,.0],.022,.022,'#bdc6c8',8,5)}}
@@ -1693,7 +1693,7 @@ function person(col,staff=false,raised=false,step=0,seed=0,school=false,extra=''
 function lodPerson(col,seed,school=false){let m=new Mesh();let skin=skinColors[seed%skinColors.length],hair=['#282a2c','#41352b','#312820'][seed%3];m.ellipsoid(0,1.08,0,.20,.30,.135,col,7,7,5);m.ellipsoid(0,1.52,0,.105,.14,.105,skin,0,8,5);m.ellipsoid(0,1.598,-.02,.109,.08,.105,hair,0,8,4);for(let s of [-1,1]){m.tube([s*.085,.86,0],[s*.085,.13,0],.075,.055,'#41484d',5,7);m.box(s*.085,.08,.04,.125,.10,.23,'#292f31',0);m.tube([s*.19,1.22,0],[s*.245,.86,0],.06,.042,col,5,7)}if(school){m.box(0,1.04,-.16,.27,.32,.18,'#373d46',7);m.tri([-.06,1.34,.13],[.06,1.34,.13],[0,1.21,.14],'#d9dcd9',7);m.box(0,1.23,.141,.024,.16,.012,'#87414b',7)}return m.upload(true)}
 const lodPpl=personColors.map(lodPerson);
 const ppl=personColors.map((c,i)=>[0,Math.PI/2,Math.PI,Math.PI*1.5].map(p=>person(c,false,false,p,i))),staff=person('#263e51',true,false,0,0),staffHand=person('#263e51',true,true,0,0);
-const fanHand=person('#53626a',false,false,0,2,false,'fanHand'),fanPole=person('#77776e',false,false,0,3,false,'fanPole'),deputyStaff=[0,Math.PI/2,Math.PI,Math.PI*1.5].map(p=>person('#263e51',true,false,p,0,false,'deputy'));
+const fanHand=person('#53626a',false,false,0,2,false,'fanHand'),fanPole=person('#77776e',false,false,0,3,false,'fanPole'),deputyStaff=[0,Math.PI/2,Math.PI,Math.PI*1.5].map(p=>person('#263e51',true,false,p,0,false,'deputy-omFlag'));
 const schoolColors=['#273546','#262b32'],schoolPpl=schoolColors.map(c=>[0,1,2,3].map(i=>[0,Math.PI/2,Math.PI,Math.PI*1.5].map(p=>person(c,false,false,p,i,true)))),schoolLod=schoolColors.map(c=>[0,1,2,3].map(i=>lodPerson(c,i,true)));
 // Folded red flag in player-held first person position, constructed in camera coordinates.
 function flagModel(){let m=new Mesh(),sleeve='#23374c',glove='#e1e0d4';
@@ -2908,8 +2908,9 @@ function oppStaffPosition(o,now){
  if(now<o.standAt){p=path;t=times}else{p=[...path].reverse();t=[leave,leave+1.45,leave+3,leave+9,leave+14]}
  let j=0;while(j<t.length-2&&now>t[j+1])j++;let a=p[j],b=p[j+1],f=clamp((now-t[j])/(t[j+1]-t[j]),0,1);return{x:a[0]+(b[0]-a[0])*f,z:a[1]+(b[1]-a[1])*f,rot:Math.atan2(b[0]-a[0],b[1]-a[1]),moving:true}
 }
-const nightStaffLantern=()=>localHour()>=16.5||localHour()<6;
+const nightStaffLantern=()=>lanternScene();
 const deputyLanternWalk=[0,Math.PI/2,Math.PI,Math.PI*1.5].map(p=>person('#263e51',true,false,p,0,false,'deputy-Lantern'));
+const deputyFlagRaised=person('#263e51',true,true,0,0,false,'deputy-omFlag');
 const deputyLanternRaised=person('#263e51',true,true,0,0,false,'deputy-Lantern');
 function renderOpposite(now){
  const o=oppositeNow();if(!o)return;
@@ -2917,7 +2918,7 @@ function renderOpposite(now){
  try{
   renderTrain(o,now);
   for(let p of o.passengers){if(now>=p.start+p.duration)continue;if(p.a&&now<p.start)continue;let f=clamp((now-p.start)/p.duration,0,1);draw(ppl[p.model][f>0?Math.floor(now*5)%4:0],p.a?11.86+2.50*f:14.36-2.50*f,1.125+PLATFORM_RISE,p.z,p.a?Math.PI/2:-Math.PI/2)}
-  let q=oppStaffPosition(o,now);if(q)draw(nightStaffLantern()?(!q.moving&&now>=o.cueStart&&now<o.cueEnd?deputyLanternRaised:deputyLanternWalk[q.moving?Math.floor(now*5)%4:0]):deputyStaff[q.moving?Math.floor(now*5)%4:0],q.x,1.125+PLATFORM_RISE,q.z,q.rot)
+  let q=oppStaffPosition(o,now);if(q)draw(nightStaffLantern()?(!q.moving&&now>=o.cueStart&&now<o.cueEnd?deputyLanternRaised:deputyLanternWalk[q.moving?Math.floor(now*5)%4:0]):(!q.moving&&now>=o.cueStart&&now<o.cueEnd?deputyFlagRaised:deputyStaff[q.moving?Math.floor(now*5)%4:0]),q.x,1.125+PLATFORM_RISE,q.z,q.rot)
  }finally{drawingOpposite=false}
 }
 
@@ -2986,13 +2987,13 @@ function omUpPeopleRender(o,now){
 }
 function omUpSchedule(now){
  if(!sim||!isOmiya())return;
- if(!sim.omUp){sim.omUp=[];let r=Math.random();sim.omBellPattern=r<.6?[40,10]:r<.9?[35,10]:[35,5];sim.omUpNext=Math.ceil((now+110)/60)*60;}
+ if(!sim.omUp){sim.omUp=[];let r=Math.random();sim.omBellPattern=r<.6?[40,10]:r<.9?[35,10]:[35,5];sim.omUpNext=Math.ceil((now+110)/60)*60;sim.omUpTohokuNext=Math.random()<.5;}
  if(mode==='peak'){
   if(sim.om16Next==null){sim.om16Next=Math.ceil((now+170)/60)*60;sim.om16Numbers={hay:1,sen:121,mor:51,nas:261};}
   while(sim.om16Next<now+4500){om16Add(sim.om16Next);sim.om16Next+=360;}
  }
  while(sim.omUpNext<now+4200){
-  const arr=sim.omUpNext;sim.omUpNext+=600;
+  const arr=sim.omUpNext;sim.omUpNext+=ri(4,8)*60;
   omUpAdd(arr);
  }
  sim.omUp.sort((a,b)=>a.arr-b.arr);
@@ -3024,7 +3025,8 @@ function om16Add(arr){
  om16People(o);sim.omUp.push(o);
 }
 function omUpAdd(arr,forced=false){
-  const r=Math.random(),line=r<.3?0:r<.6?1:2;
+  const line=sim.omUpTohokuNext?2:(Math.random()<.5?0:1);
+  sim.omUpTohokuNext=!sim.omUpTohokuNext;
   const change=forced||Math.random()<.2;
   const type=pick(line===0?['とき','たにがわ']:line===1?['はくたか','あさま','かがやき']:['はやぶさ','やまびこ','なすの']);
   const track=change?15:['はやぶさ','やまびこ','なすの'].includes(type)?14:13;
@@ -3045,8 +3047,9 @@ let om16CrowdMesh=null;
 function om16Crowd(){
  if(mode!=='peak')return;
  if(!om16CrowdMesh){
-  const m=new Mesh();
+  om16CrowdMesh=[];
   for(let i=0;i<10;i++){
+   const m=new Mesh();
    const slots=slotsFor(i,10),count=ri(20,40);
    for(let j=0;j<count;j++){
     const k=j%slots.length,idx=Math.floor(j/slots.length),row=idx%2,rank=Math.floor(idx/2);
@@ -3059,10 +3062,10 @@ function om16Crowd(){
     for(let q=0;q<b.length;q+=10)m.a.push(x-b[q+2],y+b[q+1],z+b[q],b[q+3],b[q+4],b[q+5],-b[q+8],b[q+7],b[q+6],b[q+9]);
     if(Math.random()<.65){m.box(x+.12,y+.36,z+.30,.25,.56,.27,'#414b59',5);m.box(x+.12,y+.76,z+.30,.025,.28,.025,'#8d969b',5);m.box(x+.12,y+.90,z+.30,.035,.035,.16,'#33383b',5);}
    }
+   om16CrowdMesh.push(m.upload());
   }
-  om16CrowdMesh=m.upload();
  }
- draw(om16CrowdMesh);
+ for(const mesh of om16CrowdMesh)draw(mesh);
 }
 function omUpRender(now){
  if(!isOmiya()||!sim)return;
@@ -3504,7 +3507,7 @@ function renderPeople(t,now){
   if(isDual()?(z<mizLimits()[0]-3||z>mizLimits()[1]+3):Math.abs(z)>(isOmiya()?243:isUeda()?166:stationMode==='ichinoseki'?250:143))continue;
   let dx=x-eye[0],dz=z-eye[2],dist=Math.hypot(dx,dz),d=dx*fwd[0]+dz*fwd[1],side=dx*right[0]+dz*right[1];if(d<-.8||Math.abs(side)>Math.max(3,d*1.9)+1)continue;
   let runner=!futureSet.has(p)&&p.kind==='transfer'&&!p.hold&&t.flowTime>=p.leaveAt+p.across1&&t.flowTime<p.laneAt;
-  let phase=moving?Math.floor(now*(runner?8.4:4.6)+p.i)%4:0;let model=p.skiGear!=null&&dist<22?getIiyamaGear(p,phase):p.schoolStudent?(dist<13?schoolPpl[p.schoolUniform][p.schoolModel][phase]:schoolLod[p.schoolUniform][p.schoolModel]):dist<13?ppl[p.model][phase]:lodPpl[p.model];draw(model,x,py+PLATFORM_RISE+(moving?Math.sin(now*(runner?12:7)+p.i)*(runner?.026:.012):0),z,rot);if(p.luggage&&p.skiGear==null&&dist<40)drawSuitcase(x,py+PLATFORM_RISE,z,rot)
+  let phase=moving?Math.floor(now*(runner?8.4:4.6)+p.i)%4:0;let model=p.skiGear!=null&&dist<22?getIiyamaGear(p,phase):p.schoolStudent?(dist<13?schoolPpl[p.schoolUniform][p.schoolModel][phase]:schoolLod[p.schoolUniform][p.schoolModel]):dist<13?ppl[p.model][phase]:lodPpl[p.model];draw(model,x,py+PLATFORM_RISE+(moving?Math.sin(now*(runner?12:7)+p.i)*(runner?.026:.012):0),z,rot);if(p.luggage&&p.skiGear==null&&(p.role==='linger'||dist<40))drawSuitcase(x,py+PLATFORM_RISE,z,rot)
  }
  for(let g of schoolStaffPositions(t))draw(staff,isUeda()?uedaX(g.x):g.x,1.125+PLATFORM_RISE,g.z,g.rot);
  drawAmbientCrowd(sim?.ambientCrowd,fwd,right);
@@ -4211,13 +4214,15 @@ function ngPPosition(p,t,now){
 }
 function ngMakeAmbient(n){
  const count=mode==='peak'?975:mode==='busy'?645:100;
+ const grid=new Map(),key=(x,z)=>Math.floor(x/.5)+':'+Math.floor(z/.5);
+ function crowded(x,z){let a=Math.floor(x/.5),b=Math.floor(z/.5);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(let p of grid.get((a+i)+':'+(b+j))||[])if(Math.hypot(p.x-x,p.z-z)<.48)return true;return false;}
  for(let tr of [13,12,11]){
   let q=NG_TRACK[tr],num=tr===13?count:Math.round((mode==='peak'?650:mode==='busy'?430:100)*.045);
   for(let i=0;i<num;i++)for(let attempt=0;attempt<12;attempt++){
    let z=rand(NG_LO+5,NG_HI-5),x=tr===13?rand(NG_CENTER-2.65,mode==='normal'?NG_CENTER-.25:NG_CENTER+1.65):q.x+q.s*rand(3.6,6.0);
    if((tr===11||tr===12)&&z>NG_STAND-1&&z<NG_ROOM+3)continue;
-   if(ngObstacle(x,z,q.c,.18)||Math.hypot(x-(NG_TRACK[13].x+3.25),z-NG_STAND)<2.2||n.ambient.some(p=>Math.hypot(p.x-x,p.z-z)<.48))continue;
-   n.ambient.push({x,z,rot:rand(-Math.PI,Math.PI),model:ri(0,ppl.length-1),role:'linger',skiGear:tr===13&&mode==='busy'&&Math.random()<.04?ri(0,1):null});break;
+   if(ngObstacle(x,z,q.c,.18)||Math.hypot(x-(NG_TRACK[13].x+3.25),z-NG_STAND)<2.2||crowded(x,z))continue;
+   n.ambient.push({x,z,rot:rand(-Math.PI,Math.PI),model:ri(0,ppl.length-1),role:'linger',skiGear:tr===13&&mode==='busy'&&Math.random()<.04?ri(0,1):null});let k=key(x,z);if(!grid.has(k))grid.set(k,[]);grid.get(k).push({x,z});break;
   }
  }
 }
@@ -4260,11 +4265,14 @@ function ngFarModels(){
 }
 function ngBatchAmbient(n){
  let cells=new Map();n.nearAmbient=[];n.ambientBatches=[];
+ const luggage=new Mesh();luggage.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);luggage.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);luggage.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let x of [.25,.47])luggage.box(x,.055,-.12,.065,.10,.08,'#24282b',0);
+ for(let p of n.ambient){let q=[13,12,11].map(t=>NG_TRACK[t]).sort((a,b)=>Math.abs(a.c-p.x)-Math.abs(b.c-p.x))[0],c=Math.cos(p.rot),d=Math.sin(p.rot);p.luggage=p.skiGear==null&&Math.random()<.65&&!ngObstacle(p.x+.36*c-.12*d,p.z-.36*d-.12*c,q.c,.25);}
+
  for(let p of n.ambient){if(Math.abs(p.z-NG_STAND)<16){n.nearAmbient.push(p);continue}let key=Math.floor(p.x/4)+':'+Math.floor(p.z/9);if(!cells.has(key))cells.set(key,[]);cells.get(key).push(p)}
  let models=ngFarModels();
  for(let rows of cells.values()){
   let m=new Mesh(),x=0,z=0;
-  for(let p of rows){let a=models[p.model].data,c=Math.cos(p.rot),s=Math.sin(p.rot);x+=p.x;z+=p.z;for(let j=0;j<a.length;j+=10)m.a.push(c*a[j]+s*a[j+2]+p.x,a[j+1]+NG_FLOOR,-s*a[j]+c*a[j+2]+p.z,a[j+3],a[j+4],a[j+5],c*a[j+6]+s*a[j+8],a[j+7],-s*a[j+6]+c*a[j+8],a[j+9])}
+  for(let p of rows){let c=Math.cos(p.rot),s=Math.sin(p.rot);x+=p.x;z+=p.z;for(let a of (p.luggage?[models[p.model].data,luggage.a]:[models[p.model].data]))for(let j=0;j<a.length;j+=10)m.a.push(c*a[j]+s*a[j+2]+p.x,a[j+1]+NG_FLOOR,-s*a[j]+c*a[j+2]+p.z,a[j+3],a[j+4],a[j+5],c*a[j+6]+s*a[j+8],a[j+7],-s*a[j+6]+c*a[j+8],a[j+9])}
   n.ambientBatches.push({mesh:m.upload(),x:x/rows.length,z:z/rows.length})
  }
 }
@@ -4275,7 +4283,7 @@ function ngDrawPerson(p,pt,now,clean=false){
  let dist=Math.hypot(pt.x-eye[0],pt.z-eye[2]),phase=pt.moving?Math.floor(now*5+(p.i||0))%4:0;
  let model=clean?(ngCleaners??=(Array.from({length:4},(_,i)=>ngCleanerModel(i*Math.PI/2))))[phase]:p.skiGear!=null&&dist<32?getIiyamaGear(p,phase):dist<15?ppl[p.model][phase]:dist<32?lodPpl[p.model]:ngFarModels()[p.model];
  draw(model,pt.x,pt.y+(pt.moving?Math.sin(now*7+(p.i||0))*.012:0),pt.z,pt.rot);
- if(!clean&&p.luggage&&p.skiGear==null&&dist<40)drawSuitcase(pt.x,pt.y,pt.z,pt.rot);
+ if(!clean&&p.luggage&&p.skiGear==null&&(p.role==='linger'||dist<40))drawSuitcase(pt.x,pt.y,pt.z,pt.rot);
 }
 let ngReverseEnds;
 function ngDrawTrain(t,now){
