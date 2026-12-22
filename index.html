@@ -507,7 +507,7 @@ function makeIiyamaWorld(){
   for(let j=0;j<9;j++){let zz=a+.46+j*.64;for(let k=0;k<4;k++)B(X(16.93+k*.11),1.66,zz,.10,.058,.58,'#a57a55',5);for(let k=0;k<5;k++)B(X(17.30+k*.014),1.77+k*.07,zz,.065,.06,.58,'#a57a55',5);B(X(17.14),1.40,zz,.09,.48,.09,dark,5)}
   // Small ancillary enclosures only; no interactive features.
   for(let z of [-91,20]){B(X(18.45),2.36,z,1.72,2.46,3.2,'#c8d0d1',2);B(X(17.54),2.38,z,.08,1.7,2.48,'#94aeb2',4)}
-  for(let z of [-125,-70,56]){let x=16.74+(z>IY_WA&&z<IY_WB?1.9:0);B(X(x),3.76,z,.16,.66,2.80,'#384348',5);B(X(x+.20),3.76,z,.29,.16,.10,steel,5)}
+  for(let q of dualNameMounts())B(X(q.x-.035),q.y,q.z,.07,.66,2.80,'#384348',5);
   for(let z of [-124,54,98]){B(X(16.75),1.59,z,.5,.12,2.3,'#a67e55',5);B(X(16.96),1.83,z,.12,.50,2.3,'#8d735b',5);for(let d of [-.85,.85])B(X(16.75),1.38,z+d,.12,.40,.12,dark,5)}
   // Board frames and separate platform number signs, centred at the two supplied locations.
   for(let z of [-87,13])for(let [x,w,h] of [[MIZ_BOARD_X,MIZ_BOARD_W,MIZ_BOARD_H],[MIZ_TRACK_X,MIZ_TRACK_W,MIZ_TRACK_H]]){
@@ -589,6 +589,15 @@ function getIiyamaGear(p,phase){
 
 const MIZ_WIDE_A=mizCanonicalZ(116),MIZ_WIDE_B=mizCanonicalZ(201),MIZ_WIDE=1.65;
 const mizWallOffset=z=>z>MIZ_WIDE_A&&z<MIZ_WIDE_B?MIZ_WIDE:0;
+// Wall-mounted name signs: choose the nearest complete bay between columns.
+function dualNameMounts(){
+ const iy=isIiyama(), edges=iy?[IY_LO,IY_WA,IY_WB,IY_HI]:[MIZ_CANONICAL_LIMITS[0],MIZ_WIDE_A,MIZ_WIDE_B,mizCanonicalZ(300),MIZ_CANONICAL_LIMITS[1]], bays=[];
+ for(let i=0;i<edges.length-1;i++)for(let col=edges[i]+(iy?2:3);col+7.5<edges[i+1];col+=7.5)bays.push(col+3.75);
+ return (iy?[-125,-70,56]:[-40,-12,44].map(d=>mizCanonicalZ(132)+d)).map(target=>{
+  let z=bays.reduce((a,b)=>Math.abs(b-target)<Math.abs(a-target)?b:a),wide=iy?(z>IY_WA&&z<IY_WB?1.9:0):mizWallOffset(z);
+  return {z,x:(iy?17.50-.11:17.69-.12)+wide,y:iy?4.77:3.67};
+ });
+}
 function makeMizWorld(){
  if(isIiyama())return makeIiyamaWorld();
  let key=isHana()?'hana':'miz';if(mizWorldCache[key]){({world:mizWorld,glass:mizRoomGlass}=mizWorldCache[key]);return mizWorld}
@@ -777,9 +786,7 @@ function makeMizWorld(){
   B(X(13.58),MIZ_CUE_Y,sig,.40,.42,.28,'#41484a',5);
   B(X(13.58),MIZ_CUE_Y+.225,sig-.115*turn,.43,.06,.20,'#303738',5);
   // Track number and station sign (geometry plus text face created below).
-  for(let dz of [-40,-12,44]){
-   let z=mizCanonicalZ(132)+dz;B(X(16.96+mizWallOffset(z)),3.76,z,.13,.64,2.8,'#e0e3da',6);B(X(16.87+mizWallOffset(z)),3.68,z,.08,.095,2.68,'#6ba55d',6)
-  }
+  for(let q of dualNameMounts())B(X(q.x-.035),q.y,q.z,.07,.64,2.8,'#e0e3da',6);
   for(let z of MIZ_BOARD_DISTANCES.map(mizCanonicalZ)){
   B(X(15.65+mizWallOffset(z)/2),5.02,z,4.25+mizWallOffset(z),.20,.22,steel,5);
   for(let [x,w,h] of [[MIZ_BOARD_X,MIZ_BOARD_W,MIZ_BOARD_H],[MIZ_TRACK_X,MIZ_TRACK_W,MIZ_TRACK_H]]){
@@ -1294,7 +1301,7 @@ function drawMizSigns(vp){
    let northLeft=isIiyama()?(mizDown()===(side===1)):!(mizDown()===(side===1)),down=side===1?mizDown():!mizDown();
    stationNameArt(cx,768,180,isIiyama()?'飯山':isHana()?'新花巻':'水沢江刺',isIiyama()?'いいやま':isHana()?'しんはなまき':'みずさわえさし',isIiyama()?'Iiyama':isHana()?'Shin-Hanamaki':'Mizusawaesashi',northLeft?north:south,northLeft?south:north,down===northLeft?'left':'right');
    let tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,tex);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,canvas);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
-   for(let dz of (isIiyama()?[-55,0,126]:[-40,-12,44])){let z=mizFixedAnchor()+(mizDown()?-dz:dz),wallOffset=isIiyama()?((mizDown()?dualPivot()-z:z)>IY_WA&&(mizDown()?dualPivot()-z:z)<IY_WB?1.9:0):mizWallOffset(mizDown()?25-z:z),x=side===1?(isIiyama()?16.645:16.85)+wallOffset:15.4-(isIiyama()?16.645:16.85)-wallOffset,a=z-1.34*side,b=z+1.34*side,y0=3.465+PLATFORM_RISE,y1=4.06+PLATFORM_RISE,buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,y0,a,0,1,x,y0,b,1,1,x,y1,b,1,0,x,y0,a,0,1,x,y1,b,1,0,x,y1,a,0,0]),gl.STATIC_DRAW);list.push({buf,tex})}
+   for(let q of dualNameMounts()){let z=mizDown()?dualPivot()-q.z:q.z,x=side===1?q.x-.073:15.4-q.x+.073,a=z-1.34*side,b=z+1.34*side,y0=q.y-.2975+PLATFORM_RISE,y1=q.y+.2975+PLATFORM_RISE,buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([x,y0,a,0,1,x,y0,b,1,1,x,y1,b,1,0,x,y0,a,0,1,x,y1,b,1,0,x,y1,a,0,0]),gl.STATIC_DRAW);list.push({buf,tex})}
   }
   // Small waiting-room signs mounted on the glazed side and entrance door.
   {
@@ -3774,7 +3781,7 @@ function ngLabelFaces(){
  }
  for(let c of [NG_CENTER,NG_OPP])for(let side of [-1,1]){
   let tr=c===NG_CENTER?(side===-1?13:14):(side===-1?11:12),north=['飯山','Iiyama'],south=['上田','Ueda'];
-  let northLeft=side===1,down=tr===12||tr===11;
+  let northLeft=side===-1,down=tr===12||tr===11;
   let canvas=ngSignCanvas(768,220,(g,w,h)=>stationNameArt(g,w,h,'長野','ながの','Nagano',northLeft?north:south,northLeft?south:north,tr===14?'both':down===northLeft?'left':'right'));
   let tex=gl.createTexture();uploadMizTexture(tex,canvas);for(let z of NG_SIGN_Z)ngSigns.push({tex,buf:ngStationFace(c,4.25,2.45,.70,z,side)});
  }
