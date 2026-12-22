@@ -4055,9 +4055,10 @@ function ngGuide(t){
  if(t.guideStage===1&&(t.guideMax<7||t.boardClock<t.guideReadyAt))return false;
  let stage=t.guideStage,limit=stage===0?5:7;
  if(stage===0){
-  // Freeze all remaining free-seat boarding and merge unfinished self-transfers.
-  for(const p of t.people){
-   if(!((p.kind==='board'&&p.d.car<=t.service.freeCount)||p.kind==='selfTransfer')||p.end<=t.boardClock)continue;
+  // Only the 120th and later regular car-2 passengers are eligible.
+  const eligible=new Set(t.people.filter(p=>p.kind==='board'&&p.d.car===2).sort((a,b)=>a.end-b.end).slice(119));
+  for(const p of eligible){
+   if(p.end<=t.boardClock)continue;
    const pos=ngPPosition(p,t,sim.time);
    if(pos){p.queueX=pos.x;p.queueZ=pos.z;}
    p.kind='overflow';p.at=p.end=Infinity;
@@ -4068,7 +4069,8 @@ function ngGuide(t){
  }
  let people=t.people.filter(p=>p.kind==='overflow');
  if(!people.length)return false;
- let move=stage===0&&t.guideMax===7?people.slice(0,Math.ceil(people.length*.68)):people;
+ if(stage===0)t.guideMax=people.length>70?7:5;
+ let move=people.slice(0,70);
  let target=ngDoors.filter(d=>d.car>=limit-1&&d.car<=limit),totals=new Map(),maxEnd=0;
  move.forEach((p,i)=>{
   let d=target[i%target.length],j=totals.get(d)||0;totals.set(d,j+1);
@@ -4078,7 +4080,7 @@ function ngGuide(t){
   maxEnd=Math.max(maxEnd,p.end)
  });
  t.guideLeaders??=[];t.guideLeaders.push({people:move,start:t.boardClock,end:maxEnd});t.guideStage++;t.guideFinalAt=maxEnd;let ordered=move.map(p=>p.end).sort((a,b)=>a-b);t.guideReadyAt=ordered[Math.ceil(ordered.length*.60)-1];t.boardFinish=Math.max(t.boardFinish,maxEnd);
- if(stage===0&&t.guideMax===5){for(let p of t.people.filter(p=>p.kind==='overflow'))p.kind='leftover'}
+
  notice('業務放送　'+limit+'号車まで指定席誘導をお願いします。');return true
 }
 function ngSpawnConnection(t,now){
