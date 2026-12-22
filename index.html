@@ -224,7 +224,7 @@ class Mesh {
  // rounded rectangle on a vertical side plane, using a triangle fan
  panel(x,y,z,w,h,r,col,mat=0){let pts=[];for(let k=0;k<4;k++){let a0=k*Math.PI/2;let cz=z+Math.cos(a0+Math.PI/4)*(w/2-r)*Math.SQRT2,cy=y+Math.sin(a0+Math.PI/4)*(h/2-r)*Math.SQRT2;for(let j=0;j<=5;j++){let a=a0+j*Math.PI/10;pts.push([x,cy+Math.sin(a)*r,cz+Math.cos(a)*r])}}
  for(let i=0;i<pts.length;i++)this.tri([x,y,z],pts[i],pts[(i+1)%pts.length],col,mat)}
- upload(keep=false){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);let count=this.a.length/10,data=new Float32Array(this.a);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);this.a=[];return keep?{b,count,data}:{b,count}}
+ upload(keep=false){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);let count=this.a.length/10,data=new Float32Array(this.a);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);let lo=[Infinity,Infinity,Infinity],hi=[-Infinity,-Infinity,-Infinity];for(let i=0;i<data.length;i+=10)for(let j=0;j<3;j++){let v=data[i+j];if(v<lo[j])lo[j]=v;if(v>hi[j])hi[j]=v}let bounds=count?{x:(lo[0]+hi[0])/2,y:(lo[1]+hi[1])/2,z:(lo[2]+hi[2])/2,r:Math.hypot(hi[0]-lo[0],hi[1]-lo[1],hi[2]-lo[2])/2}:null;this.a=[];return keep?{b,count,data,bounds}:{b,count,bounds}}
 }
 // The platform surface is aligned with the unchanged train door sill.
 const PLATFORM_RISE=.16;
@@ -239,12 +239,18 @@ function tactileStrip(m,x,y,z,width,length,inside,tile=.30){
  }
 }
 function raiseVertices(mesh,start=0){for(let i=start+1;i<mesh.a.length;i+=10)mesh.a[i]+=PLATFORM_RISE}
-function useScene(vp,eye,overlay=0){gl.useProgram(program);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.enableVertexAttribArray(loc[k]);gl.uniformMatrix4fv(loc.vp,false,vp);gl.uniform3fv(loc.eye,eye);gl.uniform1f(loc.overlay,overlay);gl.uniform1f(loc.railDirection,stationMode==='omiya'&&overlay===0?-1:1);gl.uniform1f(loc.covered,stationMode==='omiya'?2:stationMode==='ichinoseki'||isDual()?1:0);gl.uniform1f(loc.night,nightAmount());gl.uniform1f(loc.ichiLight,stationMode==='ichinoseki'?1:0);
+let scenePlanes=[],sceneRail=1;
+function setSceneFrustum(vp,overlay){sceneRail=stationMode==='omiya'&&overlay===0?-1:1;scenePlanes=[];for(let axis=0;axis<3;axis++)for(let sign of [-1,1]){let a=vp[3]+sign*vp[axis],b=vp[7]+sign*vp[4+axis],c=vp[11]+sign*vp[8+axis],d=vp[15]+sign*vp[12+axis],n=Math.hypot(a,b,c);if(n>0)scenePlanes.push([a/n,b/n,c/n,d/n])}}
+function meshOutside(m,x,y,z,r){let q=m.bounds;if(!q)return false;let c=Math.cos(r),s=Math.sin(r),cx=c*q.x+s*q.z+x,cy=q.y+y,cz=(-s*q.x+c*q.z+z)*sceneRail;for(let p of scenePlanes)if(p[0]*cx+p[1]*cy+p[2]*cz+p[3]<-q.r-.05)return true;return false}
+function useScene(vp,eye,overlay=0){setSceneFrustum(vp,overlay);gl.useProgram(program);for(let k of ['pos','col','normal','mat'])if(loc[k]>=0)gl.enableVertexAttribArray(loc[k]);gl.uniformMatrix4fv(loc.vp,false,vp);gl.uniform3fv(loc.eye,eye);gl.uniform1f(loc.overlay,overlay);gl.uniform1f(loc.railDirection,stationMode==='omiya'&&overlay===0?-1:1);gl.uniform1f(loc.covered,stationMode==='omiya'?2:stationMode==='ichinoseki'||isDual()?1:0);gl.uniform1f(loc.night,nightAmount());gl.uniform1f(loc.ichiLight,stationMode==='ichinoseki'?1:0);
  let h=overlay===0?nightHeadlightInfo(sim?.train):null;
  gl.uniform3fv(loc.headlightCenter,h?h.center:[0,0,0]);gl.uniform1f(loc.headlightOn,h?1:0);gl.uniform1f(loc.headlightStrength,h?h.strength:0)
 }
 let drawingOpposite=false,drawTrackShift=0;
-function draw(m,x=0,y=0,z=0,r=0){if(!m)return;x+=drawTrackShift;if(drawingOpposite){x=(stationMode==='ichinoseki'?5.8:15.4)-x;z=dualPivot()-z;r+=Math.PI;}gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(loc.col,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(loc.normal,3,gl.FLOAT,false,40,24);gl.vertexAttribPointer(loc.mat,1,gl.FLOAT,false,40,36);gl.uniform3f(loc.shift,x,y,z);gl.uniform1f(loc.rot,r);gl.drawArrays(gl.TRIANGLES,0,m.count)}
+const meshVAO=gl.getExtension("OES_vertex_array_object");
+const meshLayouts=new WeakMap();
+function releaseMesh(m){if(!m)return;let v=meshLayouts.get(m);if(v&&meshVAO)meshVAO.deleteVertexArrayOES(v);meshLayouts.delete(m);gl.deleteBuffer(m.b)}
+function draw(m,x=0,y=0,z=0,r=0){if(!m)return;x+=drawTrackShift;if(drawingOpposite){x=(stationMode==='ichinoseki'?5.8:15.4)-x;z=dualPivot()-z;r+=Math.PI;}if(meshOutside(m,x,y,z,r))return;if(meshVAO){let v=meshLayouts.get(m);if(!v){v=meshVAO.createVertexArrayOES();meshVAO.bindVertexArrayOES(v);gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.enableVertexAttribArray(loc.pos);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,40,0);gl.enableVertexAttribArray(loc.col);gl.vertexAttribPointer(loc.col,3,gl.FLOAT,false,40,12);gl.enableVertexAttribArray(loc.normal);gl.vertexAttribPointer(loc.normal,3,gl.FLOAT,false,40,24);gl.enableVertexAttribArray(loc.mat);gl.vertexAttribPointer(loc.mat,1,gl.FLOAT,false,40,36);meshLayouts.set(m,v)}else meshVAO.bindVertexArrayOES(v)}else{gl.bindBuffer(gl.ARRAY_BUFFER,m.b);gl.vertexAttribPointer(loc.pos,3,gl.FLOAT,false,40,0);gl.vertexAttribPointer(loc.col,3,gl.FLOAT,false,40,12);gl.vertexAttribPointer(loc.normal,3,gl.FLOAT,false,40,24);gl.vertexAttribPointer(loc.mat,1,gl.FLOAT,false,40,36);}gl.uniform3f(loc.shift,x,y,z);gl.uniform1f(loc.rot,r);gl.drawArrays(gl.TRIANGLES,0,m.count);if(meshVAO)meshVAO.bindVertexArrayOES(null)}
 function mul(a,b){let o=new Float32Array(16);for(let i=0;i<4;i++)for(let j=0;j<4;j++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+j]*b[i*4+k];o[i*4+j]=s}return o}
 function perspective(fov,aspect,n,f){let q=1/Math.tan(fov/2);return new Float32Array([q/aspect,0,0,0,0,q,0,0,0,0,(f+n)/(n-f),-1,0,0,2*f*n/(n-f),0])}
 function view(eye,yaw,pitch){let f=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];let r=norm(cross(f,[0,1,0])),u=cross(r,f);return new Float32Array([r[0],u[0],-f[0],0,r[1],u[1],-f[1],0,r[2],u[2],-f[2],0,-r.reduce((s,x,i)=>s+x*eye[i],0),-u.reduce((s,x,i)=>s+x*eye[i],0),f.reduce((s,x,i)=>s+x*eye[i],0),1])}
@@ -1235,7 +1241,9 @@ function drawOmiyaPairBoards(vp){
   omiyaPairFaces.push({k,j,buf,tex:gl.createTexture()});
  }}
  let now=sim?.time??0,t=sim?.train,n=sim?.nextTrain??sim?.next;if(sim&&t&&n&&!sim.omPreview)sim.omPreview={arr:n.arr+sim.interval,service:makeService()};if(sim&&t?.phase==="depart"&&!sim.omPreview2)sim.omPreview2={arr:n.arr+2*sim.interval,service:makeService()};let upcoming=[t,n,sim?.omPreview,sim?.omPreview2].filter(q=>q&&q.phase!=="depart");let key=Math.floor(now)+'|'+t?.phase+'|'+(t?.arr??0)+'|'+(n?.arr??0);
- if(key!==omiyaPairKey){omiyaPairKey=key;for(let f of omiyaPairFaces){let {k,j}=f,c=document.createElement('canvas');c.width=j===1?180:1024;c.height=k===1?160:272;let g=c.getContext('2d'),w=c.width,h=c.height;
+ if(key!==omiyaPairKey){omiyaPairKey=key;for(let f of omiyaPairFaces){let {k,j}=f;
+  if(j!==1){let track=18-k*2-(j===2?1:0),rows=k===1?1:3,list=track===18?upcoming:(sim?.omUp||[]).filter(q=>q.track===track&&q.departAt>=now);let faceKey=JSON.stringify([mode,track,track===17?Math.ceil(now/600):0,list.slice(0,rows).map(o=>[o.arr,o.dep,o.service.type,o.service.name,o.service.dest,o.service.seat])]);if(f.faceKey===faceKey)continue;f.faceKey=faceKey;}
+  let c=f.canvas||(f.canvas=document.createElement('canvas'));c.width=j===1?180:1024;c.height=k===1?160:272;let g=c.getContext('2d'),w=c.width,h=c.height;
   g.fillStyle=j===1?'#bfc1bf':'#111511';g.fillRect(0,0,w,h);
   if(j===1){let r=Math.min(w,h)*.42,cx=w/2,cy=h/2;g.fillStyle='#f5f5ef';g.beginPath();g.arc(cx,cy,r,0,Math.PI*2);g.fill();g.strokeStyle='#333';g.lineWidth=3;for(let i=0;i<12;i++){let a=i*Math.PI/6;g.beginPath();g.moveTo(cx+Math.sin(a)*r*.82,cy-Math.cos(a)*r*.82);g.lineTo(cx+Math.sin(a)*r*.96,cy-Math.cos(a)*r*.96);g.stroke()}for(let [a,len,lw] of [[now/43200,.53,6],[now/3600,.78,4],[now/60,.85,2]]){g.lineWidth=lw;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+Math.sin(a*2*Math.PI)*r*len,cy-Math.cos(a*2*Math.PI)*r*len);g.stroke()}}
   else{let track=18-k*2-(j===2?1:0);g.fillStyle='#343936';g.fillRect(0,0,w,52);g.fillStyle='#eee';g.font='bold 32px sans-serif';g.fillText(track+'番線　今度の電車',20,36);let rows=k===1?1:3;
@@ -1676,7 +1684,7 @@ function person(col,staff=false,raised=false,step=0,seed=0,school=false,extra=''
  if(extra==='deputy-omFlag'){m.cyl(0,1.609,0,.126,.044,'#ad252d','y',24,.126,true,7);m.cyl(0,1.582,0,.127,.009,'#d7b66d','y',24,.127,true,5)}
  if(extra==='deputy'){m.cyl(0,1.609,0,.126,.044,'#ad252d','y',24,.126,true,7);m.cyl(0,1.582,0,.127,.009,'#d7b66d','y',24,.127,true,5);m.ellipsoid(0,1.655,.126,.034,.026,.010,'#d8b576',5,12,8);m.tube([.25,.87,0],[.25,.39,-.03],.016,.016,'#7d674e',12,5);m.box(.25,.58,-.025,.082,.36,.075,'#c52b3b',7)}
  if(school){m.tri([-.075,1.365,.119],[.075,1.365,.119],[0,1.22,.145],'#e1e3df',7);m.box(0,1.23,.144,.027,.17,.012,'#8c3a40',7);m.box(.087,1.23,.127,.046,.025,.012,'#d9d2c3',5);m.box(0,1.03,-.16,.28,.33,.20,'#373d46',7);for(let s of [-1,1])m.box(s*.115,1.18,.13,.028,.25,.015,'#424751',7)}else if(!staff&&seed%3===0){m.ellipsoid(0,1.04,-.155,.15,.20,.09,'#535f60',7,10,7)}
- return m.upload()}
+ return m.upload(!staff&&!school&&!extra&&step===0)}
 function lodPerson(col,seed,school=false){let m=new Mesh();let skin=skinColors[seed%skinColors.length],hair=['#282a2c','#41352b','#312820'][seed%3];m.ellipsoid(0,1.08,0,.20,.30,.135,col,7,7,5);m.ellipsoid(0,1.52,0,.105,.14,.105,skin,0,8,5);m.ellipsoid(0,1.598,-.02,.109,.08,.105,hair,0,8,4);for(let s of [-1,1]){m.tube([s*.085,.86,0],[s*.085,.13,0],.075,.055,'#41484d',5,7);m.box(s*.085,.08,.04,.125,.10,.23,'#292f31',0);m.tube([s*.19,1.22,0],[s*.245,.86,0],.06,.042,col,5,7)}if(school){m.box(0,1.04,-.16,.27,.32,.18,'#373d46',7);m.tri([-.06,1.34,.13],[.06,1.34,.13],[0,1.21,.14],'#d9dcd9',7);m.box(0,1.23,.141,.024,.16,.012,'#87414b',7)}return m.upload(true)}
 const lodPpl=personColors.map(lodPerson);
 const ppl=personColors.map((c,i)=>[0,Math.PI/2,Math.PI,Math.PI*1.5].map(p=>person(c,false,false,p,i))),staff=person('#263e51',true,false,0,0),staffHand=person('#263e51',true,true,0,0);
@@ -1887,6 +1895,9 @@ class BufferedSound {
   if(node){node.onended=null;try{node.stop()}catch(e){}try{node.disconnect()}catch(e){}}
  }
 }
+// Permanently release only retired sounds; ordinary pause/resume remains unchanged.
+function releaseSound(a){if(!a)return;a.pause();a.onended=null;if(a instanceof BufferedSound){a.gain.disconnect();a._src='';a._buffer=null;a.ready=null;a._playPromise=null}else{a.removeAttribute('src');a.load()}}
+function releaseTrainSounds(t){if(!t||t.soundsReleased)return;t.soundsReleased=true;for(let a of Object.values(t.sounds||{}))releaseSound(a);t.sounds={};t.pausedSounds=[]}
 function createSound(src,rail=false){let c=audioContext();return c?new BufferedSound(c,src,rail):new Audio(src)}
 function initAudio(){
  if(melodyAudio)return;
@@ -1906,7 +1917,7 @@ function syncMelodies(){
  if(announceAudio&&announceAudio.src!==selectedAnnouncement()){announceAudio.pause();announceAudio.src=selectedAnnouncement()}
  if(roomWet)roomWet.gain.value=profile.roof==='covered'?1:0;
 }
-function stopPreview(){if(previewAudio){previewAudio.pause();previewAudio=null}$('previewMelody').textContent='試聴'}
+function stopPreview(){if(previewAudio){releaseSound(previewAudio);previewAudio=null}$('previewMelody').textContent='試聴'}
 function syncModeMenu(setClock=false){
  if(isIiyama()? !['normal','busy','ski'].includes(mode):isMiz()? !['normal','school'].includes(mode):mode==='school'||mode==='ski'||stationMode!=='open'&&mode==='quiet')mode='normal';
  $('crowdModes').style.gridTemplateColumns=isMiz()?'repeat(2,1fr)':stationMode==='open'?'repeat(4,1fr)':'repeat(3,1fr)';
@@ -1938,10 +1949,10 @@ $('melodyInput').onchange=e=>{
  if(f.size>18*1024*1024){$('audioStatus').textContent='18MB以内の音源を選んでください。';e.target.value='';return}
  let r=new FileReader();
  r.onload=()=>{if(!stationProfile().custom)return;let src=r.result;if(!f.type.startsWith('audio/')){let ext=f.name.split('.').pop().toLowerCase(),mt=({mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',ogg:'audio/ogg',aac:'audio/aac'})[ext];if(mt)src=src.replace(/^data:[^;]*/, 'data:'+mt)}
-  stopPreview();if(melodyAudio)resetPA();customMelody={name:f.name,src};syncMelodies();$('audioStatus').textContent='音源を変更しました。'};
+  stopPreview();if(melodyAudio)resetPA();if(customMelody)decodedSounds.delete(customMelody.src);customMelody={name:f.name,src};syncMelodies();$('audioStatus').textContent='音源を変更しました。'};
  r.onerror=()=>{$('audioStatus').textContent='読み込みに失敗しました。'};r.readAsDataURL(f);e.target.value=''
 };
-$('defaultMelody').onclick=()=>{if(!stationProfile().custom)return;stopPreview();if(melodyAudio)resetPA();customMelody=null;syncMelodies();$('audioStatus').textContent='デフォルトに戻しました。'};
+$('defaultMelody').onclick=()=>{if(!stationProfile().custom)return;stopPreview();if(melodyAudio)resetPA();if(customMelody)decodedSounds.delete(customMelody.src);customMelody=null;syncMelodies();$('audioStatus').textContent='デフォルトに戻しました。'};
 $('previewMelody').onclick=()=>{
  if(previewAudio&&!previewAudio.paused){stopPreview();return}
  stopPreview();unlockAudio().catch(()=>{});let a=createSound(selectedMelody().src);previewAudio=a;a.volume=.65;
@@ -2829,7 +2840,7 @@ function requestOpposite(){
  sim.forceOppositePending=true;notice('次の列車で対向列車の発生を予約しました');return true
 }
 function oppositeNow(){if(!oppositeEnabled()||!sim)return null;return sim.oppEvents?.find(o=>sim.time>=o.staffStart-.8&&sim.time<o.finish)||null}
-function stopOppositeAudio(o){if(!o)return;for(let a of Object.values(o.sounds))a.pause()}
+function stopOppositeAudio(o){releaseTrainSounds(o)}
 function oppPlay(o,key,src,loop=false,volume=.30){
  if(o.played[key])return;o.played[key]=true;if(!soundEnabled||!src)return;
  let a=o.sounds[key]=createSound(src);a.loop=loop;a.volume=volume;safePlay(a)
@@ -3029,7 +3040,10 @@ function om16Crowd(){
    const slots=slotsFor(i,10),count=ri(20,40);
    for(let j=0;j<count;j++){
     const k=j%slots.length,idx=Math.floor(j/slots.length),row=idx%2,rank=Math.floor(idx/2);
-    const raw=31.85+row*.66,z=(i-4.5)*25+slots[k]+(slots[k]>0?-1:1)*rank*.65;
+    let raw=31.85+row*.66;const z=(i-4.5)*25+slots[k]+(slots[k]>0?-1:1)*rank*.65;
+    // Keep both queue rows and their luggage clear of the middle-island columns.
+    const columnX=30.25+OMIYA_COLUMN_A;
+    if(omiyaColZ.some(c=>Math.abs(z-c)<.95)&&Math.abs(omiyaX(raw)-omiyaX(columnX))<.85)raw+=1.75;
     const x=omiyaX(raw)+omiyaCurve(z),y=1.125+PLATFORM_RISE;
     const b=lodPpl[ri(0,lodPpl.length-1)].data;
     for(let q=0;q<b.length;q+=10)m.a.push(x-b[q+2],y+b[q+1],z+b[q],b[q+3],b[q+4],b[q+5],-b[q+8],b[q+7],b[q+6],b[q+9]);
@@ -3080,7 +3094,8 @@ function advance(dt){if(!sim||paused)return;if(isNagano())return ngAdvance(dt);s
  updateHUD();railUpdate(sim.train);
 }
 function gateStatus(){if(!hasGates()||!sim)return '';let g=sim.gate,v=gateValue();return g.target===1?(v>=.999?'開':'開動作中'):(v<=.001?'閉':'閉動作中')}
-function updateHUD(){if(!sim)return;if(isNagano())return ngHUD();let gsEl=$('gateStatus');gsEl.style.display=hasGates()?'block':'none';gsEl.textContent='ホーム柵：'+gateStatus();gsEl.dataset.state=gateStatus();updateTimeEquipment();$('clock').textContent=fmt(sim.time);let t=sim.train;$('schedule').textContent=fmt(t.arr)+'-'+fmt(t.dep);$('serviceName').textContent=t.service.name+(t.service.empty?'':' '+t.service.dest+'行');$('freeSeats').textContent=t.service.empty?'':t.service.seat==='全車指定席'?'全車指定席':'自由席 '+t.service.seat;let gs=t.schoolGroups||[];$('schoolInfo').style.display='none';$('schoolInfo').textContent=gs.map(g=>'修学旅行団体 '+g.car+'号車 '+(g.kind==='board'?'乗車':'降車')+' '+g.n+'名').join('\n');let reports=gs.filter(g=>g.reported);$('schoolRadio').style.display='none';$('schoolRadio').textContent=reports.map(g=>'無線：'+g.car+'号車、団体'+(g.kind==='board'?'乗車':'降車')+'終了です').join('\n');let g=$('guideButton');g.style.display=manualGuidance(t)?'block':'none';g.disabled=t.guidePhase!=='ready'||t.phase!=='stopped'||t.door<.999||!t.flowStarted||t.closeStart!==null||t.flowPaused;let guideTo=[5,7,9][t.guideStage];g.textContent=t.guidePhase==='done'?'指定席誘導完了':t.guidePhase==='moving'?guideTo+'号車まで指定席誘導中':t.guidePhase==='ready'?guideTo+'号車まで指定席誘導（I）':'指定席誘導（到着後）';updateBoard(t,sim.next)}
+function setHudText(el,value){if(el.textContent!==value)el.textContent=value;}
+function updateHUD(){if(!sim)return;if(isNagano())return ngHUD();let gsEl=$('gateStatus');gsEl.style.display=hasGates()?'block':'none';let gate=gateStatus();setHudText(gsEl,'ホーム柵：'+gate);gsEl.dataset.state=gate;updateTimeEquipment();setHudText($('clock'),fmt(sim.time));let t=sim.train;setHudText($('schedule'),fmt(t.arr)+'-'+fmt(t.dep));setHudText($('serviceName'),t.service.name+(t.service.empty?'':' '+t.service.dest+'行'));setHudText($('freeSeats'),t.service.empty?'':t.service.seat==='全車指定席'?'全車指定席':'自由席 '+t.service.seat);let gs=t.schoolGroups||[];$('schoolInfo').style.display='none';setHudText($('schoolInfo'),gs.map(g=>'修学旅行団体 '+g.car+'号車 '+(g.kind==='board'?'乗車':'降車')+' '+g.n+'名').join('\n'));let reports=gs.filter(g=>g.reported);$('schoolRadio').style.display='none';setHudText($('schoolRadio'),reports.map(g=>'無線：'+g.car+'号車、団体'+(g.kind==='board'?'乗車':'降車')+'終了です').join('\n'));let g=$('guideButton');g.style.display=manualGuidance(t)?'block':'none';g.disabled=t.guidePhase!=='ready'||t.phase!=='stopped'||t.door<.999||!t.flowStarted||t.closeStart!==null||t.flowPaused;let guideTo=[5,7,9][t.guideStage];setHudText(g,t.guidePhase==='done'?'指定席誘導完了':t.guidePhase==='moving'?guideTo+'号車まで指定席誘導中':t.guidePhase==='ready'?guideTo+'号車まで指定席誘導（I）':'指定席誘導（到着後）');updateBoard(t,sim.next)}
 function skipTime(){if(!sim)return false;if(isNagano())return ngSkip();let t=sim.train;if(t.phase==='waiting'){resetPA();let before=sim.time;sim.time=Math.max(sim.time,t.actual-t.approach);tickFans(t,sim.time-before,sim.time);t.flowTime=Math.min(t.flowStart??t.openAt,sim.time);populateActiveWaiting();tickOpposite(sim.time);updateHUD();return true}if(t.phase==='depart'){resetPA();let now=t.departAt+36;sim.time=now;prepareNext(now);sim.time=Math.max(now,sim.train.actual-sim.train.approach);tickFans(sim.train,sim.time-now,sim.time);sim.train.flowTime=Math.min(sim.train.flowStart??sim.train.openAt,sim.time);populateActiveWaiting();tickOpposite(sim.time);updateHUD();return true}notice('列車の取り扱い中はスキップできません');return false}
 function renderTrain(t,now){
  if(!t||t.phase==='waiting')return;
@@ -3302,9 +3317,18 @@ function makeAmbientCrowd(){
  // Near guests keep normal full detail. Remote guests are merged in small,
  // independently culled groups using their standing low-poly geometry.
  const cells=new Map();a.near=[];
+ const suitcase=new Mesh();
+ suitcase.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);
+ suitcase.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);
+ suitcase.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);
+ for(let x of [.25,.47])suitcase.box(x,.055,-.12,.065,.10,.08,'#24282b',0);
  for(let p of a){
-  if(Math.hypot(p.renderX-eye[0],p.z-eye[2])<8){a.near.push(p);continue}
-  let key=Math.floor(p.z/4)+':'+Math.floor((p.renderX-12)/2);
+  const x=p.x+.36*Math.cos(p.rot)-.12*Math.sin(p.rot),z=p.z-.36*Math.sin(p.rot)-.12*Math.cos(p.rot);
+  p.luggage=Math.random()<.65&&!occupied(x,z)&&!(mode==='peak'&&Math.abs(z-staffAisleZ)<1.25);
+ }
+ for(let p of a){
+  let near=Math.hypot(p.renderX-eye[0],p.z-eye[2])<8;
+  let key=(near?"near:":"far:")+Math.floor(p.z/4)+':'+Math.floor((p.renderX-12)/2);
   if(!cells.has(key))cells.set(key,[]);
   cells.get(key).push(p)
  }
@@ -3312,18 +3336,18 @@ function makeAmbientCrowd(){
  for(let guests of cells.values()){
   let m=new Mesh(),minX=Infinity,maxX=-Infinity,minZ=Infinity,maxZ=-Infinity;
   for(let p of guests){
-   let b=lodPpl[p.model].data,c=Math.cos(p.renderRot),d=Math.sin(p.renderRot);
-   for(let j=0;j<b.length;j+=10){
-    let x=b[j],z=b[j+2],nx=b[j+6],nz=b[j+8];
-    m.a.push(c*x+d*z+p.renderX,b[j+1]+1.125+PLATFORM_RISE,-d*x+c*z+p.z,b[j+3],b[j+4],b[j+5],c*nx+d*nz,b[j+7],-d*nx+c*nz,b[j+9])
+   let b=(Math.hypot(p.renderX-eye[0],p.z-eye[2])<8?ppl[p.model][0]:lodPpl[p.model]).data,c=Math.cos(p.renderRot),d=Math.sin(p.renderRot);
+   for(let data of (p.luggage?[b,suitcase.a]:[b]))for(let j=0;j<data.length;j+=10){
+    let x=data[j],z=data[j+2],nx=data[j+6],nz=data[j+8];
+    m.a.push(c*x+d*z+p.renderX,data[j+1]+1.125+PLATFORM_RISE,-d*x+c*z+p.z,data[j+3],data[j+4],data[j+5],c*nx+d*nz,data[j+7],-d*nx+c*nz,data[j+9])
    }
    minX=Math.min(minX,p.renderX);maxX=Math.max(maxX,p.renderX);minZ=Math.min(minZ,p.z);maxZ=Math.max(maxZ,p.z)
   }
-  a.batches.push({mesh:m.upload(),x:(minX+maxX)/2,z:(minZ+maxZ)/2,r:Math.hypot((maxX-minX)/2,(maxZ-minZ)/2,1.15)+.4,count:guests.length})
+  a.batches.push({mesh:m.upload(),x:(minX+maxX)/2,z:(minZ+maxZ)/2,r:Math.hypot((maxX-minX)/2,(maxZ-minZ)/2,1.15)+.7,count:guests.length})
  }
  return a
 }
-function releaseAmbientCrowd(a){if(a?.batches)for(let q of a.batches)gl.deleteBuffer(q.mesh.b)}
+function releaseAmbientCrowd(a){if(a?.batches)for(let q of a.batches)releaseMesh(q.mesh)}
 function drawAmbientCrowd(a,fw,right){
  if(!a?.length)return;
  let cp=Math.cos(pitch),sp=Math.sin(pitch),tanV=Math.tan(Math.PI/6.10),tanH=tanV*C.clientWidth/Math.max(C.clientHeight,1);
@@ -3969,7 +3993,7 @@ function ngShiftActual(t,actual){
 function ngActivate(){
  let n=sim.nag,now=sim.time;
  for(let tr of [12,13,14]){
-  let active=n.active[tr];if(tr===12&&active?.phase==='depart')n.last12Departure=active.departAt;if(active?.phase==='depart'&&now-active.departAt>=36){ngStopAll(active);n.active[tr]=null;active=null}
+  let active=n.active[tr];if(tr===12&&active?.phase==='depart')n.last12Departure=active.departAt;if(active?.phase==='depart'&&now-active.departAt>=36){releaseTrainSounds(active);n.active[tr]=null;active=null}
   if(active)continue;
   let i=n.queue.findIndex(t=>t.track===tr);if(i<0)continue;
   let t=n.queue[i];if(t.actual-t.approach<now-1)ngShiftActual(t,now+t.approach);
@@ -4014,13 +4038,13 @@ function ngTick11(now){
    let dep=Math.ceil(Math.max(t.dep,now+70)/60)*60;
    if(ng11Window(n,now,dep)){ng11SetDep(t,dep);t.dispatch11=true;}
   }
-  if(t.dispatch11&&!ng11Window(n,now,t.dep)){ngStop(t,'melody');delete t.sounds.melody;ngStop(t,'pa');delete t.sounds.pa;t.dispatch11=false;ng11SetDep(t,Math.ceil((now+70)/60)*60);}
+  if(t.dispatch11&&!ng11Window(n,now,t.dep)){releaseSound(t.sounds.melody);delete t.sounds.melody;releaseSound(t.sounds.pa);delete t.sounds.pa;t.dispatch11=false;ng11SetDep(t,Math.ceil((now+70)/60)*60);}
   if(t.dispatch11&&t.paDur>0&&now>=t.melodyStart&&now<t.melodyEnd&&!t.sounds.melody)ngAudio(t,'melody',NG_MELODY,true,.30);
   if(now>=t.melodyEnd&&t.sounds.melody&&!t.sounds.melody.paused)ngStop(t,'melody');
   if(t.dispatch11&&t.paDur&&now>=t.paStart&&now<t.dep&&soundEnabled&&!t.sounds.pa){let a=ngAudio(t,'pa',NG_PA11,false,.30);if(a)a.currentTime=Math.max(0,now-t.paStart)}
   if(t.dispatch11&&now>=t.dep){t.phase='depart';t.departAt=now}
  }
- if(t.phase==='depart'){let e=now-t.departAt;t.offset=-Math.min(760,.48*e*e);t.speed=.96*e;if(e>=40){ngStopAll(t);n.active[11]=null;n.next11In=t.dep+180;n.next11Dep=t.dep+1200;return}}
+ if(t.phase==='depart'){let e=now-t.departAt;t.offset=-Math.min(760,.48*e*e);t.speed=.96*e;if(e>=40){releaseTrainSounds(t);n.active[11]=null;n.next11In=t.dep+180;n.next11Dep=t.dep+1200;return}}
  ngRail(t);
 }
 function ngStart(){
@@ -4070,7 +4094,7 @@ function ngSkip(){
 function ngFastForward(target){
  let was=paused;paused=false;
  // Keep actual state transitions (including automatic opposing trains) while skipping.
- let enabled=soundEnabled;soundEnabled=false;let bg=sim.nag.active[11];if(bg?.sounds.pa){ngStop(bg,'pa');delete bg.sounds.pa;}for(let t of Object.values(sim.nag.active))if(t){ngStopAll(t);t.pausedSounds=[]}
+ let enabled=soundEnabled;soundEnabled=false;let bg=sim.nag.active[11];if(bg?.sounds.pa){releaseSound(bg.sounds.pa);delete bg.sounds.pa;}for(let t of Object.values(sim.nag.active))if(t){ngStopAll(t);t.pausedSounds=[]}
  while(sim.time+1e-6<target){let dt=Math.min(.5,target-sim.time);sim.time+=dt;ngActivate();ngTick11(sim.time);for(let tr of [12,13,14]){let t=sim.nag.active[tr];if(t)ngAdvanceTrain(t,dt,sim.time)}}
  soundEnabled=enabled;paused=was;if(!paused)ngTick11(sim.time);if(!paused)for(let t of Object.values(sim.nag.active))if(t&&t.track!==11)ngTickAudio(t,sim.time);ngHUD();return true
 }
@@ -4084,8 +4108,8 @@ function ngResume(){if(sim.nag.emptyBellOn)safePlay(sim.nag.emptyBell);if(soundE
  $('pause').style.display='none';lock()
 }
 function ngEnd(){
- if(sim.nag.emptyBell)sim.nag.emptyBell.pause();
- for(let t of Object.values(sim.nag.active))if(t)ngStopAll(t);for(let b of sim.nag.ambientBatches||[])gl.deleteBuffer(b.mesh.b);
+ if(sim.nag.emptyBell)releaseSound(sim.nag.emptyBell);
+ for(let t of Object.values(sim.nag.active))if(t)releaseTrainSounds(t);for(let b of sim.nag.ambientBatches||[])releaseMesh(b.mesh);
  running=paused=signal=bell=flag=false;keys.clear();sim=null;$('radio').style.display='none';$('hud').style.display='none';$('pause').style.display='none';$('ngTracks').style.display='none';$('menu').style.display='flex';if(document.pointerLockElement)document.exitPointerLock();
 }
 function ngDisplayTime(t){return t.track===14&&! ['arrival','alighting','cleanClosing'].includes(t.stage)?t.dep:t.arr}
