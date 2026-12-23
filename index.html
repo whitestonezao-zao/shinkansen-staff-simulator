@@ -1947,6 +1947,14 @@ function audioContext(){
  try {const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx)ac=new AudioCtx()}catch(e){}
  return ac;
 }
+let silentMedia=null;
+function unlockMobileMedia(){
+ if(!(/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)))return;
+ if(!silentMedia){silentMedia=new Audio('data:audio/wav;base64,UklGRmQGAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YUAGAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA');silentMedia.loop=true;silentMedia.setAttribute('playsinline','');silentMedia.preload='auto';}
+ try{if(navigator.audioSession)navigator.audioSession.type='playback';}catch(e){}
+ if(silentMedia.paused)silentMedia.play().catch(()=>{});
+}
+for(const event of ['touchend','click','keydown'])document.addEventListener(event,()=>{if($('soundOn').checked||$('audioMenu').style.display==='flex')unlockMobileMedia()},true);
 function unlockAudio(){
  const ctx=audioContext();
  if(!ctx||ctx.state==='running')return Promise.resolve();
@@ -2051,7 +2059,7 @@ function initAudio(){
 function syncMelodies(){
  let profile=stationProfile(),entry=selectedMelody();
  $('melodyName').textContent=entry.name;$('melodyName').style.display=isUeda()?'none':'block';$('uedaMelody').style.display=isUeda()?'block':'none';$('uedaMelody').innerHTML='<option value="0">'+(isUeda()?stationProfile().melodyName:'JRE-IKST-105-02')+'</option><option value="1">JR-SH1-1</option>';$('uedaMelody').value=String(uedaMelodyChoice);
- const mr=stationMode==='morioka';$('melodyName').style.display=mr||isUeda()?'none':'block';$('previewMelody').style.display=mr?'none':'';$('mrPreview').style.display=mr?'block':'none';
+ $('melodyName').style.display='none';$('previewMelody').style.display='none';renderStationPreviews();
  $('melodyInput').disabled=!profile.custom;$('defaultMelody').disabled=!profile.custom;
  $('fixedAudio').style.display=profile.custom||isUeda()?'none':'block';$('fixedAudio').textContent=profile.name+'のメロディ・発車放送は固定です。';
  $('customAudio').style.display=profile.custom?'block':'none';
@@ -2059,7 +2067,17 @@ function syncMelodies(){
  if(announceAudio&&announceAudio.src!==selectedAnnouncement()){announceAudio.pause();announceAudio.src=selectedAnnouncement()}
  if(roomWet)roomWet.gain.value=profile.roof==='covered'?1:0;
 }
-function stopPreview(){if(previewAudio){releaseSound(previewAudio);previewAudio=null}for(const id of ['previewMelody','mrPreviewGuitar','mrPreviewPiano'])$(id).textContent='試聴'}
+function renderStationPreviews(){
+ const key=stationKey(), root=$('mrPreview');root.replaceChildren();root.style.display='block';
+ let rows=[];
+ if(key==='morioka')rows=[['11・12番線','ダイジョウブ（アコースティックギターver.）',MR_AUDIO.guitar],['13・14番線','ダイジョウブ（ピアノ・ヴァイオリンver.）',MR_AUDIO.piano]];
+ else if(key==='omiya')rows=[['13・14番線','JRE-IKST-105-02',OM_UP_AUDIO[0]],['15・16番線','曲名不明',OM_UP_AUDIO[3]],['17・18番線',STATIONS.omiya.melodyName,STATIONS.omiya.melody]];
+ else if(key==='nagano')rows=[['11～14番線','信濃の国',NG_MELODY]];
+ else for(const t of STATION_TRACKS[key]){const p=STATIONS[t.mode];let e=p.custom?selectedMelody():{name:p.melodyName,src:p.melody};rows.push([key==='ueda'?t.track+'番線':t.label,e.name,e.src]);}
+ if(key==='ueda')rows.push(['1・2番線旧メロ','JR-SH1-1',UEDA_ALT_DATA]);
+ for(const [i,[label,name,src]] of rows.entries()){const row=document.createElement('div');row.className='field';const title=document.createElement('div');title.textContent=label+'：'+name;const btn=document.createElement('button');btn.className='secondary';btn.id='stationPreview'+i;btn.textContent='試聴';btn.onclick=()=>playMenuPreview(btn.id,src);row.append(title,btn);root.append(row);}
+}
+function stopPreview(){if(previewAudio){releaseSound(previewAudio);previewAudio=null}for(const b of document.querySelectorAll('#previewMelody,#mrPreview button'))b.textContent='試聴'}
 function syncModeMenu(setClock=false){if(stationMode==='morioka'&&! ['normal','busy'].includes(mode))mode='normal';
  if(isIiyama()? !['normal','busy','ski'].includes(mode):isMiz()? !['normal','school'].includes(mode):mode==='school'||mode==='ski'||stationMode!=='open'&&mode==='quiet')mode='normal';
  $('crowdModes').style.gridTemplateColumns=isMiz()?'repeat(2,1fr)':stationMode==='open'?'repeat(4,1fr)':'repeat(3,1fr)';
@@ -2097,13 +2115,11 @@ $('melodyInput').onchange=e=>{
 $('defaultMelody').onclick=()=>{if(!stationProfile().custom)return;stopPreview();if(melodyAudio)resetPA();if(customMelody)decodedSounds.delete(customMelody.src);customMelody=null;syncMelodies();$('audioStatus').textContent='デフォルトに戻しました。'};
 function playMenuPreview(id,src){
  if(previewAudio&&previewAudio.menuPreviewId===id){stopPreview();return}
- stopPreview();unlockAudio().catch(()=>{});let a=createSound(src);previewAudio=a;a.menuPreviewId=id;a.volume=.65;$(id).textContent='停止';
+ stopPreview();unlockAudio().catch(()=>{});let a=new Audio(src);previewAudio=a;a.menuPreviewId=id;a.volume=1;$(id).textContent='停止';
  a.onended=()=>{if(previewAudio===a)stopPreview()};
  a.play().catch(()=>{if(previewAudio===a){stopPreview();$('audioStatus').textContent='再生できないファイルです。'}})
 }
 $('previewMelody').onclick=()=>playMenuPreview('previewMelody',selectedMelody().src);
-$('mrPreviewGuitar').onclick=()=>playMenuPreview('mrPreviewGuitar',MR_AUDIO.guitar);
-$('mrPreviewPiano').onclick=()=>playMenuPreview('mrPreviewPiano',MR_AUDIO.piano);
 function soundMenu(){$('menu').style.display='none';$('pause').style.display='none';$('audioMenu').style.display='flex';$('audioStatus').textContent='';syncStationControls();syncMelodies()}
 $('audioOpen').onclick=soundMenu;
 $('audioBack').onclick=()=>{stopPreview();$('audioMenu').style.display='none';$('menu').style.display='flex'};
