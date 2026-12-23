@@ -74,7 +74,7 @@ body:not(.mobile-mode) label[for="mobileQuality"],body:not(.mobile-mode) #mobile
 <div id="customAudio"><div class="field"><label for="melodyInput">音源を選択</label><input id="melodyInput" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.aac"></div>
 <button class="secondary" id="defaultMelody">デフォルトに戻す</button></div>
 <p class="foot" id="fixedAudio" style="display:none">メロディ・発車放送は固定です。</p>
-<button class="secondary" id="previewMelody">試聴</button><p class="foot" id="audioStatus"></p>
+<button class="secondary" id="previewMelody">試聴</button><div id="mrPreview" style="display:none"><div class="field"><div>11・12番線：ダイジョウブ（アコースティックギターver.）</div><button class="secondary" id="mrPreviewGuitar">試聴</button></div><div class="field"><div>13・14番線：ダイジョウブ（ピアノ・ヴァイオリンver.）</div><button class="secondary" id="mrPreviewPiano">試聴</button></div></div><p class="foot" id="audioStatus"></p>
 <button class="primary" id="audioBack">戻る</button></div></div>
 
 <div class="overlay" id="infoMenu" style="display:none">
@@ -2051,6 +2051,7 @@ function initAudio(){
 function syncMelodies(){
  let profile=stationProfile(),entry=selectedMelody();
  $('melodyName').textContent=entry.name;$('melodyName').style.display=isUeda()?'none':'block';$('uedaMelody').style.display=isUeda()?'block':'none';$('uedaMelody').innerHTML='<option value="0">'+(isUeda()?stationProfile().melodyName:'JRE-IKST-105-02')+'</option><option value="1">JR-SH1-1</option>';$('uedaMelody').value=String(uedaMelodyChoice);
+ const mr=stationMode==='morioka';$('melodyName').style.display=mr||isUeda()?'none':'block';$('previewMelody').style.display=mr?'none':'';$('mrPreview').style.display=mr?'block':'none';
  $('melodyInput').disabled=!profile.custom;$('defaultMelody').disabled=!profile.custom;
  $('fixedAudio').style.display=profile.custom||isUeda()?'none':'block';$('fixedAudio').textContent=profile.name+'のメロディ・発車放送は固定です。';
  $('customAudio').style.display=profile.custom?'block':'none';
@@ -2058,7 +2059,7 @@ function syncMelodies(){
  if(announceAudio&&announceAudio.src!==selectedAnnouncement()){announceAudio.pause();announceAudio.src=selectedAnnouncement()}
  if(roomWet)roomWet.gain.value=profile.roof==='covered'?1:0;
 }
-function stopPreview(){if(previewAudio){releaseSound(previewAudio);previewAudio=null}$('previewMelody').textContent='試聴'}
+function stopPreview(){if(previewAudio){releaseSound(previewAudio);previewAudio=null}for(const id of ['previewMelody','mrPreviewGuitar','mrPreviewPiano'])$(id).textContent='試聴'}
 function syncModeMenu(setClock=false){if(stationMode==='morioka'&&! ['normal','busy'].includes(mode))mode='normal';
  if(isIiyama()? !['normal','busy','ski'].includes(mode):isMiz()? !['normal','school'].includes(mode):mode==='school'||mode==='ski'||stationMode!=='open'&&mode==='quiet')mode='normal';
  $('crowdModes').style.gridTemplateColumns=isMiz()?'repeat(2,1fr)':stationMode==='open'?'repeat(4,1fr)':'repeat(3,1fr)';
@@ -2094,12 +2095,15 @@ $('melodyInput').onchange=e=>{
  r.onerror=()=>{$('audioStatus').textContent='読み込みに失敗しました。'};r.readAsDataURL(f);e.target.value=''
 };
 $('defaultMelody').onclick=()=>{if(!stationProfile().custom)return;stopPreview();if(melodyAudio)resetPA();if(customMelody)decodedSounds.delete(customMelody.src);customMelody=null;syncMelodies();$('audioStatus').textContent='デフォルトに戻しました。'};
-$('previewMelody').onclick=()=>{
- if(previewAudio&&!previewAudio.paused){stopPreview();return}
- stopPreview();unlockAudio().catch(()=>{});let a=createSound(selectedMelody().src);previewAudio=a;a.volume=.65;
+function playMenuPreview(id,src){
+ if(previewAudio&&previewAudio.menuPreviewId===id){stopPreview();return}
+ stopPreview();unlockAudio().catch(()=>{});let a=createSound(src);previewAudio=a;a.menuPreviewId=id;a.volume=.65;$(id).textContent='停止';
  a.onended=()=>{if(previewAudio===a)stopPreview()};
- a.play().then(()=>{if(previewAudio===a&&!a.paused)$('previewMelody').textContent='停止'}).catch(()=>{$('audioStatus').textContent='再生できないファイルです。'})
-};
+ a.play().catch(()=>{if(previewAudio===a){stopPreview();$('audioStatus').textContent='再生できないファイルです。'}})
+}
+$('previewMelody').onclick=()=>playMenuPreview('previewMelody',selectedMelody().src);
+$('mrPreviewGuitar').onclick=()=>playMenuPreview('mrPreviewGuitar',MR_AUDIO.guitar);
+$('mrPreviewPiano').onclick=()=>playMenuPreview('mrPreviewPiano',MR_AUDIO.piano);
 function soundMenu(){$('menu').style.display='none';$('pause').style.display='none';$('audioMenu').style.display='flex';$('audioStatus').textContent='';syncStationControls();syncMelodies()}
 $('audioOpen').onclick=soundMenu;
 $('audioBack').onclick=()=>{stopPreview();$('audioMenu').style.display='none';$('menu').style.display='flex'};
