@@ -5538,7 +5538,7 @@ function specialRoofWires(m,tracks,left,right,roofHalf){
  for(let x of tracks){B(x,5.65,0,.045,.045,780,wire,5);B(x,6.25,0,.035,.035,780,wire,5);for(let z=-390;z<390;z+=10)B(x,5.95,z,.025,.6,.025,wire,5);}
 }
 function specialIndicatorSites(k){
- const rows=k?[[11,-16.45,-12,8,1],[12,-8.55,-12.5,9,-1],[13,14.55,17.425,11,1]]:[[1,-14.55,-17.425,-25,-1],[2,8.55,12.5,-25,1],[3,16.45,12.5,-25,1]];
+ const rows=k?[[11,-16.45,-12,8,1],[12,-8.55,-12.5,9,-1],[13,14.15,17.425,11,1]]:[[1,-14.15,-17.425,-25,-1],[2,8.55,12.5,-25,1],[3,16.45,12.5,-25,1]];
  const base=k?-207.5:-157.5;
  return rows.map(([tr,x,c,stand,d])=>{const z=base+10*(d>0?Math.ceil((stand+8-base)/10):Math.floor((stand-8-base)/10));const side=Math.sign(c-x);const roofY=xx=>k?(tr===13?6.3-.8*(xx-13.55)/7.75:5.5+.8*Math.abs(xx+12.5)/4.95):(tr===1?5.5+.8*(xx+21.3)/7.75:5.5+.8*Math.abs(xx-12.5)/4.95);return {tr,x,cx:x+side*.63,d,z,roofY};});
 }
