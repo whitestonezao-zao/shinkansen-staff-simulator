@@ -5809,7 +5809,7 @@ function specialStationMenu(k){
  if(changed){select.innerHTML=options;select.value=k?'12':'1';$('interval').value='10';}
  select.dataset.specialStation=name;
  $('crowdModes').style.gridTemplateColumns='repeat('+allowed.length+',1fr)';renderCrowdModes(v=>allowed.includes(v));
- $('fixedAudio').style.display='block';$('fixedAudio').textContent=k?'全番線：キセキ':'白石蔵王のメロディ・発車放送は固定です。';$('customAudio').style.display='none';syncTourMenu();renderStationPreviews();
+ $('fixedAudio').style.display='block';$('fixedAudio').textContent=k?'全番線：キセキ':'白石蔵王のメロディ・発車放送は固定です。';$('customAudio').style.display='none';$('uedaMelody').style.display='none';$('melodyName').style.display='none';$('previewMelody').style.display='none';syncTourMenu();renderStationPreviews();
 }
 function szMenu(){specialStationMenu(false);}
 function szStart(){specialDutyEpoch=specialStartSeconds();stopPreview();szTour=$('tourMode').checked;let initial=Number($('mizTrack').value)===1?1:2;szPreview=true;paused=false;szRunTrack=initial;szReset();szMove(initial);specialStartUI(szTour);}
