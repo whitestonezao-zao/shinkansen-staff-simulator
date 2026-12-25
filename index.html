@@ -5687,13 +5687,16 @@ function specialPassengerBlocked(x,z,ko,track){
  const colX=side?(ko?[15.35,19.5]:[-19.5,-15.35]):[ko?-12.5:12.5],colZ=ko?-207.5:-157.5;
  return (Math.abs(x-c)<roomW/2+.28&&Math.abs(z-roomZ)<roomL/2+.28)||cuts.some(([a,b,w])=>z>a-.28&&z<b+.28&&Math.abs(x-(ko?(side?17.65:-10.75):(side?-18.1:14.25)))<w/2+.28)||colX.some(p=>Math.abs(x-p)<.45)&&Math.abs(z-(colZ+10*Math.round((z-colZ)/10)))<.45;
 }
+function stationSafeSegment(a,b,blocked){const n=Math.max(1,Math.ceil(Math.hypot(b.x-a.x,b.z-a.z)/.20));for(let i=0;i<=n;i++){let f=i/n;if(blocked(a.x+(b.x-a.x)*f,a.z+(b.z-a.z)*f))return false;}return true;}
+function stationSafeQueue(x,z,blocked,lanes){for(let j=0;j<=24;j++)for(const dz of j?[j*.25,-j*.25]:[0])for(const xx of [x,...lanes])if(!blocked(xx,z+dz))return {x:xx,z:z+dz};return null;}
+function stationSafePath(path,blocked,lanes){let out=[path[0]];for(let i=1;i<path.length;i++){let a=out[out.length-1],b=path[i];if(a.py!==1.27||b.py!==1.27||i===2||stationSafeSegment(a,b,blocked)){out.push(b);continue;}let best=null,cost=Infinity;for(const x of lanes){let v=[{x,z:a.z,py:1.27},{x,z:b.z,py:1.27},b],prev=a,d=0,ok=true;for(const q of v){if(!stationSafeSegment(prev,q,blocked)){ok=false;break;}d+=Math.hypot(q.x-prev.x,q.z-prev.z);prev=q;}if(ok&&d<cost){best=v;cost=d;}}if(!best)return null;out.push(...best);}return out;}
 function specialStairRoute(z,x,ko,track){
  const hx=ko?-10.75:track===1?-18.1:14.25;
  const stairs=ko?[[-54,-39],[67,52]]:[[-47,-37],[5,-5]];
- // Each pair is the platform-level end followed by the lower end.
  const st=stairs.reduce((a,b)=>Math.abs(a[0]-z)<Math.abs(b[0]-z)?a:b);
- const top=st[0],bottom=st[1],lane=ko?-9.8:track===1?-16.1:9.5;
- return [{x:hx,z:bottom,py:-2.33},{x:hx,z:top,py:1.27},{x:hx,z:top+Math.sign(top-bottom)*.65,py:1.27},{x:lane,z:top+Math.sign(top-bottom)*.65,py:1.27},{x:lane,z,py:1.27},{x,z,py:1.27}];
+ const top=st[0],bottom=st[1],lane=ko?-8.55:track===1?-15.15:9.05;
+ const land=top+Math.sign(top-bottom)*1.0;
+ return [{x:hx,z:bottom,py:-2.33},{x:hx,z:top,py:1.27},{x:hx,z:land,py:1.27},{x:lane,z:land,py:1.27},{x:lane,z,py:1.27},{x,z,py:1.27}];
 }
 function specialRouteTime(path){return routeDurations(path,path.slice(1).map((b,i)=>Math.abs(b.py-path[i].py)>.25?1:1.4));}
 function specialRoutePoint(path,d,t){let p=stairPathPosition(path,d,t);return {...p,y:p.py,moving:true};}
@@ -5714,13 +5717,13 @@ function specialPassengerPoint(q,t,base,edge,inner,rot,z,cut=null){
  let sign=Math.sign(inner-edge),clock=cut===null?t:Math.min(t,cut),side=11.86+1.65+((q.qi??q.i)%3)*.62,approachX=11.86+.85,duration=(side-11.86)/.8, start=base,end=start+duration;
  let pp={kind:q.al?'alight':'board',z,start,end,duration,side,zstart:z+specialQueueOffset(q.qi??q.i),approachX,finalDur:(approachX-11.86)/.8,exitEnd:end};
  let ko=koActive,track=ko?12:szRunTrack;
- let queueX=edge+sign*(side-11.86),queueZ=pp.zstart;
- while(side>12.06&&specialPassengerBlocked(queueX,queueZ,ko,track)){side-=.1;queueX=edge+sign*(side-11.86);}
- pp.side=side;
- if(q.al&&clock>=end){let path=specialStairRoute(queueZ,queueX,ko,track).reverse(),d=specialRouteTime(path);if(clock-end>=specialRouteSum(d))return null;return specialRoutePoint(path,d,clock-end);}
- if(!q.al&&clock<start&&!q.extra&&!q.initialWaiting){let path=specialStairRoute(queueZ,queueX,ko,track),d=specialRouteTime(path),finish=Math.min(start,base-q.delay-8)-(q.i%5)*.7,begin=finish-specialRouteSum(d);if(clock<begin)return null;if(clock<finish)return specialRoutePoint(path,d,clock-begin);}
+ let queueX=edge+sign*(.85+((q.qi??q.i)%3)*.18),queueZ=pp.zstart;
+ const blocked=(x,z)=>specialPassengerBlocked(x,z,ko,track),lanes=[edge+sign*.65,edge+sign*1.0,edge+sign*1.4];
+ const key=[z,edge,inner,q.qi??q.i].join(':');let cached=q.safeSpecial;if(!cached||cached.key!==key){let safe={x:queueX,z:queueZ};let path=specialStairRoute(safe.z,safe.x,ko,track);cached=q.safeSpecial={key,safe,path,d:path?specialRouteTime(path):null};}queueX=cached.safe.x;queueZ=cached.safe.z;side=11.86+Math.abs(queueX-edge);pp.side=side;pp.zstart=queueZ;
+ if(q.al&&clock>=end){if(!cached.path)return null;let path=cached.path.slice().reverse(),d=cached.d.slice().reverse();if(clock-end>=specialRouteSum(d))return null;return specialRoutePoint(path,d,clock-end);}
+ if(!q.al&&clock<start&&!q.extra&&!q.initialWaiting){if(!cached.path)return null;let path=cached.path,d=cached.d,finish=Math.min(start,base-q.delay-8)-(q.i%5)*.7,begin=finish-specialRouteSum(d);if(clock<begin)return null;if(clock<finish)return specialRoutePoint(path,d,clock-begin);}
  let pt=basePassengerPosition(pp,clock);if(!pt)return null;
- return {x:edge+sign*(pt.x-11.86),y:1.27,z:pt.z,rot:sign*pt.rot,moving:pt.moving&&(cut===null||t<cut)};
+ let xx=edge+sign*(pt.x-11.86);return {x:xx,y:1.27,z:pt.z,rot:sign*pt.rot,moving:pt.moving&&(cut===null||t<cut)};
 }
 function szDrawPeople(p,t){szPeople(p);let a=p.arr+p.jitter+5,edge=szRunTrack===1?-14.5:8.2,inner=szRunTrack===1?-16.1:10.2;for(let q of p.people){if(t<a-240||(!q.al&&t>=(p.actualDep??Infinity)))continue;let base=a+q.delay+(q.al?0:4),cut=q.al?null:(p.cueAt??null);let pt=specialPassengerPoint(q,t,base,edge,inner,0,q.z,cut);ngDrawPerson(q,pt,t);}specialDrawLate(p,t,false,szRunTrack);for(let i=0;i<4;i++)draw(lodPpl[i],szRunTrack===1?10:-16,1.27,-55+i*7,szRunTrack===1?-Math.PI/2:Math.PI/2);}
 
@@ -5852,7 +5855,7 @@ function kitPassengerRoute(x,z){
 }
 function kitIchiTraffic(at){const old=stationMode;try{stationMode='ichinoseki';return carTraffic({type:'やまびこ',freeCount:3},at);}finally{stationMode=old;}}
 function kitPeople(p){if(p.people)return;let groups=[],loads=kitIchiTraffic(kitEpoch+p.arr+p.jitter);for(let i=0;i<10;i++){let car=10-i,slots=slotsFor(i,10),load=loads.find(c=>c.car===car);for(const al of [true,false])groups.push({n:al?load.a:load.b,al,car,z:k=>KIT_TEST_STOP-((i-4.5)*25+slots[k%slots.length]),delay:k=>k*1.5});}specialBuildPassengerList(p,groups);
- for(const q of p.people){q.x=-9.65-Math.floor(q.qi/3)*.45;q.x=Math.max(-11.1,q.x);q.qz=q.z+specialQueueOffset(q.qi%3);while(kitBlocked(q.x,q.qz)&&Math.abs(q.qz-q.z)<5)q.qz+=.35;q.path=kitPassengerRoute(q.x,q.qz);q.d=specialRouteTime(q.path);q.total=specialRouteSum(q.d);q.finish=p.arr+p.jitter-8-q.i*1.2;q.begin=q.finish-q.total;}
+ for(const q of p.people){q.x=-8.65-Math.min(2,Math.floor(q.qi/3))*.24;q.qz=q.z+specialQueueOffset(q.qi%3)+Math.floor(q.qi/9)*.42;q.path=kitPassengerRoute(q.x,q.qz);q.d=specialRouteTime(q.path);q.total=specialRouteSum(q.d);q.finish=p.arr+p.jitter-8-q.i*1.2;q.begin=q.finish-q.total;}
 }
 function kitReadyPeople(p,t){for(const q of p.people)if(!q.al){q.finish=Math.min(q.finish,t);q.begin=q.finish-q.total;}}
 function kitPersonPoint(q,p,t){const a=p.arr+p.jitter+5,edge=-7.69,base=a+q.delay+(q.al?0:3),dur=2.2;
@@ -5861,7 +5864,7 @@ function kitPersonPoint(q,p,t){const a=p.arr+p.jitter+5,edge=-7.69,base=a+q.dela
  let start=Math.max(base,p.reopenAt??-Infinity),clock=p.closeStart==null?t:Math.min(t,p.closeStart);if(clock>=start+dur)return null;let f=clamp((clock-start)/dur,0,1);return {x:q.x+(edge-q.x)*f,z:q.qz+(q.z-q.qz)*f,y:1.27,rot:Math.PI/2,moving:clock>=start&&p.closeStart==null};
 }
 let kitOppPeople=[];
-function kitBuildOppPeople(){kitOppPeople=[];for(let i=0;i<10;i++){const n=ri(5,10),slots=slotsFor(i,10);for(let k=0;k<n;k++){const z0=KIT_TEST_STOP+((i-4.5)*25+slots[k%slots.length]);let x=15.55+Math.floor(k/slots.length)*.48,z=z0+(k%2)*.35;for(let j=0;j<16&&kitBlocked(x,z);j++)z+=.55;kitOppPeople.push({x,z,model:passengerModel()});}}}
+function kitBuildOppPeople(){kitOppPeople=[];for(let i=0;i<10;i++){const n=ri(5,10),slots=slotsFor(i,10);for(let k=0;k<n;k++){const z0=KIT_TEST_STOP+((i-4.5)*25+slots[k%slots.length]);let x=14.75+Math.min(2,Math.floor(k/slots.length))*.24,z=z0+(k%2)*.35+Math.floor(k/(slots.length*3))*.45;kitOppPeople.push({x,z,model:passengerModel()});}}}
 function kitDrawOppPeople(){for(const q of kitOppPeople){const v=kitPoint(q.x,1.27,q.z);if(ngVisible(v[0],v[2],1))draw(ngFarModels()[q.model%ngFarModels().length],v[0],v[1],v[2],-Math.PI/2-kitAlignment(q.z).angle);}}
 function kitDrawPeople(){kitDrawOppPeople();const late=kitCurrent()?.extraWait;if(late&&kitTestTime>=late.start&&kitTestTime<late.end){let pt=specialRoutePoint(late.route,late.d,kitTestTime-late.start),v=kitPoint(pt.x,pt.y,pt.z);ngDrawPerson(late,{...pt,x:v[0],y:v[1],z:v[2]},kitTestTime);}let t=kitTestTime;for(const p of kitPlans){if(t<p.arr+p.jitter-300||t>(p.actualDep??Infinity)+30)continue;kitPeople(p);for(const q of p.people){let pt=kitPersonPoint(q,p,t);if(!pt)continue;let v=kitPoint(pt.x,pt.y,pt.z);ngDrawPerson(q,{...pt,x:v[0],y:v[1],z:v[2],rot:pt.rot-kitAlignment(pt.z).angle},t);}}}
 
@@ -6189,7 +6192,7 @@ function koPeople(p){if(p.people)return;p.wheel=Math.random()<.05;p.hold=Math.ra
 function koGuideReady(p){return !!p&&!koTour&&!paused&&p.guide&&!p.guided&&p.closeStart==null&&specialTrainState(p,koTime,true).stage==='boarding';}
 function koGuideDone(p,t){return p.guided&&p.people.filter(q=>q.extra).every(q=>{let c=6-Math.floor(q.i/15),z=specialDoorZ(c,slotsFor(c,10)[Math.floor(q.i/2)%slotsFor(c,10).length],-1);return t>=p.guideAt+Math.floor(q.i/2)*.36+Math.abs(z-q.z)/(3.1/1.5);});}
 function koGuide(){let p=koCurrent();if(!p)return;koPeople(p);if(koGuideReady(p)){p.guided=true;p.guideAt=koTime;koNotice='指定席誘導中';}}
-function koDrawPeople(p,t){koPeople(p);let a=p.arr+p.jitter+5;for(let q of p.people){if(t<a-240||(!q.al&&t>=(p.actualDep??Infinity)))continue;let z=q.z,base=a+q.delay+(q.al?0:8),cut=q.al?null:(p.cueAt??null);let pt;if(q.extra){let clock=cut===null?t:Math.min(t,cut),x=-7.69-1.65-((q.qi??q.i)%3)*.62,qz=z+specialQueueOffset(q.qi??q.i),start=p.guided?p.guideAt+Math.floor(q.i/2)*.36:Infinity,targetCar=6-Math.floor(q.i/15),target=specialDoorZ(targetCar,slotsFor(targetCar,10)[Math.floor(q.i/2)%slotsFor(targetCar,10).length],-1),reach=start+Math.abs(target-z)/(3.1/1.5);if(clock<start){pt=specialPassengerPoint({...q,extra:false},t,1e9,-7.69,-10.6,0,z,cut);if(q.initialWaiting||t>=a-8)pt={x,y:1.27,z:qz,rot:Math.PI/2,moving:false};else pt=null;}else if(clock<reach){let v=pathPoint([{x,z:qz,time:start,rot:Math.PI},{x,z:target+specialQueueOffset(q.i),time:reach,rot:Math.PI}],clock);pt={...v,y:1.27,moving:v.moving&&(cut===null||t<cut)};}else{base=Math.max(base,reach+q.delay);pt=specialPassengerPoint({...q,qi: p.people.filter(v=>!v.al&&!v.extra&&Math.abs(v.z-target)<.01).length+Math.floor(q.i/4)},t,base,-7.69,-10.6,0,target,cut);}}else pt=specialPassengerPoint(q,t,base,-7.69,-10.6,0,z,cut);ngDrawPerson(q,pt,t);}specialDrawLate(p,t,true,12);for(let i=0;i<10;i++){let n=koBusy?18:2+(i*7%9);for(let k=0;k<n;k++)draw(lodPpl[(i+k)%4],16.2+(k%3)*.65,1.27,-150+i*25+Math.floor(k/3)*.75,-Math.PI/2);}}
+function koDrawPeople(p,t){koPeople(p);let a=p.arr+p.jitter+5;for(let q of p.people){if(t<a-240||(!q.al&&t>=(p.actualDep??Infinity)))continue;let z=q.z,base=a+q.delay+(q.al?0:8),cut=q.al?null:(p.cueAt??null);let pt;if(q.extra){let clock=cut===null?t:Math.min(t,cut),x=-7.69-.85-((q.qi??q.i)%3)*.18,qz=z+specialQueueOffset(q.qi??q.i),start=p.guided?p.guideAt+Math.floor(q.i/2)*.36:Infinity,targetCar=6-Math.floor(q.i/15),target=specialDoorZ(targetCar,slotsFor(targetCar,10)[Math.floor(q.i/2)%slotsFor(targetCar,10).length],-1),reach=start+Math.abs(target-z)/(3.1/1.5);if(clock<start){pt=specialPassengerPoint({...q,extra:false},t,1e9,-7.69,-10.6,0,z,cut);if(q.initialWaiting||t>=a-8)pt={x,y:1.27,z:qz,rot:Math.PI/2,moving:false};else pt=null;}else if(clock<reach){let v=pathPoint([{x,z:qz,time:start,rot:Math.PI},{x,z:target+specialQueueOffset(q.i),time:reach,rot:Math.PI}],clock);pt={...v,y:1.27,moving:v.moving&&(cut===null||t<cut)};}else{base=Math.max(base,reach+q.delay);pt=specialPassengerPoint({...q,qi: p.people.filter(v=>!v.al&&!v.extra&&Math.abs(v.z-target)<.01).length+Math.floor(q.i/4)},t,base,-7.69,-10.6,0,target,cut);}}else pt=specialPassengerPoint(q,t,base,-7.69,-10.6,0,z,cut);ngDrawPerson(q,pt,t);}specialDrawLate(p,t,true,12);for(let i=0;i<10;i++){let n=koBusy?18:2+(i*7%9);for(let k=0;k<n;k++){let x=16.2+(k%3)*.65,z=-150+i*25+Math.floor(k/3)*.75;if(!specialPassengerBlocked(x,z,true,13))draw(lodPpl[(i+k)%4],x,1.27,z,-Math.PI/2);}}}
 
 let koTime=0,koPlans=[],koStatus=null,koNotice='',koForcedPass=null,koEpoch=0,koCounts={仙台:121,盛岡:51};
 function koSchedule(a){let r=Math.random(),j=r<.85?ri(-15,5):r<.95?(Math.random()<.5?ri(-20,-15):ri(5,15)):ri(55,65),wait=Math.random()<.30,dest=Math.random()<.5?'仙台':'盛岡',num=koCounts[dest];koCounts[dest]+=2;return {arr:a,jitter:j,dep:a+(wait?225:60),wait,pass:wait?a+ri(135,165):null,dest,num,oppPass:specialOppPass(a,j),cue:null,actualDep:null};}
@@ -6443,9 +6446,50 @@ function krEventHUD(){const p=krCurrent(krTrack);$('radio').style.display='none'
 
 function krPeople(p,tr){if(p.people)return;let groups=[],dir=tr===11?-1:1,group=Math.random()<.22?{car:ri(3,7),al:Math.random()<.5,n:Math.random()<.8?ri(30,50):ri(51,100)}:null;for(let i=0;i<10;i++){let car=dir<0?10-i:i+1,slots=slotsFor(i,10);for(let j=0;j<slots.length;j++)for(const al of [true,false]){let n=car>=9?(j===0?ri(0,1):0):ri(0,al?1:2);if(group&&group.car===car&&group.al===al)n+=Math.floor(group.n/slots.length)+(j<group.n%slots.length?1:0);groups.push({n,al,car,z:()=>12.5+dir*((i-4.5)*25+slots[j]),delay:k=>k*1.5});}}specialBuildPassengerList(p,groups);p.group=group;p.wheel=Math.random()<.01;p.hold=Math.random()<.05;p.wheelEnd=p.arr+p.jitter+rand(20,40);p.holdEnd=p.dep+(Math.random()<.1?50:ri(30,40));}
 function stationCrowdSpace(){const cells=new Map(),size=.48,key=(x,z)=>Math.floor(x/size)+':'+Math.floor(z/size);return {free(x,z,who){let a=Math.floor(x/size),b=Math.floor(z/size);for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)for(const p of cells.get((a+i)+':'+(b+j))||[])if(p.who!==who&&(p.x-x)**2+(p.z-z)**2<size*size)return false;return true;},add(x,z,who){let k=key(x,z);if(!cells.has(k))cells.set(k,[]);cells.get(k).push({x,z,who});},remove(x,z,who){let k=key(x,z),v=cells.get(k);if(v){let i=v.findIndex(p=>p.who===who);if(i>=0)v.splice(i,1);}}};}
-function krQueuePoint(q){const z=q.z+specialQueueOffset(q.qi);const narrow=(z>=-3.5&&z<=10.5)||(z>=29.5&&z<=43.5);return {x:narrow?6.05:6.05+(q.qi%3)*.50,z:narrow?z+(q.qi%3-1)*.55:z};}
-function krDrawPeople(){const p=krCurrent(krTrack);if(!p)return;krPeople(p,krTrack);const t=krTime,a=p.arr+p.jitter,d=krDeparture(p),side=krTrack===11?-1:1,open=krGate[krTrack]>.99&&krTarget[krTrack]===1,closing=krTarget[krTrack]===0,trainOpen=t>=a+6&&(!p.closedAt||t<p.closedAt-2);const space=stationCrowdSpace();for(const q of p.people){if(q.krDone||q.al&&(!q.krMotion||q.krMotion.stage===0))continue;const st=q.krMotion;if(st)space.add(st.x,st.z,q);}
-for(const q of p.people){if(t>=d-5||t<a-240||q.krDone)continue;const st=q.krMotion??={x:q.al?3.65:krQueuePoint(q).x,z:q.al?q.z:krQueuePoint(q).z,last:t,stage:0};const dt=clamp(t-st.last,0,.1);st.last=t;let tx=st.x,tz=st.z,speed=.85,done=false;const ready=t>=a+6+q.delay;if(q.al){if(st.stage===0){if(!ready||!trainOpen||!open||!space.free(st.x,st.z,q))continue;st.stage=1;}if(st.stage===1){tx=6.05;tz=q.z;speed=closing?2.2:1.15;if(st.x>=6.04)st.stage=2;}if(st.stage===2){tx=6.05;tz=Math.abs(q.z+3)<Math.abs(q.z-43)?-3:43;speed=1.2;if(Math.abs(st.z-tz)<.03)done=true;}}else{const queue=q.krQueue??=krQueuePoint(q),queueZ=queue.z,queueX=queue.x;if(closing){tx=st.x<5.99?6.05:queueX;tz=st.x<5.99?q.z:queueZ;speed=2.2;st.stage=0;}else if(open&&(ready&&trainOpen||q.qi%3===0&&t>=(p.krGateOpenedAt??t)+q.delay)){if(Math.abs(st.z-q.z)>.015){tx=6.05;tz=q.z;}else{tz=q.z;tx=ready&&trainOpen?3.65:4.85;if(st.x<=3.67&&ready&&trainOpen)done=true;}}else{tx=st.x<5.99?6.05:queueX;tz=st.x<5.99?q.z:queueZ;}}if(done){space.remove(st.x,st.z,q);q.krDone=true;continue;}const ox=st.x,oz=st.z;const step=(v,w)=>v+Math.sign(w-v)*Math.min(Math.abs(w-v),speed*dt);let nx=st.x,nz=st.z;if(Math.abs(tx-st.x)>.015)nx=step(st.x,tx);else nz=step(st.z,tz);space.remove(ox,oz,q);if(space.free(nx,nz,q)){st.x=nx;st.z=nz;}space.add(st.x,st.z,q);if(!ngVisible(side*st.x,st.z,2))continue;const moving=Math.abs(st.x-ox)+Math.abs(st.z-oz)>.0001;ngDrawPerson(q,{x:side*st.x,y:1.27,z:st.z,rot:moving?Math.atan2(side*(st.x-ox),st.z-oz):q.al?side*Math.PI/2:-side*Math.PI/2,moving},t);}}
+// Fixed platform-side waypoints: gate pockets end at x=5.63; stair openings begin at x=6.10.
+const KR_WALK_X=5.87;
+function krQueuePoint(q){
+ const raw=q.z+specialQueueOffset(q.qi)+(q.qi%3-1)*.48;
+ // Keep waiting passengers outside the stair openings and their approaches.
+ let z=raw;for(const [lo,hi] of [[-4,11],[29,44]])if(z>=lo&&z<=hi)z=z-lo<hi-z?lo-.65-(q.qi%5)*.48:hi+.65+(q.qi%5)*.48;
+ return {x:6.48,z};
+}
+function krDrawPeople(){
+ const p=krCurrent(krTrack);if(!p)return;krPeople(p,krTrack);
+ const t=krTime,a=p.arr+p.jitter,d=krDeparture(p),side=krTrack===11?-1:1,open=krGate[krTrack]>.99&&krTarget[krTrack]===1,closing=krTarget[krTrack]===0,trainOpen=t>=a+6&&(!p.closedAt||t<p.closedAt-2);
+ const space=stationCrowdSpace();
+ for(const q of p.people){if(q.krDone||q.al&&(!q.krMotion||q.krMotion.stage===0))continue;const st=q.krMotion;if(st)space.add(st.x,st.z,q);}
+ for(const q of p.people){
+  if(t>=d-5||t<a-240||q.krDone)continue;
+  const queue=q.krQueue??=krQueuePoint(q),st=q.krMotion??={x:q.al?3.65:queue.x,z:q.al?q.z:queue.z,y:1.27,last:t,stage:0};
+  const dt=clamp(t-st.last,0,.1);st.last=t;let tx=st.x,tz=st.z,speed=.85,done=false;
+  const ready=t>=a+6+q.delay,near=(v,w)=>Math.abs(v-w)<.015;
+  if(q.al){
+   const top=q.z<20?-3:43,dir=top<0?1:-1,approach=top-dir*.65,bottom=top+dir*12.8;
+   if(st.stage===0){if(!ready||!trainOpen||!open||!space.free(st.x,st.z,q))continue;st.stage=1;}
+   if(st.stage===1){tx=KR_WALK_X;tz=q.z;speed=closing?2.2:1.15;if(near(st.x,tx))st.stage=2;}
+   if(st.stage===2){tx=KR_WALK_X;tz=approach;speed=1.2;if(near(st.z,tz))st.stage=3;}
+   if(st.stage===3){tx=7.16;tz=approach;speed=1.1;if(near(st.x,tx))st.stage=4;}
+   if(st.stage===4){tx=7.16;tz=bottom;speed=1.05;if(near(st.z,tz))done=true;}
+  }else{
+   const advance=open&&(ready&&trainOpen||q.qi%3===0&&t>=(p.krGateOpenedAt??t)+q.delay);
+   if(advance){
+    if(!near(st.z,q.z)){tx=KR_WALK_X;tz=q.z;}else{tz=q.z;tx=ready&&trainOpen?3.65:4.85;if(st.x<=3.67&&ready&&trainOpen)done=true;}
+   }else{
+    speed=closing?2.2:.85;
+    if(!near(st.z,queue.z)){tx=KR_WALK_X;tz=queue.z;}else{tx=queue.x;tz=queue.z;}
+   }
+  }
+  if(done){space.remove(st.x,st.z,q);q.krDone=true;continue;}
+  const ox=st.x,oz=st.z,step=(v,w)=>v+Math.sign(w-v)*Math.min(Math.abs(w-v),speed*dt);let nx=st.x,nz=st.z;
+  if(!near(tx,st.x))nx=step(st.x,tx);else {nx=tx;nz=step(st.z,tz);}
+  space.remove(ox,oz,q);if(space.free(nx,nz,q)){st.x=nx;st.z=nz;}space.add(st.x,st.z,q);
+  if(q.al&&st.stage===4){const top=q.z<20?-3:43,dir=top<0?1:-1;st.y=1.27-6*Math.floor(clamp((st.z-top)*dir/13,0,1)*40)/40;}
+  if(!ngVisible(side*st.x,st.z,2))continue;
+  const moving=Math.abs(st.x-ox)+Math.abs(st.z-oz)>.0001;
+  ngDrawPerson(q,{x:side*st.x,y:st.y,z:st.z,rot:moving?Math.atan2(side*(st.x-ox),st.z-oz):q.al?side*Math.PI/2:-side*Math.PI/2,moving},t);
+ }
+}
 
 function krBoardPaint(c,tr){let g=c.getContext('2d'),p=krPlans[tr]?krCurrent(tr):null;g.fillStyle='#101513';g.fillRect(15,55,970,176);g.strokeStyle='#343a35';g.beginPath();g.moveTo(15,143);g.lineTo(985,143);g.stroke();if(!p)return;g.textAlign='left';g.font='bold 43px sans-serif';g.fillStyle='#f48a39';g.fillText('やまびこ '+p.num+'号',30,112);g.fillStyle='#e5a24a';g.fillText(fmt(krEpoch+p.dep).slice(0,5),445,112);g.fillStyle='#78d76b';g.fillText(tr===11?'東京':'盛岡',710,112);g.font='bold 29px sans-serif';g.fillText(tr===11?'古川・仙台・福島・郡山・宇都宮・大宮・上野・東京':'一ノ関・水沢江刺・北上・新花巻・盛岡',30,199,930);}
 let krFaces=null;
