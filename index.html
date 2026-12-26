@@ -2717,7 +2717,7 @@ function syncMelodies(){
  if(krSelected||koSelected||szSelected){$('customAudio').style.display='none';$('fixedAudio').style.display='block';$('uedaMelody').style.display='none';$('melodyName').style.display='none';$('previewMelody').style.display='none';renderStationPreviews();return;}
  if(kitSelected){kitAudioMenu();return;}
  let profile=stationProfile(),entry=selectedMelody();
- $('melodyName').textContent=entry.name;$('melodyName').style.display=isUeda()&&!isSaku()?'none':'block';$('uedaMelody').style.display=isUeda()||isSaku()?'block':'none';$('uedaMelody').innerHTML='<option value="0">'+(isUeda()||isSaku()?stationProfile().melodyName:'JRE-IKST-105-02')+'</option><option value="1">'+(isSaku()?'JR-SH1-3':'JR-SH1-1')+'</option>';$('uedaMelody').value=String(uedaMelodyChoice);
+ $('melodyName').textContent=entry.name;$('melodyName').style.display=isUeda()&&!isSaku()?'none':'block';$('uedaMelody').style.display='none';$('uedaMelody').innerHTML='<option value="0">'+(isUeda()||isSaku()?stationProfile().melodyName:'JRE-IKST-105-02')+'</option><option value="1">'+(isSaku()?'JR-SH1-3':'JR-SH1-1')+'</option>';$('uedaMelody').value=String(uedaMelodyChoice);
  $('melodyName').style.display='none';$('previewMelody').style.display='none';renderStationPreviews();
  $('melodyInput').disabled=!profile.custom;$('defaultMelody').disabled=!profile.custom;
  $('fixedAudio').style.display=profile.custom||isUeda()||isSaku()?'none':'block';$('fixedAudio').style.display='none';
@@ -2729,19 +2729,17 @@ function syncMelodies(){
 function renderStationPreviews(){
  const key=stationKey(), root=$('mrPreview');root.replaceChildren();root.style.display='block';
  let rows=[];
- if(kitSelected){rows=[['11・12番線','JRE-IKST-101-01',KIT_MELODY],['13番線','JRE-IKST-101-02',MELODY_DATA]];rows.forEach(([label,name,src],i)=>{
+ if(kitSelected||(!utSelected&&!krSelected&&!koSelected&&!szSelected&&['ueda','sakudaira'].includes(key))){const kit=kitSelected,saku=key==='sakudaira';rows=kit?[['11・12番線','JRE-IKST-101-01',KIT_MELODY],['13番線','JRE-IKST-101-02',MELODY_DATA]]:STATION_TRACKS[key].map(t=>[t.track+'番線',STATIONS[t.mode].melodyName,STATIONS[t.mode].melody,t.mode]);rows.forEach(([label,name,src,m],i)=>{
 const row=document.createElement('div');row.className='field';
 const sel=document.createElement('select');sel.style.cssText='width:100%;background:#243b43;color:white;padding:9px;font:inherit;border:1px solid #536b75;border-radius:5px';
-sel.add(new Option(name,'0'));sel.add(new Option(['See you again','風と共に'][i],'1'));sel.selectedIndex=kitChoice[i];
-sel.onchange=()=>{stopPreview();kitChoice[i]=sel.selectedIndex};
-const b=document.createElement('button');b.className='secondary';b.id='stationPreview'+i;b.textContent='試聴';b.onclick=()=>playMenuPreview(b.id,kitChoice[i]?kitAlt[i]:src);
+sel.add(new Option(name,'0'));sel.add(new Option(kit?['See you again','風と共に'][i]:saku?'JR-SH1-3':'JR-SH1-1','1'));sel.selectedIndex=kit?kitChoice[i]:uedaChoices[m];
+sel.onchange=()=>{stopPreview();if(kit)kitChoice[i]=sel.selectedIndex;else{uedaChoices[m]=sel.selectedIndex;if(m===stationMode){uedaMelodyChoice=sel.selectedIndex;syncMelodies()}}};
+const b=document.createElement('button');b.className='secondary';b.id='stationPreview'+i;b.textContent='試聴';b.onclick=()=>playMenuPreview(b.id,sel.selectedIndex?(kit?kitAlt[i]:saku?SAKU_ALT_DATA:UEDA_ALT_DATA):src);
 row.append(label,sel,b);root.append(row);
 });return;}else if(utSelected)rows=[['1番線','JRE-IKST-101-01',KR_MELODY_12],['4番線','JRE-IKST-101-02',MELODY_DATA]];else if(krSelected)rows=[['11番線','JRE-IKST-101-02',MELODY_DATA],['12番線','JRE-IKST-101-01',KR_MELODY_12]];else if(koSelected)rows=[['11～13番線','キセキ',KO_AUDIO[0]]];else if(szSelected)rows=[['1番線','白石市民歌',SZ_AUDIO[0]],['2・3番線','白石音頭',SZ_AUDIO[1]]];else if(key==='morioka')rows=[['11・12番線','ダイジョウブ（アコースティックギターver.）',MR_AUDIO.guitar],['13・14番線','ダイジョウブ（ピアノ・ヴァイオリンver.）',MR_AUDIO.piano]];
  else if(key==='omiya')rows=[['13・14番線','JRE-IKST-105-02',OM_UP_AUDIO[0]],['15・16番線','曲名不明',OM_UP_AUDIO[3]],['17・18番線',STATIONS.omiya.melodyName,STATIONS.omiya.melody]];
  else if(key==='nagano')rows=[['11～14番線','信濃の国',NG_MELODY]];
  else for(const t of STATION_TRACKS[key]){const p=STATIONS[t.mode];let e=p.custom?selectedMelody():{name:p.melodyName,src:p.melody};rows.push([key==='ueda'?t.track+'番線':t.label,e.name,e.src]);}
- if(key==='sakudaira')rows.push(['2番線旧メロ','JR-SH1-3',SAKU_ALT_DATA]);
- if(key==='ueda')rows.push(['1・2番線旧メロ','JR-SH1-1',UEDA_ALT_DATA]);
  for(const [i,[label,name,src]] of rows.entries()){const row=document.createElement('div');row.className='field';const title=document.createElement('div');title.textContent=label+'：'+name;const btn=document.createElement('button');btn.className='secondary';btn.id='stationPreview'+i;btn.textContent='試聴';btn.onclick=()=>playMenuPreview(btn.id,src);row.append(title,btn);root.append(row);}
 }
 function stopPreview(){if(previewAudio){releaseSound(previewAudio);previewAudio=null}for(const b of document.querySelectorAll('#previewMelody,#mrPreview button'))b.textContent='試聴'}
