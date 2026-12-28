@@ -2681,7 +2681,7 @@ function makeCar(nose=0,premium=0,variant='e5',lightDir=1){
  else if(nose===-1){low=-1.46;features=[{type:'door',z:.79,w:PASS_W},{type:'driver',z:-.42,w:.64}];for(let j=0;j<6;j++)features.push({type:'window',z:3.13+j*1.24,w:.57,h:.48,v:j})}
  else{features=doorSlots.map(z=>({type:'door',z,w:PASS_W}));let count=premium?12:17,step=premium?1.47:1.052;for(let j=0;j<count;j++)features.push({type:'window',z:-7.31+j*step,w:premium?.67:.59,h:premium?.52:.49,v:j})}
  hull(m,low,high,full,full,'side-cut');for(let s of [-1,1]){bodySide(m,s,low,high,features.slice());underframeDetails(m,s,low+.11,high-.11);
-  let mid=nose===1?-6.1:nose===-1?6.1:0.15;skinRect(m,s,mid-.049,mid+.049,2.94,2.998,'#315f5c',0,-.002);
+  let mid=nose===1?-6.1:nose===-1?6.1:0.15;skinRect(m,s,mid-.049,mid+.049,2.68,2.738,'#315f5c',0,-.002);
   let info=nose===1?-2.0:nose===-1?2.0:-7.15;skinRect(m,s,info-.34,info+.34,2.86,3.0,'#263a3c',4,-.001);
   // subtle destination lettering lines, flush with the glazing.
   for(let j=0;j<8;j++)skinRect(m,s,info-.29+j*.069,info-.245+j*.069,2.901,2.951,'#82b391',6,-.004);
@@ -2949,8 +2949,8 @@ function e7Car(nose,premium,lightDir=1){
  for(let s of [-1,1]){
   e7BodySide(m,s,lo,hi,features);
   const lampZ=e7IndicatorZ(nose===-1?0:nose===1?11:1);
-  m.box(s*(sideX(3.12)+.012),3.12,lampZ,.040,.075,.13,'#62696c',5);
-  m.box(s*(sideX(3.12)+.034),3.12,lampZ,.012,.050,.095,'#541e20',3);
+  m.box(s*(sideX(2.86)+.012),2.86,lampZ,.040,.075,.13,'#62696c',5);
+  m.box(s*(sideX(2.86)+.034),2.86,lampZ,.012,.050,.095,'#541e20',3);
   // Sill joint and individually spaced inspection panels. Leave door vestibules clear.
   for(let z=lo+.7;z<hi-.42;z+=1.55){
    if(e7Slots(nose).some(d=>Math.abs(d-z)<.65))continue;
@@ -4995,7 +4995,7 @@ function renderTrain(t,now,placement=null){
   if(i===2||i===6||e7&&i===9)at(panto,trainX,3.66,z);
   for(let dz of slotsFor(i,n))for(let j=0;j<2;j++){let side=j===0?-1:1,open=side===(placement?placement.side*placement.dir:1)?t.door:0;at(models.doors[j],trainX-side*(e7?e7DoorPlug(open):doorPlug(open)),0,z+dz+(e7?e7DoorSlide(open,dz):doorSlide(open,dz)))}
   at((isOmiya()?omiyaCarNumbers:carNumbers)[number-1],trainX+(placement?placement.side*placement.dir:1)*(sideX(2.80)+.004),2.80,z+(e7?e7NumberZ(i):i===n-1?-1.43:i===0?1.43:-9.38),placement&&placement.side*placement.dir===-1?Math.PI:0);
-  if(t.door>.015){if(e7){for(let side of [-1,1])at(e7SideLight,trainX+side*(sideX(2.99)+.043),2.99,z+e7IndicatorZ(i));}else{at(sideLight,trainX+sideX(2.84)+.005,2.84,z+(nose===1?-6.1:nose===-1?6.1:.15));at(sideLight,trainX-sideX(2.84)-.005,2.84,z+(nose===1?-6.1:nose===-1?6.1:.15));}}
+  if(t.door>.015){if(e7){for(let side of [-1,1])at(e7SideLight,trainX+side*(sideX(2.86)+.043),2.86,z+e7IndicatorZ(i));}else{at(sideLight,trainX+sideX(2.71)+.005,2.71,z+(nose===1?-6.1:nose===-1?6.1:.15));at(sideLight,trainX-sideX(2.71)-.005,2.71,z+(nose===1?-6.1:nose===-1?6.1:.15));}}
  }
  if(t.through)return;
  if(placement){let z=placement.z+placement.dir*CENTER(0,n),side=placement.side;if(t.phase==='approach'||t.phase==='depart')draw(crewMonitor,placement.x+side*1.63,2.69,z-placement.dir*(e7?5.62:.42),(placement.dir===1?0:Math.PI)+(t.phase==='approach'?-.18:Math.PI-.18));else if(t.door>.05)draw(staff,placement.x+side*2.28,1.13+PLATFORM_RISE,z+placement.dir*slotsFor(0,n)[0],-side*Math.PI/2);return;}
@@ -6214,16 +6214,16 @@ function sharedExchangePosition(p,t,now,r,pace=1){
   if(e<cross)return ngAlong(r.door,r.exitEdge||r.edge,e/cross);
   p.exitWalkAt??=now-Math.max(0,e-cross);
   const elapsed=Math.max(e-cross,now-p.exitWalkAt);
-  return r.exitAt?r.exitAt(elapsed):ngWalkPath(r.exit,elapsed,1.6*pace);
+  return r.exitAt?r.exitAt(elapsed):ngWalkPath(r.exit,elapsed,(r.exitSpeed??1.6)*pace);
  }
  if(p.kind==='late'){
   if(now<p.enter)return null;
-  if(now<p.readyAt)return r.lateAt?r.lateAt(now):ngWalkPath(r.late,now-p.enter,1.55)||r.lateEnd;
+  if(now<p.readyAt)return r.lateAt?r.lateAt(now):ngWalkPath(r.late,now-p.enter,r.speed??1.55)||r.lateEnd;
   return p.lateBoard==null?r.lateEnd:now<p.lateBoard+2.4?ngAlong(r.lateEnd,r.door,(now-p.lateBoard)/2.4):null;
  }
  if(p.waitReady!=null&&now<p.waitReady){
   if(r.entryAt)return r.entryAt(now);
-  return ngWalkPath(r.entry,now-p.appearAt,1.55)||r.wait;
+  return ngWalkPath(r.entry,now-p.appearAt,r.speed??1.55)||r.wait;
  }
  if(waiting)return r.wait;
  const clock=t.boardClock;if(clock>=p.end)return null;
@@ -6396,7 +6396,7 @@ function ngDrawTrain(t,now){
   }
   let dz=e7NumberZ(i);
   draw(q.s===1?carNumbers[car-1]:ngNegNumbers[car-1],q.x+q.s*(sideX(2.80)+.006),2.80,z+dz,q.s===1?0:Math.PI);
-  if(t.door>.015||t.cleanDoor>.015&&(car===3||car===7))for(let side of [-1,1])draw(e7SideLight,q.x+side*(sideX(2.99)+.043),2.99,z+e7IndicatorZ(i))
+  if(t.door>.015||t.cleanDoor>.015&&(car===3||car===7))for(let side of [-1,1])draw(e7SideLight,q.x+side*(sideX(2.86)+.043),2.86,z+e7IndicatorZ(i))
  }
  let rear=t.dir===1?0:11;if(t.west&&t.frontCrew)rear=11-rear;let rz=carZ(rear)+t.offset;
  if(t.phase==='approach'||t.phase==='depart')draw(crewMonitor,q.x+q.s*1.63,2.69,rz+(rear===0?-5.62:5.62),t.dir===1?-.18:Math.PI-.18);
@@ -10516,7 +10516,7 @@ function westAutoPlan(t){
 function westAuto(t){return !!t.autoWest}
 function westTurn(t){return !!t.turnWest}
 function westService(tr,type,num){let up=westCfg().up.includes(tr),free=type==='つるぎ'?2:type==='はくたか'?3:0;return {type,name:type+num+'号',dest:up?(type==='つるぎ'?'富山':'東京'):'敦賀',seat:free?'1～'+free+'号車':'全車指定席',freeCount:free,empty:false}}
-function westType(tr){let c=westCfg(),allow=westName==='komatsu'?['つるぎ','はくたか']:westName==='toyama'?tr===14?['つるぎ']:['つるぎ','はくたか','かがやき']:westName==='kanazawa'&&tr===11?['はくたか','かがやき']:['つるぎ','はくたか','かがやき'];let weights={'つるぎ':45,'はくたか':30,'かがやき':25},r=Math.random()*allow.reduce((n,k)=>n+weights[k],0);return allow.find(k=>(r-=weights[k])<0)||allow[0]}
+function westType(tr){let c=westCfg(),allow=westName==='komatsu'?['つるぎ','はくたか']:westName==='toyama'?tr===14?['つるぎ']:['はくたか','かがやき']:westName==='kanazawa'&&tr===11?['はくたか','かがやき']:['つるぎ','はくたか','かがやき'];let weights={'つるぎ':45,'はくたか':30,'かがやき':25},r=Math.random()*allow.reduce((n,k)=>n+weights[k],0);return allow.find(k=>(r-=weights[k])<0)||allow[0]}
 function westJitter(){let r=Math.random();return westName==='komatsu'?r<.70?ri(10,20):r<.95?ri(-5,5):ri(-20,-10):westName==='kanazawa'?ngJitter('はくたか',false,mode==='normal'?'normal':'busy'):r<.85?ri(-15,5):r<.95?(Math.random()<.5?ri(-20,-15):ri(5,15)):ri(55,65)}
 function westTimetableStep(){return westName==='kanazawa'?60:westName==='toyama'||westName==='fukui'?30:15}
 function westRoundTime(t){let step=westTimetableStep();return Math.ceil(t/step)*step}
@@ -10598,17 +10598,19 @@ function westTraffic(t){
  const counts=doors.map(d=>{let pr=d.car>=11,free=d.car<=t.service.freeCount,total;
  if(westName==='komatsu')total=ri(0,pr?4:free?24:16)*factor;
  else total=md==='normal'?ri(0,pr?3:free?15:11):md==='busy'?ri(pr?2:free?16:8,pr?6:free?35:20):ri(pr?4:free?22:15,pr?9:free?42:31)*1.4;
- total=Math.round(total* (westName==='komatsu'?1:factor));let a=Math.round(total*(1-share)),b=total-a;if(turn){a=Math.round(total*rand(.65,.95));b=Math.round(total*rand(.72,1.14));}return {d,a,b};});
+ total=Math.round(total* (westName==='komatsu'?1:factor));let a=Math.round(total*(1-share)),b=total-a;if(turn){a=Math.round(total*rand(.65,.95));b=Math.round(total*rand(.72,1.14));}if(!normal&&!turn&&t.service.type==='かがやき'&&['toyama','kanazawa','fukui'].includes(westName)&&!pr){a=ri(5,13);b=ri(13,25);}return {d,a,b};});
  if(normal&&Math.random()<(westName==='komatsu'?.1:.2)){
   let car=ri(t.service.freeCount+1,10),n=ri(westName==='komatsu'?20:30,westName==='komatsu'?50:80),kind=westName==='fukui'?(up?'board':'alight'):Math.random()<.5?'board':'alight',ds=counts.filter(o=>o.d.car===car);t.group={car,n,kind};ds.forEach((o,i)=>o[kind==='board'?'b':'a']+=Math.floor(n/ds.length)+(i<n%ds.length?1:0));
  }
  for(let car=1;car<=12;car++)for(let k of ['a','b']){let ds=counts.filter(o=>o.d.car===car),sum=ds.reduce((n,o)=>n+o[k],0);if(sum>98){let left=98;ds.forEach((o,i)=>{o[k]=i===ds.length-1?left:Math.min(left,Math.floor(o[k]*98/sum));left-=o[k]});}}
- for(let {d,a,b} of counts){let step=rand(.66,1.2),st=westStair(d,t.track),first=rand(.2,1.9);
+ const target=!normal&&!turn&&['toyama','kanazawa','fukui'].includes(westName)?t.service.type==='かがやき'?rand(40,70):t.service.type==='はくたか'?(westName==='kanazawa'?rand(120,150):westName==='fukui'&&!up?rand(60,90):rand(90,120)):0:0;
+ const maxCount=Math.max(1,...counts.map(o=>o.a+o.b));
+ for(let {d,a,b} of counts){let step=target?Math.max(.5,(target-5)/maxCount):rand(.66,1.2),st=westStair(d,t.track),first=rand(.2,1.9);
   for(let i=0;i<a;i++){let at=first+i*step;t.people.push({kind:'alight',d,i,at,end:at+1.5,st,model:passengerModel(),luggage:Math.random()<(normal?.50:.55)});t.alightFinish=Math.max(t.alightFinish,at+1.5)}
-  let base=turn?2:Math.max(1.1,first+a*step+1.6),rate=rand(.74,1.14);
+  let base=turn?2:Math.max(1.1,first+a*step+1.6),rate=target?step:rand(.74,1.14);
   for(let i=0;i<b;i++){let pt=westQueue(t,d,i,b);if(!pt)continue;let at=base+i*rate,p={kind:'board',d,i,at,end:at+1.9,st,model:passengerModel(),queueX:pt.x,queueZ:pt.z,luggage:Math.random()<(normal?.50:.55)};t.people.push(p);t.boardFinish=Math.max(t.boardFinish,p.end)}
  }
- for(const p of t.people){const r=westPassengerRoute(p,t),speed=p.luggage?1.32:1.55;if(p.kind==='alight'){p.crossDuration=Math.hypot(r.door.x-r.exitEdge.x,r.door.z-r.exitEdge.z)/speed;p.end=p.at+p.crossDuration;t.alightFinish=Math.max(t.alightFinish,p.end);}else if(p.kind==='board'){p.edgeDelay=.38;p.end=p.at+p.edgeDelay+Math.hypot(r.edge.x-r.door.x,r.edge.z-r.door.z)/speed;t.boardFinish=Math.max(t.boardFinish,p.end);}}
+ for(const p of t.people){const r=westPassengerRoute(p,t),speed=1.0;if(p.kind==='alight'){p.crossDuration=Math.hypot(r.door.x-r.exitEdge.x,r.door.z-r.exitEdge.z)/speed;p.end=p.at+p.crossDuration;t.alightFinish=Math.max(t.alightFinish,p.end);}else if(p.kind==='board'){p.edgeDelay=.38;p.end=p.at+p.edgeDelay+Math.hypot(r.edge.x-r.door.x,r.edge.z-r.door.z)/speed;t.boardFinish=Math.max(t.boardFinish,p.end);}}
  delete t.queueOccupied;
 }
 function westSchedule(){
@@ -10628,7 +10630,7 @@ function westActivate(){
  }
  westSchedule();
 }
-function westWaitDuration(t,p){return Math.abs(p.queueZ-westStairMouth(p.st))/1.55+12}
+function westWaitDuration(t,p){return Math.abs(p.queueZ-westStairMouth(p.st))/(p.luggage?1:1.2)+12}
 function westStairMouth(st){return st.z+st.dir*(st.es?7.25:6.25)}
 function westPts(t,p,exit=false){
  const {T,L}=westWorld(),q=T[t.track],st=p.st,mouth=westStairMouth(st),lane=westQueueLane(q,p.d.z),face=-q.s*Math.PI/2,F=L.floor;
@@ -10646,7 +10648,7 @@ function westPassengerRoute(p,t){
  if(p.exchangeRoute)return p.exchangeRoute;
  const q=westPts(t,p,p.kind==='alight');
  return p.exchangeRoute={wait:q.queue,door:q.door,edge:q.edge,exitEdge:q.aisle,
- speed:p.luggage?1.32:1.55,exit:[q.aisle,q.lane,q.entry,q.bottom],entry:[q.bottom,q.entry,q.lane,ngPt(q.lane.x,q.queue.z,q.queue.y),q.queue],late:[q.entry,q.lane,q.aisle],lateEnd:q.aisle};
+ speed:p.luggage?1.0:1.2,exitSpeed:p.luggage?1.0:1.2,exit:[q.aisle,q.lane,q.entry,q.bottom],entry:[q.bottom,q.entry,q.lane,ngPt(q.lane.x,q.queue.z,q.queue.y),q.queue],late:[q.entry,q.lane,q.aisle],lateEnd:q.aisle};
 }
 function westPerson(p,t,now){return sharedExchangePosition(p,t,now,westPassengerRoute(p,t),1);}
 function westCleaner(p,t,now){let q=westPts(t,{...p,st:westStair(p.d,t.track),queueX:westQueueLane(westWorld().T[t.track],p.d.z),queueZ:p.d.z-.65});
