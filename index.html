@@ -6205,11 +6205,43 @@ function sharedAdvanceExchangeClocks(t,dt,open,boarding){
  t.alightClock=(t.alightClock??0)+dt;
  if(boarding)t.boardClock=(t.boardClock??0)+dt;
 }
+function sharedExchangePosition(p,t,now,r,pace=1){
+ if(p.appearAt!=null&&now<p.appearAt)return null;
+ const waiting=t.phase==='waiting'||t.phase==='approach';
+ if(p.kind==='alight'){
+  if(waiting||p.at+1.5<=(t.skipAlightClock??-1))return null;
+  const e=t.alightClock-p.at,cross=1.5/pace;if(e<0)return null;
+  if(e<cross)return ngAlong(r.door,r.exitEdge||r.edge,e/cross);
+  p.exitWalkAt??=now-Math.max(0,e-cross);
+  const elapsed=Math.max(e-cross,now-p.exitWalkAt);
+  return r.exitAt?r.exitAt(elapsed):ngWalkPath(r.exit,elapsed,1.6*pace);
+ }
+ if(p.kind==='late'){
+  if(now<p.enter)return null;
+  if(now<p.readyAt)return r.lateAt?r.lateAt(now):ngWalkPath(r.late,now-p.enter,1.55)||r.lateEnd;
+  return p.lateBoard==null?r.lateEnd:now<p.lateBoard+2.4?ngAlong(r.lateEnd,r.door,(now-p.lateBoard)/2.4):null;
+ }
+ if(p.waitReady!=null&&now<p.waitReady){
+  if(r.entryAt)return r.entryAt(now);
+  return ngWalkPath(r.entry,now-p.appearAt,1.55)||r.wait;
+ }
+ if(waiting)return r.wait;
+ const clock=t.boardClock;if(clock>=p.end)return null;
+ if(t.stage==='alighting'||t.stage==='cleaning'||t.stage==='cleanClosing')return r.wait;
+ const speed=r.speed||1.55,begin=Math.max(0,p.at-Math.hypot(r.wait.x-r.edge.x,r.wait.z-r.edge.z)/speed/pace);
+ return sharedBoardPosition(r.wait,r.edge,r.door,clock,begin,p.at+.38,p.end,ngAlong);
+}
 function ngPPosition(p,t,now){if(t.west)return westPerson(p,t,now);
  if(p.appearAt!=null&&now<p.appearAt)return null;
  if(t.phase==='waiting'||t.phase==='approach'){if(p.kind==='alight')return null;if(p.kind==='board'&&(p.waitReady==null||now>=p.waitReady))return p.ngWaitPt??=ngPt(p.queueX,p.queueZ,NG_FLOOR,-NG_TRACK[t.track].s*Math.PI/2);}
  let pace=t.track===13&&t.md==='peak'&&t.service.type==='はくたか'&&p.d.car<=t.service.freeCount&&['alight','board'].includes(p.kind)? .9:1;
  let q=NG_TRACK[t.track],d=p.d,side=q.s,face=-side*Math.PI/2,wait=ngPt(p.queueX,p.queueZ,NG_FLOOR,face),door=ngPt(q.x+side*1.32,d.z,NG_FLOOR,face),edge=ngPt(q.x+side*2.73,d.z,NG_FLOOR,face);
+ if(p.kind==='board'||p.kind==='alight'||p.kind==='late'){
+  const r=p.eastExchangeRoute??={wait,door,edge,exitAt:e=>ngExitPath(q,d,e,pace),speed:p.luggage&&t.track===13&&['はくたか','かがやき'].includes(t.service.type)?1.32:1.55,lateEnd:edge,
+   lateAt:n=>{let st=p.st,bot=ngStairBottom(st),lane=q.x+side*3.16;if(n<p.bottomAt)return ngStairsPt(q.c,st,(n-p.enter)/(p.bottomAt-p.enter),true);return ngWalkPath([ngPt(q.c,bot),ngPt(lane,bot+st.dir*.3),ngPt(lane,d.z),edge],n-p.bottomAt,1.55)||edge;},
+   entryAt:n=>{if(p.waitEnter==null)return wait;if(n<p.waitEnter)return null;if(n<p.waitBottom)return ngStairsPt(q.c,p.st,(n-p.waitEnter)/(p.waitBottom-p.waitEnter),true);let bot=ngStairBottom(p.st),lane=q.x+side*3.16;return ngWalkPath([ngPt(q.c,bot),ngPt(lane,bot+p.st.dir*.3),ngPt(lane,p.queueZ),wait],n-p.waitBottom,1.55)||wait;}};
+  return sharedExchangePosition(p,t,now,r,pace);
+ }
  if(p.kind==='alight'){
   let elapsed=t.alightClock-p.at;if(p.at+1.5<=(t.skipAlightClock??-1))return null;if(elapsed<0||t.phase==='waiting'||t.phase==='approach')return null;
   let crossing=1.5/pace;
@@ -6325,7 +6357,7 @@ function drawSuitcase(x,y,z,rot){if(!ngSuitcase){let m=new Mesh();m.box(.36,.36,
 function ngDrawPerson(p,pt,now,clean=false){
  if(!pt||!ngVisible(pt.x,pt.z,1))return;
  let dist=Math.hypot(pt.x-eye[0],pt.z-eye[2]),animate=pt.moving&&(!krActive||dist<32||protectedAlight(p,pt.z)),phase=animate?Math.floor(now*(p.kind==='selfTransfer'?8:5)+(p.i||0))%4:0;
- let model=clean?(ngCleaners??=(Array.from({length:4},(_,i)=>ngCleanerModel(i*Math.PI/2))))[phase]:p.skiGear!=null&&dist<32?getIiyamaGear(p,phase):(dist<15||animate&&protectedAlight(p,pt.z)&&dist<100)?ppl[p.model][phase]:dist<32?lodPpl[p.model]:krActive&&dist>85?ultraCrowd()[p.model]:ngFarModels()[p.model];
+ let model=clean?(ngCleaners??=(Array.from({length:4},(_,i)=>ngCleanerModel(i*Math.PI/2))))[phase]:p.skiGear!=null&&dist<32?getIiyamaGear(p,phase):(dist<15)?ppl[p.model][phase]:dist<32?lodPpl[p.model]:krActive&&dist>85?ultraCrowd()[p.model]:ngFarModels()[p.model];
  draw(model,pt.x,pt.y+(animate?Math.sin(now*7+(p.i||0))*.012:0),pt.z,pt.rot);
  if(!clean&&p.luggage&&p.skiGear==null&&(p.role==='linger'||dist<40))drawSuitcase(pt.x,pt.y,pt.z,pt.rot);
 }
@@ -10608,26 +10640,14 @@ function westPts(t,p,exit=false){
  let zz=mouth;for(let i=0;i<12&&westBlocked((x+lane)/2,zz,.1);i++)zz+=st.dir*.35;
  return {queue:wp,entry:ngPt(x,zz,F,face),bottom:ngPt(x,st.z-st.dir*(st.es?6.3:5.4),F-5.2,face),lane:ngPt(lane,zz,F,face),door:ngPt(q.x+q.s*1.32,p.d.z,F,face),edge:ngPt(q.gate+q.s*.12,p.d.z,F,face),aisle:ngPt(lane,p.d.z,F,face)};
 }
-function westPerson(p,t,now){
- if(p.appearAt!=null&&now<p.appearAt)return null;
- const q=p.westPts??=westPts(t,p,p.kind==='alight'),waiting=t.phase==='waiting'||t.phase==='approach',g=sim.west.states[t.track].gate;
- if(p.kind==='alight'){
-  if(waiting||t.door<.01&&t.alightClock<=0)return null;
-  let e=t.alightClock-p.at;if(e<0||p.at+1.5<=(t.skipAlightClock??-1))return null;
-  if(e<1.5)return ngAlong(q.door,q.aisle,e/1.5);
-  p.exitWalkAt??=now-Math.max(0,e-1.5);return ngWalkPath([q.aisle,q.lane,q.entry,q.bottom],Math.max(e-1.5,now-p.exitWalkAt),1.6);
- }
- if(p.kind==='late'){
-  if(now<p.enter)return null;if(now<p.readyAt)return ngWalkPath([q.entry,q.lane,q.aisle],now-p.enter,1.55)||q.aisle;
-  return p.lateBoard==null?q.aisle:now<p.lateBoard+2.4?ngAlong(q.aisle,q.door,(now-p.lateBoard)/2.4):null;
- }
- if(p.waitReady!=null&&now<p.waitReady)return ngWalkPath([q.bottom,q.entry,q.lane,ngPt(q.lane.x,q.queue.z,q.queue.y),q.queue],now-p.appearAt,1.55)||q.queue;
- let pre=(!['kanazawa','fukui'].includes(westName)&&g.value>.999&&t.phase==='stopped'&&t.stage==='boarding'&&p.i<2),wait=q.queue;
- if(pre){const tr=westWorld().T[t.track],side=ngPt(tr.x+tr.s*2.2,p.d.z+(p.i===0?-.72:.72),q.edge.y,q.edge.rot),e=Math.max(0,now-g.start-g.duration);wait=ngWalkPath([q.queue,q.edge,ngPt(side.x,p.d.z,side.y),side],e,1.55)||side;}
- if(waiting||t.stage==='alighting'||t.stage==='cleaning'||t.stage==='cleanClosing')return q.queue;
- let clock=t.boardClock,begin=Math.max(0,p.at-Math.hypot(wait.x-q.edge.x,wait.z-q.edge.z)/1.55);
- return sharedBoardPosition(wait,pre?null:q.edge,q.door,clock,begin,p.at+.4,p.end,ngAlong);
+// West supplies geometry only; exchange state and interpolation are shared with Nagano.
+function westPassengerRoute(p,t){
+ if(p.exchangeRoute)return p.exchangeRoute;
+ const q=westPts(t,p,p.kind==='alight');
+ return p.exchangeRoute={wait:q.queue,door:q.door,edge:q.edge,exitEdge:q.aisle,
+ exit:[q.aisle,q.lane,q.entry,q.bottom],entry:[q.bottom,q.entry,q.lane,ngPt(q.lane.x,q.queue.z,q.queue.y),q.queue],late:[q.entry,q.lane,q.aisle],lateEnd:q.aisle};
 }
+function westPerson(p,t,now){return sharedExchangePosition(p,t,now,westPassengerRoute(p,t),1);}
 function westCleaner(p,t,now){let q=westPts(t,{...p,st:westStair(p.d,t.track),queueX:westQueueLane(westWorld().T[t.track],p.d.z),queueZ:p.d.z-.65});
  if(t.phase==='waiting'&&now<t.actual-75)return null;if(['arrival','alighting','cleanClosing'].includes(t.stage)){let e=t.alightClock-p.entryAt;return e<0?q.queue:e<2.5?ngAlong(q.queue,q.door,e/2.5):null;}
  if(t.cleanRecall==null)return null;let d=westWorld().doors.find(d=>d.car===p.exitCar&&d.j===0),pt=westPts(t,{d,st:westStair(d,t.track)}),e=now-t.cleanRecall-2.15-(p.i%6)*.76;if(e<0)return null;if(e<1.75)return ngAlong(pt.door,pt.aisle,e/1.75);return ngWalkPath([pt.aisle,pt.lane,pt.entry],e-1.75,1.6)
