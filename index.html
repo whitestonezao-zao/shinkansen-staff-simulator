@@ -373,8 +373,8 @@ if(night>.001&&overlay<.5){fogColor=mix(fogColor,vec3(.023,.034,.055),night);boo
  else if(trainLit>.5){illum=1.04;}else illum=emitter?.95:.22;
   } if(szLight>7.5&&szLight<8.5){
   float wall=8.65+2.5*min(smoothstep(-51.5,-50.,P.z),1.-smoothstep(16.,17.5,P.z));
-  indoors=abs(P.z)<155.5&&abs(P.x)<wall+.15&&abs(P.x)>4.35&&P.y>-.35&&P.y<7.65;
-  if(trainLit>.5){illum=1.12;}else if(emitter){illum=1.;}else if(indoors){float above=smoothstep(5.4,7.45,P.y);illum=mix(1.12,.82,above);color+=night*vec3(.065,.067,.062)*(1.-.65*above);}else{illum=.28;}
+  indoors=abs(P.z)<155.5&&abs(P.x)<wall+.15&&P.y>-.85&&P.y<8.25;
+  if(trainLit>.5){illum=1.12;}else if(emitter){illum=1.;}else if(indoors){float above=smoothstep(5.4,7.45,P.y);float spill=smoothstep(0.,4.35,abs(P.x));illum=mix(mix(.87,1.12,spill),.88,above);color+=night*vec3(.065,.067,.062)*(1.-.30*above);}else{illum=.28;}
  } color*=mix(1.,illum,night);if(material>22.5&&material<23.5)color=mix(color,vec3(.035,.052,.075),night);if(indoors&&szLight<8.5&&material>3.5&&material<4.5)color+=night*vec3(.11,.12,.095);if(szLight>.5&&szLight<2.5&&material>3.5&&material<4.5&&(abs(P.x+21.1)<.25||abs(P.x-22.)<.25))color=vec3(.065,.085,.105);if(indoors&&szLight<8.5&&material>8.5&&material<9.5)color+=night*vec3(.08,.09,.07);
  if(headlightOn>.5&&material<13.5){
   vec3 dd=P-headlightCenter;float forward=dd.z;
@@ -4995,7 +4995,7 @@ function renderTrain(t,now,placement=null){
   if(i===2||i===6||e7&&i===9)at(panto,trainX,3.66,z);
   for(let dz of slotsFor(i,n))for(let j=0;j<2;j++){let side=j===0?-1:1,open=side===(placement?placement.side*placement.dir:1)?t.door:0;at(models.doors[j],trainX-side*(e7?e7DoorPlug(open):doorPlug(open)),0,z+dz+(e7?e7DoorSlide(open,dz):doorSlide(open,dz)))}
   at((isOmiya()?omiyaCarNumbers:carNumbers)[number-1],trainX+(placement?placement.side*placement.dir:1)*(sideX(2.80)+.004),2.80,z+(e7?e7NumberZ(i):i===n-1?-1.43:i===0?1.43:-9.38),placement&&placement.side*placement.dir===-1?Math.PI:0);
-  if(t.door>.015){if(e7){for(let side of [-1,1])at(e7SideLight,trainX+side*(sideX(3.12)+.043),3.12,z+e7IndicatorZ(i));}else{at(sideLight,trainX+sideX(2.97)+.005,2.97,z+(nose===1?-6.1:nose===-1?6.1:.15));at(sideLight,trainX-sideX(2.97)-.005,2.97,z+(nose===1?-6.1:nose===-1?6.1:.15));}}
+  if(t.door>.015){if(e7){for(let side of [-1,1])at(e7SideLight,trainX+side*(sideX(2.99)+.043),2.99,z+e7IndicatorZ(i));}else{at(sideLight,trainX+sideX(2.84)+.005,2.84,z+(nose===1?-6.1:nose===-1?6.1:.15));at(sideLight,trainX-sideX(2.84)-.005,2.84,z+(nose===1?-6.1:nose===-1?6.1:.15));}}
  }
  if(t.through)return;
  if(placement){let z=placement.z+placement.dir*CENTER(0,n),side=placement.side;if(t.phase==='approach'||t.phase==='depart')draw(crewMonitor,placement.x+side*1.63,2.69,z-placement.dir*(e7?5.62:.42),(placement.dir===1?0:Math.PI)+(t.phase==='approach'?-.18:Math.PI-.18));else if(t.door>.05)draw(staff,placement.x+side*2.28,1.13+PLATFORM_RISE,z+placement.dir*slotsFor(0,n)[0],-side*Math.PI/2);return;}
@@ -5973,7 +5973,7 @@ function ngAdvanceTrain(t,dt,now){
   if(t.stage==='closing'){
    t.door=sharedDoorMotion(now,t.closeStart,3,1,0);
    if(sharedDepartureDue(now,t.closeAt,t.departAt)){
-    if(ngReadySignal(t,now)&&(!t.west||sim.west.states[t.track].gate.value<=.001&&sim.west.states[t.track].gate.target===0)){
+    if(ngReadySignal(t,now)){
      t.phase='depart';t.stage='depart';t.door=0;t.dir=t.west?t.departureDir:t.track===12?-1:1;t.departAt=now;if(!auto)sim.nag.lastDepart=now;if(t.kagayakiLink)t.kagayakiLink.departedAt=now;
      if(auto)ngSetBell(t,false);ngSetCue(t,false);if(!auto&&sim.nag.cueTrain===t)sim.nag.cueTrain=null
     }
@@ -6209,8 +6209,8 @@ function sharedExchangePosition(p,t,now,r,pace=1){
  if(p.appearAt!=null&&now<p.appearAt)return null;
  const waiting=t.phase==='waiting'||t.phase==='approach';
  if(p.kind==='alight'){
-  if(waiting||p.at+1.5<=(t.skipAlightClock??-1))return null;
-  const e=t.alightClock-p.at,cross=1.5/pace;if(e<0)return null;
+  if(waiting||p.at+(p.crossDuration??1.5)<=(t.skipAlightClock??-1))return null;
+  const e=t.alightClock-p.at,cross=(p.crossDuration??1.5)/pace;if(e<0)return null;
   if(e<cross)return ngAlong(r.door,r.exitEdge||r.edge,e/cross);
   p.exitWalkAt??=now-Math.max(0,e-cross);
   const elapsed=Math.max(e-cross,now-p.exitWalkAt);
@@ -6229,7 +6229,7 @@ function sharedExchangePosition(p,t,now,r,pace=1){
  const clock=t.boardClock;if(clock>=p.end)return null;
  if(t.stage==='alighting'||t.stage==='cleaning'||t.stage==='cleanClosing')return r.wait;
  const speed=r.speed||1.55,begin=Math.max(0,p.at-Math.hypot(r.wait.x-r.edge.x,r.wait.z-r.edge.z)/speed/pace);
- return sharedBoardPosition(r.wait,r.edge,r.door,clock,begin,p.at+.38,p.end,ngAlong);
+ return sharedBoardPosition(r.wait,r.edge,r.door,clock,begin,p.at+(p.edgeDelay??.38),p.end,ngAlong);
 }
 function ngPPosition(p,t,now){if(t.west)return westPerson(p,t,now);
  if(p.appearAt!=null&&now<p.appearAt)return null;
@@ -6243,7 +6243,7 @@ function ngPPosition(p,t,now){if(t.west)return westPerson(p,t,now);
   return sharedExchangePosition(p,t,now,r,pace);
  }
  if(p.kind==='alight'){
-  let elapsed=t.alightClock-p.at;if(p.at+1.5<=(t.skipAlightClock??-1))return null;if(elapsed<0||t.phase==='waiting'||t.phase==='approach')return null;
+  let elapsed=t.alightClock-p.at;if(p.at+(p.crossDuration??1.5)<=(t.skipAlightClock??-1))return null;if(elapsed<0||t.phase==='waiting'||t.phase==='approach')return null;
   let crossing=1.5/pace;
   if(elapsed<crossing)return ngAlong(door,edge,elapsed/crossing);
   p.exitWalkAt??=now-Math.max(0,elapsed-crossing);return ngExitPath(q,d,Math.max(elapsed-crossing,now-p.exitWalkAt),pace)
@@ -6280,7 +6280,7 @@ function ngPPosition(p,t,now){if(t.west)return westPerson(p,t,now);
  }
  if(clock>=p.end)return null;
  let walk=Math.hypot(wait.x-edge.x,wait.z-edge.z)/(p.luggage&&t.track===13&&['はくたか','かがやき'].includes(t.service.type)?1.32:1.55)/pace,begin=Math.max(p.kind==='guide'?p.reach:p.kind==='selfTransfer'?p.joinAt:0,p.at-walk);
- return sharedBoardPosition(wait,edge,door,clock,begin,p.at+.38,p.end,ngAlong)
+ return sharedBoardPosition(wait,edge,door,clock,begin,p.at+(p.edgeDelay??.38),p.end,ngAlong)
 }
 function ngMakeAmbient(n){
  const count=mode==='peak'?975:mode==='busy'?645:100;
@@ -6396,7 +6396,7 @@ function ngDrawTrain(t,now){
   }
   let dz=e7NumberZ(i);
   draw(q.s===1?carNumbers[car-1]:ngNegNumbers[car-1],q.x+q.s*(sideX(2.80)+.006),2.80,z+dz,q.s===1?0:Math.PI);
-  if(t.door>.015||t.cleanDoor>.015&&(car===3||car===7))for(let side of [-1,1])draw(e7SideLight,q.x+side*(sideX(3.12)+.043),3.12,z+e7IndicatorZ(i))
+  if(t.door>.015||t.cleanDoor>.015&&(car===3||car===7))for(let side of [-1,1])draw(e7SideLight,q.x+side*(sideX(2.99)+.043),2.99,z+e7IndicatorZ(i))
  }
  let rear=t.dir===1?0:11;if(t.west&&t.frontCrew)rear=11-rear;let rz=carZ(rear)+t.offset;
  if(t.phase==='approach'||t.phase==='depart')draw(crewMonitor,q.x+q.s*1.63,2.69,rz+(rear===0?-5.62:5.62),t.dir===1?-.18:Math.PI-.18);
@@ -10604,10 +10604,11 @@ function westTraffic(t){
  }
  for(let car=1;car<=12;car++)for(let k of ['a','b']){let ds=counts.filter(o=>o.d.car===car),sum=ds.reduce((n,o)=>n+o[k],0);if(sum>98){let left=98;ds.forEach((o,i)=>{o[k]=i===ds.length-1?left:Math.min(left,Math.floor(o[k]*98/sum));left-=o[k]});}}
  for(let {d,a,b} of counts){let step=rand(.66,1.2),st=westStair(d,t.track),first=rand(.2,1.9);
-  for(let i=0;i<a;i++){let at=first+i*step;t.people.push({kind:'alight',d,i,at,end:at+1.5,st,model:passengerModel(),luggage:!normal&&Math.random()<.55});t.alightFinish=Math.max(t.alightFinish,at+1.5)}
+  for(let i=0;i<a;i++){let at=first+i*step;t.people.push({kind:'alight',d,i,at,end:at+1.5,st,model:passengerModel(),luggage:Math.random()<(normal?.50:.55)});t.alightFinish=Math.max(t.alightFinish,at+1.5)}
   let base=turn?2:Math.max(1.1,first+a*step+1.6),rate=rand(.74,1.14);
-  for(let i=0;i<b;i++){let pt=westQueue(t,d,i,b);if(!pt)continue;let at=base+i*rate,p={kind:'board',d,i,at,end:at+1.9,st,model:passengerModel(),queueX:pt.x,queueZ:pt.z,luggage:!normal&&Math.random()<.55};t.people.push(p);t.boardFinish=Math.max(t.boardFinish,p.end)}
+  for(let i=0;i<b;i++){let pt=westQueue(t,d,i,b);if(!pt)continue;let at=base+i*rate,p={kind:'board',d,i,at,end:at+1.9,st,model:passengerModel(),queueX:pt.x,queueZ:pt.z,luggage:Math.random()<(normal?.50:.55)};t.people.push(p);t.boardFinish=Math.max(t.boardFinish,p.end)}
  }
+ for(const p of t.people){const r=westPassengerRoute(p,t),speed=p.luggage?1.32:1.55;if(p.kind==='alight'){p.crossDuration=Math.hypot(r.door.x-r.exitEdge.x,r.door.z-r.exitEdge.z)/speed;p.end=p.at+p.crossDuration;t.alightFinish=Math.max(t.alightFinish,p.end);}else if(p.kind==='board'){p.edgeDelay=.38;p.end=p.at+p.edgeDelay+Math.hypot(r.edge.x-r.door.x,r.edge.z-r.door.z)/speed;t.boardFinish=Math.max(t.boardFinish,p.end);}}
  delete t.queueOccupied;
 }
 function westSchedule(){
@@ -10645,7 +10646,7 @@ function westPassengerRoute(p,t){
  if(p.exchangeRoute)return p.exchangeRoute;
  const q=westPts(t,p,p.kind==='alight');
  return p.exchangeRoute={wait:q.queue,door:q.door,edge:q.edge,exitEdge:q.aisle,
- exit:[q.aisle,q.lane,q.entry,q.bottom],entry:[q.bottom,q.entry,q.lane,ngPt(q.lane.x,q.queue.z,q.queue.y),q.queue],late:[q.entry,q.lane,q.aisle],lateEnd:q.aisle};
+ speed:p.luggage?1.32:1.55,exit:[q.aisle,q.lane,q.entry,q.bottom],entry:[q.bottom,q.entry,q.lane,ngPt(q.lane.x,q.queue.z,q.queue.y),q.queue],late:[q.entry,q.lane,q.aisle],lateEnd:q.aisle};
 }
 function westPerson(p,t,now){return sharedExchangePosition(p,t,now,westPassengerRoute(p,t),1);}
 function westCleaner(p,t,now){let q=westPts(t,{...p,st:westStair(p.d,t.track),queueX:westQueueLane(westWorld().T[t.track],p.d.z),queueZ:p.d.z-.65});
@@ -10815,7 +10816,7 @@ function westRender(){
  ctx.asset.draw({night,states,trainDraw:()=>{if(!w)return;
   for(let t of Object.values(sim.nag.active)){if(!t)continue;ngDrawTrain(t,sim.time);if(!t.autoWest){ngDrawWaitingPeople(t,sim.time);for(let p of t.cleaners)ngDrawPerson(p,westCleaner(p,t,sim.time),sim.time,true);}}
   if(!sim.tour){drawIslandExits(sim.nag,sim.time);for(const tr of ctx.ids)if(!w.group.includes(tr)){let t=sim.nag.active[tr];if(!t||t.phase==='depart')t=sim.nag.queue.find(v=>v.track===tr);westDrawStatic(tr,t);}
-   for(const p of w.ambient||[]){if(!ngVisible(p.x,p.z,1))continue;draw(p.seated?westSeatModel(p.model):ngFarModels()[p.model],p.x,ctx.L.floor,p.z,p.rot);}
+   for(const p of w.ambient||[]){if(!ngVisible(p.x,p.z,1))continue;draw(p.seated?westSeatModel(p.model):Math.hypot(p.x-eye[0],p.z-eye[2])<15?ppl[p.model][0]:Math.hypot(p.x-eye[0],p.z-eye[2])<32?lodPpl[p.model]:ngFarModels()[p.model],p.x,ctx.L.floor,p.z,p.rot);}
    westAutoStaff(sim.time,true);
   }
   if(westName==='komatsu'&&!sim.tour){let el=sim.time-w.nextPass;if(Math.abs(el)<16){let tr=w.group[0]===11?12:11;ngDrawTrain({west:true,track:tr,n:12,phase:'depart',stage:'depart',dir:ctx.T[tr].dir,offset:el*32*ctx.T[tr].dir,door:0,cleanDoor:0,service:{type:'かがやき'},crewInside:true},sim.time);}if(el>18)w.nextPass=sim.time+rand(420,1000);}
