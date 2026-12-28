@@ -2185,7 +2185,7 @@ function drawOmiyaPairBoards(vp){
   omiyaPairFaces.push({k,j,buf,side:1,tex:gl.createTexture()});
   {let back=gl.createBuffer(),zz=-(omiyaBoardZ+.135);gl.bindBuffer(gl.ARRAY_BUFFER,back);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([r,lo,zz,0,1,l,lo,zz,1,1,l,hi,zz,1,0,r,lo,zz,0,1,l,hi,zz,1,0,r,hi,zz,0,0]),gl.STATIC_DRAW);omiyaPairFaces.push({k,j,buf:back,side:-1,tex:gl.createTexture()});}
  }}
- let d=new Date(),now=sim?.tour?d.getHours()*3600+d.getMinutes()*60+d.getSeconds():sim?.time??0,t=sim?.train,n=sim?.nextTrain??sim?.next;if(sim&&t&&n&&!sim.omPreview)sim.omPreview={arr:n.arr+sim.interval,service:makeService()};if(sim&&t?.phase==="depart"&&!sim.omPreview2)sim.omPreview2={arr:n.arr+2*sim.interval,service:makeService()};let upcoming=[t,n,sim?.omPreview,sim?.omPreview2].filter(q=>q&&q.phase!=="depart");let key=!!sim?.tour+'|'+Math.floor(now)+'|'+t?.phase+'|'+(t?.arr??0)+'|'+(n?.arr??0);
+ let d=new Date(),now=sim?.tour?d.getHours()*3600+d.getMinutes()*60+d.getSeconds():sim?.time??0,t=sim?.train,n=sim?.nextTrain??sim?.next;if(sim&&t&&n&&!sim.omPreview)sim.omPreview={arr:n.arr+sim.interval,service:makeService()};if(sim&&t?.phase==="depart"&&!sim.omPreview2)sim.omPreview2={arr:n.arr+2*sim.interval,service:makeService()};let upcoming=[t,n,sim?.omPreview,sim?.omPreview2].filter(q=>boardStillShown(q,now));let key=!!sim?.tour+'|'+Math.floor(now)+'|'+t?.phase+'|'+(t?.arr??0)+'|'+(n?.arr??0);
  if(key!==omiyaPairKey){omiyaPairKey=key;for(let f of omiyaPairFaces){let {k,j}=f;
   if(j!==1){let track=18-k*2-(j===2?1:0),rows=k===1?2:3,list=track===18?upcoming:(sim?.omUp||[]).filter(q=>q.track===track&&q.departAt+15>now);let faceKey=JSON.stringify([!!sim?.tour,mode,track,track===17?Math.ceil(now/600):0,list.slice(0,rows).map(o=>[o.arr,o.dep,o.service.type,o.service.name,o.service.dest,o.service.seat])]);if(f.faceKey===faceKey)continue;f.faceKey=faceKey;}
   let c=f.canvas||(f.canvas=document.createElement('canvas'));c.width=j===1?180:1024;c.height=j===1?[515,223,299][k]:[434,218,272][k];let g=c.getContext('2d'),w=c.width,h=c.height;
@@ -5809,7 +5809,7 @@ function ngTraffic(t){
   if(express&&d.car<11)step=(target-5)/Math.max(1,maxCount)*1.02;
   if(t.track===12){
    if(a>0)t.alightFinish=Math.max(t.alightFinish,aStart+(a-1)*step+1.5);
-   let base=Math.max(1.1,aStart+a*step+1.6),rate=normal?rand(.74,1.14):rand(.9,1.3);
+   let base=Math.max(1.1,aStart+a*step+1.6),rate=t.md==='normal'?rand(.74,1.14):rand(.9,1.3);
    if(b>0)t.boardFinish=Math.max(t.boardFinish,base+(b-1)*rate+1.9);
    continue;
   }
@@ -6416,19 +6416,30 @@ function ngBatchAmbient(n){
 let ngSuitcase=null,ngSnow=null;
 function drawSuitcase(x,y,z,rot){if(!ngSuitcase){let m=new Mesh();m.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);m.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);m.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let x of [.25,.47])m.box(x,.055,-.12,.065,.10,.08,'#24282b',0);ngSuitcase=m.upload();}draw(ngSuitcase,x,y,z,rot);}
 function sharedWalkVisual(p,x,y,z,rot,moving,now,clean=false,runner=false){
- const dist=Math.abs(z-eye[2]),near=dist<100,anim=near&&moving,fast=runner||(p.transfer?.speed??0)>2.3,phase=anim?Math.floor(now*(fast?8.4:4.6)+(p.i||0))%4:0;
- const model=clean?(ngCleaners??=Array.from({length:4},(_,i)=>ngCleanerModel(i*Math.PI/2)))[phase]:p.skiGear!=null&&near?getIiyamaGear(p,phase):p.schoolStudent?(near?schoolPpl[p.schoolUniform][p.schoolModel][phase]:schoolLod[p.schoolUniform][p.schoolModel]):near?ppl[p.model][phase]:ngFarModels()[p.model];
- draw(model,x,y+(anim?Math.sin(now*(fast?12:7)+(p.i||0))*(fast?.026:.012):0),z,rot);
- if(!clean&&p.luggage&&p.skiGear==null&&near)drawSuitcase(x,y,z,rot);
+ const dist=Math.hypot(x-eye[0],z-eye[2]),far=Math.abs(z-eye[2])>=100,near=!far&&dist<15,anim=!far&&moving&&dist<32,fast=runner||(p.transfer?.speed??0)>2.3,phase=anim?Math.floor(now*(fast?8.4:4.6)+(p.i||0))%4:0;
+ const model=clean?(ngCleaners??=Array.from({length:4},(_,i)=>ngCleanerModel(i*Math.PI/2)))[phase]:p.skiGear!=null&&!far&&dist<32?getIiyamaGear(p,phase):p.schoolStudent&&!far?(near?schoolPpl[p.schoolUniform]?.[p.schoolModel]?.[phase]:schoolLod[p.schoolUniform]?.[p.schoolModel]):near?ppl[p.model]?.[phase]:far?ultraCrowd()[p.model]:dist<32?lodPpl[p.model]:ngFarModels()[p.model];
+ draw(model||lodPpl[p.model],x,y+(anim?Math.sin(now*(fast?12:7)+(p.i||0))*(fast?.026:.012):0),z,rot);
+ if(!clean&&p.luggage&&p.skiGear==null&&!far&&(dist<40||p.role==='linger'))drawSuitcase(x,y,z,rot);
 }
 function ngDrawPerson(p,pt,now,clean=false){if(!pt||!ngVisible(pt.x,pt.z,1))return;sharedWalkVisual(p,pt.x,pt.y,pt.z,pt.rot,pt.moving,now,clean,p.kind==='selfTransfer');}
 // Waiting passengers: immutable per-door batches, released when the train stops.
 function ngReleaseWaitBatches(t){if(!t?.ngWaitGroups)return;for(let g of t.ngWaitGroups)if(g.meshes)for(let m of g.meshes)releaseMesh(m);t.ngWaitGroups=null;t.ngWaitOther=null;}
 let ngWaitLuggageData=null;
-function sharedWaitBatchBuild(g,position,ms=[new Mesh(),new Mesh(),new Mesh()]){let x=0,z=0;
-   if(!ngWaitLuggageData){let m=new Mesh();m.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);m.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);m.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let a of [.25,.47])m.box(a,.055,-.12,.065,.10,.08,'#24282b',0);ngWaitLuggageData=m.a;}
-   for(let p of g.rows){let pt=position(p),c=Math.cos(pt.rot),d=Math.sin(pt.rot);x+=pt.x;z+=pt.z;let models=[p.skiGear!=null?getIiyamaGear(p,0):ppl[p.model][0],p.skiGear!=null?getIiyamaGear(p,0):lodPpl[p.model],ngFarModels()[p.model]];for(let i=0;i<3;i++){crowdAppend(ms[i],models[i].data,pt.x,pt.y,pt.z,c,d);if(p.luggage&&p.skiGear==null)crowdAppend(ms[i],ngWaitLuggageData,pt.x,pt.y,pt.z,c,d);}}
-   g.x=x/g.rows.length;g.z=z/g.rows.length;g.meshes=ms.map(m=>m.upload());}
+function sharedWaitBatchBuild(g,position){
+ let x=0,z=0;g.batchPositions=[];g.meshes=[];
+ for(const p of g.rows){let pt=position(p);if(!pt||!Number.isFinite(pt.x)||!Number.isFinite(pt.z))continue;g.batchPositions.push({p,pt});x+=pt.x;z+=pt.z;}
+ const n=g.batchPositions.length;g.x=n?x/n:0;g.z=n?z/n:0;
+}
+function sharedWaitBatchDraw(g,radius=8){
+ if(!g.batchPositions?.length||!ngVisible(g.x,g.z,radius))return;
+ const d=Math.hypot(g.x-eye[0],g.z-eye[2]),i=Math.abs(g.z-eye[2])>=100?3:d<15?0:d<32?1:2;
+ if(!g.meshes[i]){
+  if(!ngWaitLuggageData){let m=new Mesh();m.box(.36,.36,-.12,.30,.56,.25,'#414b59',5);m.box(.36,.76,-.12,.025,.28,.025,'#8d969b',5);m.box(.36,.90,-.12,.17,.035,.035,'#33383b',5);for(let a of [.25,.47])m.box(a,.055,-.12,.065,.10,.08,'#24282b',0);ngWaitLuggageData=m.a;}
+  const m=new Mesh();for(const {p,pt} of g.batchPositions){const c=Math.cos(pt.rot),a=Math.sin(pt.rot),model=i<2&&p.skiGear!=null?getIiyamaGear(p,0):i===0?ppl[p.model]?.[0]:i===1?lodPpl[p.model]:i===2?ngFarModels()[p.model]:ultraCrowd()[p.model];if(!model?.data)continue;crowdAppend(m,model.data,pt.x,pt.y,pt.z,c,a);if(i<2&&p.luggage&&p.skiGear==null)crowdAppend(m,ngWaitLuggageData,pt.x,pt.y,pt.z,c,a);}
+  g.meshes[i]=m.upload();
+ }
+ draw(g.meshes[i]);
+}
 function ngDrawWaitingPeople(...args){return withCrowdDraws(()=>ngDrawWaitingPeopleRaw(...args));}
 function ngDrawWaitingPeopleRaw(t,now){
  if(crowdInst){for(const p of t.people)ngDrawPerson(p,ngPPosition(p,t,now),now);return;}
@@ -6436,9 +6447,8 @@ function ngDrawWaitingPeopleRaw(t,now){
  if(!t.ngWaitGroups){let groups=new Map();t.ngWaitOther=[];for(let p of t.people){if(p.kind==='alight')continue;if(p.kind!=='board'){t.ngWaitOther.push(p);continue;}let key=p.d.car+':'+p.d.j+':'+Math.floor(p.queueZ/6);if(!groups.has(key))groups.set(key,{rows:[],ready:-Infinity});let g=groups.get(key);g.rows.push(p);g.ready=Math.max(g.ready,p.waitReady??-Infinity,p.appearAt??-Infinity);}t.ngWaitGroups=[...groups.values()];}
  for(let p of t.ngWaitOther)ngDrawPerson(p,ngPPosition(p,t,now),now);
  for(let g of t.ngWaitGroups){if(now<g.ready){for(let p of g.rows)ngDrawPerson(p,ngPPosition(p,t,now),now);continue;}
-  if(!g.meshes){let ms=[new Mesh(),new Mesh(),new Mesh()];let x=0,z=0;
-   sharedWaitBatchBuild(g,p=>ngPPosition(p,t,now),ms);}
-  if(ngVisible(g.x,g.z,8)){let d=Math.hypot(g.x-eye[0],g.z-eye[2]);draw(g.meshes[Math.abs(g.z-eye[2])<100?0:2]);}
+  if(!g.meshes)sharedWaitBatchBuild(g,p=>ngPPosition(p,t,now));
+  sharedWaitBatchDraw(g);
  }
 }
 function ngCrewStairRoute(q,z){
@@ -6700,7 +6710,7 @@ function mrLabelFaces(){
   let tex=gl.createTexture();uploadMizTexture(tex,canvas);for(let z of MR_SIGN_Z)mrSigns.push({tex,buf:ngStationFace(moriX(c,z),4.25,2.45,.70,z,side)});
  }
 }
-function mrBoardRows(tr){if(!sim?.mr||tr===11)return [];return [...Object.values(sim.mr.active),...sim.mr.queue].filter(t=>t.track===tr&&boardStillShown(t,sim.time)).sort((a,b)=>a.dep-b.dep).slice(0,6)}
+function mrBoardRows(tr){if(!sim?.mr||tr===11)return [];return [...Object.values(sim.mr.active),...sim.mr.queue].filter(t=>t&&t.track===tr&&boardStillShown(t,sim.time)).sort((a,b)=>a.dep-b.dep).slice(0,6)}
 function mrBoardTexture(it,now){
  let c=it.canvas||(it.canvas=document.createElement('canvas'));c.width=it.clock?180:1024;c.height=434;let g=c.getContext('2d'),w=c.width,h=c.height;
  g.fillStyle='#3c3d40';g.fillRect(0,0,w,h);
@@ -6806,7 +6816,7 @@ function mrDrawTrainPassengers(t,now){
  const staticWait=(t.initialQueue||now>=t.actual-2)&&((t.hay&&(t.phase==='waiting'||t.phase==='approach'))||(t.track===12&&t.phase!=='depart'&&now>=t.dep-360&&now<t.dep-8));
  if(!staticWait){mrReleaseWaitBatch(t);for(const p of t.people){let pt=mrPassenger(t,p,now);if(pt)ngDrawPerson(p,mrClearColumn(t,p,pt),now);}return;}
  if(!t.mrWaitBatches){let groups=new Map();for(const p of t.people){let pt=mrPassenger(t,p,now);if(!pt)continue;pt=mrClearColumn(t,p,pt);let key=Math.floor(pt.z/6);if(!groups.has(key))groups.set(key,{rows:[],positions:new Map()});let g=groups.get(key);g.rows.push(p);g.positions.set(p,pt);}t.mrWaitBatches=[...groups.values()];mrWaitBatchTrains.add(t);}
- for(const g of t.mrWaitBatches){if(!g.meshes)sharedWaitBatchBuild(g,p=>g.positions.get(p));if(ngVisible(g.x,g.z,8)){let d=Math.hypot(g.x-eye[0],g.z-eye[2]);draw(g.meshes[Math.abs(g.z-eye[2])<100?0:2]);}}
+ for(const g of t.mrWaitBatches){if(!g.meshes)sharedWaitBatchBuild(g,p=>g.positions.get(p));sharedWaitBatchDraw(g);}
 }
 function mrDrawPeople(...args){return withCrowdDraws(()=>mrDrawPeopleRaw(...args));}
 function mrDrawPeopleRaw(){if(!sim?.mr)return;for(const t of mrWaitBatchTrains)if(!Object.values(sim.mr.active).includes(t)&&!sim.mr.queue.includes(t))mrReleaseWaitBatch(t);for(const t of Object.values(sim.mr.active)){let w=t.extraWait;if(w&&sim.time>=w.start&&sim.time<w.end){let pt=mrPathPoint(w.route,sim.time-w.start,1.4);if(pt)ngDrawPerson(w,pt,sim.time);}}mrAmbientPeople();let now=sim.time;drawIslandExits(sim.mr,now,true);for(let t of [...Object.values(sim.mr.active),...sim.mr.queue.filter(t=>t.actual-now<(t.hay?180:90)&&!sim.mr.active[t.track]).filter((t,i,a)=>a.findIndex(v=>v.track===t.track)===i)]){mrPeople(t);mrDrawTrainPassengers(t,now);if(t.track===13&&t.phase==='stopped')for(let i=0;i<10;i++){let pt=mrCleaner(t,i,now);if(pt)ngDrawPerson({i,model:0},pt,now,true);}}}
@@ -9116,6 +9126,9 @@ function westPanelHit(tr,origin,ray,cab,p,q,t){
  if(h&&h.y-F>=p.gateRect.y0&&h.y-F<=p.gateRect.y1&&s*(h.z-cab.z)>=p.gateRect.v0&&s*(h.z-cab.z)<=p.gateRect.v1)hits.push({tr,key:'gate',d:h.d});
  return hits.sort((a,b)=>a.d-b.d)[0]||null;
 }
+function westStationNameArt(g,x,y,w,h,name,kana,roman,left,right){
+ g.save();g.translate(x,y);g.scale(w/1000,h/279);g.fillStyle='#f3f3ef';g.fillRect(0,0,1000,279);g.fillStyle='#0871b6';g.font='italic bold 55px Arial';g.textAlign='left';g.fillText('JR',75,87);g.fillStyle='#222524';g.textAlign='center';g.font='bold 100px sans-serif';g.fillText([...name].join('　'),535,109,650);g.font='bold 36px sans-serif';g.fillText(kana+'　'+roman,500,175,850);g.fillStyle='#0871b6';g.fillRect(0,204,1000,75);g.fillStyle='#fff';g.font='bold 29px sans-serif';g.textAlign='left';g.fillText('← '+left[0],28,233,455);g.textAlign='right';g.fillText(right[0]+' →',972,233,455);g.font='24px sans-serif';g.textAlign='left';g.fillText(left[1],70,263,430);g.textAlign='right';g.fillText(right[1],930,263,430);g.restore();
+}
 const komatsuAssets=(()=>{
 const WEST={name:'小松',length:310,lo:-155,hi:155,trackX:2.40,edge:4.45,gate:6.00,wallN:8.65,wallW:11.15,
  floor:1.125+PLATFORM_RISE,roof:7.45,wideA:-50,wideB:16,stair:-42,wait:-28.8,lift:-18,office:-9,es:7.8,stand:-9};
@@ -9157,9 +9170,7 @@ function westSlabRail(m,x,details=m){
  }
  for(let s of [-1,1]){let r=x+s*.718;b(r,.338,0,.145,.065,780,'#5e5551',5);b(r,.403,0,.064,.120,780,'#776d65',5);b(r,.476,0,.074,.064,780,'#c5c7c5',5);}
 }
-function westStationNameArt(g,x,y,w,h,name,kana,roman,left,right){
- g.save();g.translate(x,y);g.scale(w/1000,h/279);g.fillStyle='#f3f3ef';g.fillRect(0,0,1000,279);g.fillStyle='#0871b6';g.font='italic bold 55px Arial';g.textAlign='left';g.fillText('JR',75,87);g.fillStyle='#222524';g.textAlign='center';g.font='bold 100px sans-serif';g.fillText([...name].join('　'),535,109,650);g.font='bold 36px sans-serif';g.fillText(kana+'　'+roman,500,175,850);g.fillStyle='#0871b6';g.fillRect(0,204,1000,75);g.fillStyle='#fff';g.font='bold 29px sans-serif';g.textAlign='left';g.fillText('← '+left[0],28,233,455);g.textAlign='right';g.fillText(right[0]+' →',972,233,455);g.font='24px sans-serif';g.textAlign='left';g.fillText(left[1],70,263,430);g.textAlign='right';g.fillText(right[1],930,263,430);g.restore();
-}
+
 function wStationSign(m,s,z){
  const x=s*(wWall(z)-.43),b=(...v)=>m.box(...v);
  b(x,F+1.38,z,.17,2.15,2.65,'#444b4e',5);
@@ -10938,7 +10949,7 @@ function westBell(tr,physical=false){let w=sim.west,s=w.states[tr];if(!physical&
 function westCue(tr,on){let w=sim.west,s=w.states[tr];if(s.cueHeld===on||on&&w.group.some(k=>k!==tr&&(w.states[k].bellOn||w.states[k].cueHeld)))return;s.cueHeld=on;s.pendingCue=on;if(!on){if(s.sounds.cue){s.sounds.cue.pause();s.sounds.cue.currentTime=0}if(s.train)s.train.signal=false;return}
  if(s.train){s.train.signal=true;ngCueTap(s.train,sim.time);}
 }
-function westRelease(){westReleaseMobileCue();if(sim?.west)for(let tr of sim.west.group)westCue(tr,false);westCuePointer=null}
+function westRelease(){westReleaseMobileCue();if(sim?.west)for(let tr of sim.west.group)westCue(tr,false);westCuePointer=null;westPointers.clear()}
 function westAfterDraw(){if(!sim?.west)return;let w=sim.west;for(let tr of w.group){let s=w.states[tr];for(let [p,k] of [['pendingBell','melody'],['pendingCue','cue']])if(s[p]){s[p]=false;let session=w;requestAnimationFrame(()=>{if(sim?.west===session&&!paused&&(k==='melody'?s.bellOn:s.cueHeld))westPlay(tr,k)})}}}
 function westClean(){let t=sim.nag.active[westSelect()];if(!t?.turnWest||!ngCleaningReady(t)){notice('清掃員の乗車完了をお待ちください');return false;}t.stage='cleanClosing';t.closeStart=sim.time;t.closeAt=sim.time+trainDoorSeconds(t);notice('業務放送　'+westLabel(t.track)+' ドアを閉めてください');return true}
 function westAdvance(dt,move=true){
@@ -11088,7 +11099,7 @@ function westStaticOppRows(tr,t){
 function westDrawStatic(tr,t,follow=false){
  const w=sim.west,ctx=westWorld(),slot=follow?((w.followBatches??={})[tr]??={}):t||((w.staticBatches??={})[tr]??={});
  if(!slot.westStaticGroups){const g=new Map();for(const p of (follow?w.followRows?.[tr]||[]:westStaticOppRows(tr,t))){let k=Math.floor(p.z/8);if(!g.has(k))g.set(k,{rows:[],x:0,z:0});g.get(k).rows.push(p);}slot.westStaticGroups=[...g.values()];for(const b of slot.westStaticGroups){sharedWaitBatchBuild(b,p=>({x:p.x,y:ctx.L.floor,z:p.z,rot:p.rot}));}}
- for(const b of slot.westStaticGroups)if(ngVisible(b.x,b.z,9)){let d=Math.hypot(b.x-eye[0],b.z-eye[2]);draw(b.meshes[Math.abs(b.z-eye[2])<100?0:2]);}
+ for(const b of slot.westStaticGroups)sharedWaitBatchDraw(b,9);
 }
 function westReleaseStatic(t){for(const b of t?.westStaticGroups||[])for(const m of b.meshes||[])releaseMesh(m);if(t)t.westStaticGroups=null;}
 function westRender(){
@@ -11121,8 +11132,10 @@ function westBoardUpdate(ctx){
 function westKey(e){if(e.code==='Escape'){if(!e.repeat)(paused?resume():pause());e.preventDefault();return}if(paused)return;keys.add(e.code);if(e.repeat)return;let tr=westSelect();switch(e.code){case 'KeyB':westBell(tr);break;case 'KeyN':westCue(tr,true);break;case 'KeyO':westGate(tr,1);break;case 'KeyP':westGate(tr,0);break;case 'KeyU':if(!sim.tour)westClean();break;case 'KeyT':westSkip();break;default:return}e.preventDefault()}
 function westHit(event=null){let ray=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];if(event?.pointerType==='touch'){let b=C.getBoundingClientRect(),v=(1-2*(event.clientY-b.top)/b.height)*Math.tan(Math.PI/6.10),h=(2*(event.clientX-b.left)/b.width-1)*Math.tan(Math.PI/6.10)*b.width/b.height;let r=[-Math.cos(yaw),0,Math.sin(yaw)],u=[-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),-Math.cos(yaw)*Math.sin(pitch)];ray=ray.map((a,i)=>a+h*r[i]+v*u[i]);let l=Math.hypot(...ray);ray=ray.map(a=>a/l);}let ctx=westWorld(),w=sim.west,hits=[];for(let tr of w.group){let q=ctx.T[tr],s=w.states[tr],h=ctx.asset.hitPanel(tr,eye,ray,s);if(h)hits.push(h);if(westName!=='komatsu'&&Math.abs(ray[0])>.02){let d=(q.gate-eye[0])/ray[0],z=eye[2]+ray[2]*d,y=eye[1]+ray[1]*d;if(d>.03&&d<2.8&&Math.abs(z-q.staff)<.50&&y>ctx.L.floor+.08&&y<ctx.L.floor+1.36)hits.push({tr,key:'staff',d});}}return hits.sort((a,b)=>a.d-b.d)[0]}
 C.addEventListener('pointerdown',e=>{if(!sim?.west||paused||!running||e.button!==0||e.pointerType!=='touch'&&document.pointerLockElement!==C)return;let hit=westHit(e);if(!hit)return;westPointers.set(e.pointerId,{hit,x:e.clientX,y:e.clientY});if(hit.key==='cue'){westCuePointer=hit.tr;westCue(hit.tr,true)}});
-C.addEventListener('pointerup',e=>{let record=westPointers.get(e.pointerId);if(!record)return;westPointers.delete(e.pointerId);let {hit,x,y}=record;if(hit.key==='cue'){if(sim?.west)westCue(hit.tr,false);westCuePointer=null;return}if(!sim?.west||paused||Math.hypot(e.clientX-x,e.clientY-y)>8)return;let s=sim.west.states[hit.tr];switch(hit.key){case 'cupboard':s.cupboardGoal=1-s.cupboardGoal;break;case 'staff':s.staffGoal=1-s.staffGoal;break;case 'gate':westGate(hit.tr);break;case 'melody':westBell(hit.tr,true);break;}});
-for(const event of ['pointercancel','lostpointercapture'])C.addEventListener(event,e=>{let record=westPointers.get(e.pointerId);westPointers.delete(e.pointerId);if(record?.hit.key==='cue'&&sim?.west){westCue(record.hit.tr,false);westCuePointer=null;}});
+C.addEventListener('pointerup',e=>{let record=westPointers.get(e.pointerId);if(!record)return;westPointers.delete(e.pointerId);let {hit,x,y}=record;if(hit.key==='cue'){westReleasePointerCue(hit.tr);return}if(!sim?.west||paused||Math.hypot(e.clientX-x,e.clientY-y)>8)return;let s=sim.west.states[hit.tr];switch(hit.key){case 'cupboard':s.cupboardGoal=1-s.cupboardGoal;break;case 'staff':s.staffGoal=1-s.staffGoal;break;case 'gate':westGate(hit.tr);break;case 'melody':westBell(hit.tr,true);break;}});
+function westReleasePointerCue(tr){if(sim?.west&&![...westPointers.values()].some(p=>p.hit.key==='cue'&&p.hit.tr===tr))westCue(tr,false);westCuePointer=[...westPointers.values()].find(p=>p.hit.key==='cue')?.hit.tr??null;}
+window.addEventListener('blur',()=>{if(sim?.west)westRelease();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&sim?.west)westRelease();});
+for(const event of ['pointercancel','lostpointercapture'])C.addEventListener(event,e=>{let record=westPointers.get(e.pointerId);westPointers.delete(e.pointerId);if(record?.hit.key==='cue')westReleasePointerCue(record.hit.tr);});
 if(location.search.includes('test=1'))Object.assign(window.demoTest,{westEnter:k=>enterStation(k),westState:()=>sim?.west,westMake,westSelect,westGate,westCue,westBell,westClean,westAdvance,westSkip,westWorld,westReady,westPerson,westHit,westAim:(tr,key)=>{let ctx=westWorld(),q=ctx.T[tr],k=westName==='komatsu'?q.s:tr,p=ctx.world.panels[k],door=ctx.world.doors[k],pt=key==='cue'?p.cue:key==='melody'?p.mel:[door.x,ctx.L.floor+1.44,door.z-q.face*door.width/2];eye.splice(0,3,pt[0]-q.face*.85,pt[1]+.18,pt[2]);yaw=q.face*Math.PI/2;pitch=Math.atan2(-.18,.85);return westHit();}});
 
 function westSetTrainBell(t,v){if(t.bell===v)return;t.bell=v;let s=sim.west.states[t.track];s.bellOn=v;if(v)westPlay(t.track,'melody');else{westPAStopBell(s);if(s.sounds.melody){s.sounds.melody.pause();s.sounds.melody.currentTime=0;}}}
