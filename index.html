@@ -3383,7 +3383,7 @@ $('stationPickerOpen').onclick=()=>{showRoutes();$('audioMenu').style.display='n
 $('routeBack').onclick=()=>pickerRoute?showRoutes():closeStationPicker();
 $('startTime').oninput=()=>updateTimeEquipment();
 $('stationType').onchange=e=>chooseStation(e.target.value);
-$('mizTrack').onchange=e=>{if(westSelected()){westPose(westGroup().find(t=>westCfg().through.includes(t)||t===westCfg().turn)||westGroup()[0]);westClock();menuFrameKey=null;return;}if(fk){if(mode==='busy')applyModeStartTime();menuFrameKey=null;return;}if(krSelected||kitSelected||szSelected)return;if(isOmiya()){omiyaUpper=e.target.value==='14';chooseStation('omiya');return;}const selected=STATION_TRACKS[stationKey()].find(t=>String(t.track)===e.target.value);if(selected)chooseStation(selected.mode);else syncStationControls()};
+$('mizTrack').onchange=e=>{if(westSelected()){westMenuPose();westClock();menuFrameKey=null;return;}if(fk){if(mode==='busy')applyModeStartTime();menuFrameKey=null;return;}if(krSelected||kitSelected||szSelected)return;if(isOmiya()){omiyaUpper=e.target.value==='14';chooseStation('omiya');return;}const selected=STATION_TRACKS[stationKey()].find(t=>String(t.track)===e.target.value);if(selected)chooseStation(selected.mode);else syncStationControls()};
 $('uedaMelody').onchange=e=>{stopPreview();uedaMelodyChoice=Number(e.target.value)===1?1:0;uedaChoices[stationMode]=uedaMelodyChoice;syncMelodies()};
 $('melodyInput').onchange=e=>{
  let f=e.target.files[0];if(!f||!stationProfile().custom)return;
@@ -6990,7 +6990,7 @@ micToggle.onclick=()=>{releaseMicCue();const hidden=mic.classList.toggle('mic-co
 window.addEventListener('blur',releaseMicCue);document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseMicCue()});
 
 const westMobilePanel=$('westMobilePanel'),westMobileToggle=$('westMobileToggle'),westMobileCue=$('westMobileCue'),westMobileMelody=$('westMobileMelody'),westMobileOpen=$('westMobileOpen'),westMobileClose=$('westMobileClose');
-let westMobileHidden=false,westMobileHeld=null,westMobileOwner=null;
+let westMobileHidden=true,westMobileHeld=null,westMobileOwner=null;
 function westMobileActive(){return !!sim?.west&&touchPlayable()}
 function westReleaseMobileCue(){
  const h=westMobileHeld;if(!h)return;westMobileHeld=null;
@@ -6999,7 +6999,7 @@ function westReleaseMobileCue(){
 }
 function westSyncMobilePanel(){
  const w=sim?.west,active=westMobileActive();
- if(westMobileOwner!==w){westReleaseMobileCue();westMobileHidden=false;westMobileOwner=w}
+ if(westMobileOwner!==w){westReleaseMobileCue();westMobileHidden=true;westMobileOwner=w}
  if(!active||westMobileHidden)westReleaseMobileCue();
  westMobilePanel.hidden=!active||westMobileHidden;westMobileToggle.hidden=!active;$('westMobileControls').hidden=!active;
  if(!active)return;
@@ -7963,7 +7963,7 @@ function specialBellToggle(audio,allowed,now,active,due,announce,queue,play,opts
 function specialAnnouncementTrainPresent(p,now){return !!p&&now>=p.arr+(p.jitter??0)&&now<(p.actualDep??Infinity);}
 let koBellPlan=null;function koBell(){let p=koCurrent(),announce=!koTour&&koTrack===12&&specialAnnouncementTrainPresent(p,koTime)&&p.cue===null;specialBellToggle(koMel,true,koTime,koAnnActive,koDue,announce,v=>koDue=v,()=>{koBellPlan=announce?p:null;koMel=szSound(KO_AUDIO[0],true,.8);koPlay(koMel);});}
 function koAudioTick(){dispatchDepartureAnnouncement(koTime,koDue,koAnnActive,()=>{koDue=null},()=>{if($('soundOn').checked){koAnnActive=true;koAnn=szSound(KO_AUDIO[1],false,1);koAnn.onended=()=>{koAnnActive=false;};koPlay(koAnn);}});}
-function koPeople(p,opts=null){if(p.people)return;const busy=opts?opts.busy:koBusy,dir=opts?.dir??-1,center=opts?.center??KO_STOP;p.wheel=Math.random()<.05&&wheelAssistanceEnabled();p.hold=Math.random()<.05;p.wheelEnd=p.arr+p.jitter+rand(20,40);p.holdEnd=p.dep+rand(180,300);p.guide=!opts&&busy&&p.dest==='盛岡'&&Math.random()<.30;p.guided=false;let groups=[],group=Math.random()<.22?{car:ri(3,7),n:groupSize(),al:Math.random()<.5}:null;for(let i=0;i<10;i++){let car=dir<0?10-i:i+1,slots=slotsFor(i,10);for(let j=0;j<slots.length;j++){let dz=slots[j],cap=car>=9?(busy?4:2):busy?(car<=3?35:17):(car<=3?12:8),z=specialDoorZ(i,dz,dir,center);for(let al of [true,false]){let extra=group&&group.car===car&&group.al===al?Math.floor(group.n/slots.length)+(j<group.n%slots.length?1:0):0;groups.push({n:ri(0,cap),al,car,z:()=>z,delay:k=>k*(busy?1.05:.85)});if(extra)groups.push({n:extra,al,car,z:()=>z,delay:k=>k*(busy?1.05:.85),group:true});}}}if(p.guide)groups.push({n:30,al:false,car:3,extra:true,z:()=>specialDoorZ(7,slotsFor(7,10)[0],-1,center),delay:k=>k*.8});p.group=group;specialBuildPassengerList(p,groups);if(opts?opts.first:p===koPlans[0])for(const q of p.people)if(!q.al)q.initialWaiting=true;}
+function koPeople(p,opts=null){if(p.people)return;const busy=opts?opts.busy:koBusy,dir=opts?.dir??-1,center=opts?.center??KO_STOP;p.wheel=Math.random()<.05&&wheelAssistanceEnabled();p.hold=Math.random()<.05;p.wheelEnd=p.arr+p.jitter+rand(20,40);p.holdEnd=p.dep+rand(180,300);p.guide=false;p.guided=false;let groups=[],group=Math.random()<.22?{car:ri(3,7),n:groupSize(),al:Math.random()<.5}:null;for(let i=0;i<10;i++){let car=dir<0?10-i:i+1,slots=slotsFor(i,10);for(let j=0;j<slots.length;j++){let dz=slots[j],cap=car>=9?(busy?4:2):busy?(car<=3?35:17):(car<=3?12:8),z=specialDoorZ(i,dz,dir,center);for(let al of [true,false]){let extra=group&&group.car===car&&group.al===al?Math.floor(group.n/slots.length)+(j<group.n%slots.length?1:0):0;groups.push({n:ri(0,!opts&&koTrack===12?Math.round(cap*(al?1.35:.40)):cap),al,car,z:()=>z,delay:k=>k*(busy?1.05:.85)});if(extra)groups.push({n:extra,al,car,z:()=>z,delay:k=>k*(busy?1.05:.85),group:true});}}}if(p.guide)groups.push({n:30,al:false,car:3,extra:true,z:()=>specialDoorZ(7,slotsFor(7,10)[0],-1,center),delay:k=>k*.8});p.group=group;specialBuildPassengerList(p,groups);if(opts?opts.first:p===koPlans[0])for(const q of p.people)if(!q.al)q.initialWaiting=true;}
 function koGuideReady(p){return !!p&&!koTour&&!paused&&p.guide&&!p.guided&&p.closeStart==null&&specialTrainState(p,koTime,true).stage==='boarding';}
 function koGuideDone(p,t){return p.guided&&p.people.filter(q=>q.extra).every(q=>{let c=6-Math.floor(q.i/15),z=specialDoorZ(c,slotsFor(c,10)[Math.floor(q.i/2)%slotsFor(c,10).length],-1,KO_STOP);return t>=p.guideAt+Math.floor(q.i/2)*.36+Math.abs(z-q.z)/(3.1/1.5);});}
 function koGuide(){let p=koCurrent();if(!p)return;koPeople(p);if(koGuideReady(p)){p.guided=true;p.guideAt=koTime;koNotice='指定席誘導中';}}
@@ -8083,7 +8083,7 @@ function specialPlatformWalk(dt){
  walkWithin(dt,bounds,k?[origin-range,50]:[-93,65],blocked);
 }
 function koStep(dt){flagPosition+=(((flag||(document.body.classList.contains("mobile-mode")&&specialKoCueState.signal))?1:0)-flagPosition)*Math.min(1,dt*10);koTime+=dt;if(!koTour){koEnsure(koTime+900);for(const p of koPlans)if(p.actualDep!=null&&koTime>=p.actualDep)specialTrainState(p,koTime,true);}koAudioTick();specialRailTick(true);if(keys.has('ArrowLeft'))yaw+=dt*1.4;if(keys.has('ArrowRight'))yaw-=dt*1.4;if(keys.has('ArrowUp'))pitch=clamp(pitch+dt,-1.1,1.1);if(keys.has('ArrowDown'))pitch=clamp(pitch-dt,-1.1,1.1);specialPlatformWalk(dt);renderSpecialWorld();}
-function koDutyKey(e){if(specialKey(e))return;if(!e.repeat&&e.code==='KeyB'){koBell();e.preventDefault();return;}if(!e.repeat&&e.code==='KeyI'){koGuide();e.preventDefault();return;}if(!e.repeat&&e.code==='KeyN'){koSignal();e.preventDefault();return;}if(!koTour&&!e.repeat&&e.shiftKey&&e.code==='Digit5'){koForcedPass=koTime+10;e.preventDefault();return;}keys.add(e.code);e.preventDefault();}window.addEventListener('keyup',e=>{if(koActive){keys.delete(e.code);if(e.code==='KeyM')setFlag(false);if(e.code==='KeyN')specialCueSound(true,false);};});
+function koDutyKey(e){if(specialKey(e))return;if(!e.repeat&&e.code==='KeyB'){koBell();e.preventDefault();return;}if(!e.repeat&&e.code==='KeyI'){e.preventDefault();return;}if(!e.repeat&&e.code==='KeyN'){koSignal();e.preventDefault();return;}if(!koTour&&!e.repeat&&e.shiftKey&&e.code==='Digit5'){koForcedPass=koTime+10;e.preventDefault();return;}keys.add(e.code);e.preventDefault();}window.addEventListener('keyup',e=>{if(koActive){keys.delete(e.code);if(e.code==='KeyM')setFlag(false);if(e.code==='KeyN')specialCueSound(true,false);};});
 
 
 // Kurikoma-Kogen development preview, stage 2A.
@@ -9940,7 +9940,7 @@ const kanaIndicators=[];
 function kanaIndicatorGeometry(){
  for(let tr of TRACKS){const t=T[tr],d=fukui?(tr===11?-1:1):tr<=12?-1:1;
   const stand=wPanelPos[tr].z,z=5*(d>0?Math.ceil((stand+8)/5):Math.floor((stand-8)/5));
-  const x=t.gate+t.s*.38,cx=x+t.s*(fukui?1.28:.73),y=F+3.08,cy=y-.045;
+  const x=!kana&&!fukui?t.cx-t.s*(EDGE-.86):t.gate+t.s*.38,cx=!kana&&!fukui?x+t.s*.48:x+t.s*(fukui?1.28:.73),y=F+3.08,cy=y-.045;
   railRound(staticMesh,x,y,z,d);railSquare(staticMesh,cx,cy,z,d);
   const roof=fukui||!kana?ROOF-.22:kanaHeight(z)-.465;
   for(let [xx,top] of [[x,y+.225],[cx,cy+.21]])r(xx,(roof+top)/2,z,.075,Math.max(.04,roof-top),.08,'#9da7a3',5);
@@ -10491,11 +10491,20 @@ function westWorld(){
 }
 function westStates(){return Object.fromEntries(westWorld().ids.map(tr=>[tr,{track:tr,gate:{value:0,target:0,from:0,start:0,duration:0},cupboard:0,cupboardGoal:0,staffOpen:0,staffGoal:0,bellOn:false,cueHeld:false,sounds:{},train:null}]))}
 function westPose(tr){let {T,L}=westWorld(),q=T[tr],p=q.panel;eye.splice(0,3,p.x-q.face*.85,L.floor+1.58,p.z+.18);yaw=q.face*Math.PI/2;pitch=-.23;walkOrigin=eye.slice()}
+// Menu-only viewpoints, independent of the duty/tour spawn pose.
+function westMenuPose(){
+ const {T,L}=westWorld();
+ const tr={kanazawa:13,toyama:11,komatsu:11,fukui:11}[westName],q=T[tr];
+ const v={kanazawa:{offset:-.55,z:12.5,yaw:.38,pitch:-.055},toyama:{offset:1.05,z:-68,yaw:-.18,pitch:-.045},komatsu:{offset:-.65,z:-9,yaw:.38,pitch:-.055},fukui:{offset:1.0,z:-43,yaw:-.18,pitch:-.045}}[westName];
+ const sign=westName==='komatsu'?-q.s:-q.s;
+ eye.splice(0,3,q.gate+q.s*v.offset,L.floor+1.58,v.z);
+ yaw=sign*v.yaw;pitch=v.pitch;
+}
 function westMenu(reset=false){
  const c=westCfg();setMenuIdentity(c.name,c.name+'駅','hokuriku');$('start').disabled=false;$('tourMode').disabled=false;setHudText($('audioStatus'),'');$('trackField').hidden=false;
  const sel=$('mizTrack'),prev=Number(sel.value);sel.innerHTML=c.groups.map(g=>'<option value="'+g[0]+'">'+g.join('・')+'番のりば</option>').join('');document.body.classList.add('west-ui');sel.value=String(!reset&&c.groups.some(g=>g[0]===prev)?prev:c.groups[0][0]);
  $('interval').min='5';$('interval').step='.25';if(reset){$('interval').value='10';mode='normal';}
- westModes(reset);syncTourMenu();westPose(westGroup().find(tr=>c.through.includes(tr)||tr===c.turn)||westGroup()[0]);menuFrameKey=null;
+ westModes(reset);syncTourMenu();westMenuPose();menuFrameKey=null;
 }
 function westModes(clock=false){const c=westCfg();if(!c.modes.includes(mode))mode='normal';renderCrowdModes(k=>c.modes.includes(k));$('crowdModes').style.gridTemplateColumns='repeat('+c.modes.length+',1fr)';if(westName==='fukui'){document.querySelector('[data-mode="busy"]').textContent='上りピーク';document.querySelector('[data-mode="peak"]').textContent='下りピーク';}else document.querySelector('[data-mode="peak"]').textContent='最繁忙期';if(clock)westClock();}
 function westClock(){const d=new Date(),u=westGroup().some(t=>westCfg().up.includes(t));let h=mode==='normal'?null:westName==='fukui'?mode==='busy'?14:12:u?15:11;$('startTime').value=(h===null?[d.getHours(),d.getMinutes(),d.getSeconds()]:[h,0,0]).map(x=>String(x).padStart(2,'0')).join(':');menuFrameKey=null;}
@@ -10599,18 +10608,47 @@ function westTraffic(t){
  const counts=doors.map(d=>{let pr=d.car>=11,free=d.car<=t.service.freeCount,total;
  if(westName==='komatsu')total=ri(0,pr?4:free?24:16)*factor;
  else total=md==='normal'?ri(0,pr?3:free?15:11):md==='busy'?ri(pr?2:free?16:8,pr?6:free?35:20):ri(pr?4:free?22:15,pr?9:free?42:31)*1.4;
- if(!normal&&!turn&&t.service.type==='はくたか')total*=westName==='kanazawa'?1.65:westName==='toyama'?1.45:westName==='fukui'?(up?1.45:1.25):1; total=Math.round(total* (westName==='komatsu'?1:factor));let a=Math.round(total*(1-share)),b=total-a;if(turn){a=Math.round(total*rand(.65,.95));b=Math.round(total*rand(.72,1.14));}if(!normal&&!turn&&t.service.type==='かがやき'&&['toyama','kanazawa','fukui'].includes(westName)&&!pr){a=ri(5,13);b=ri(13,25);}return {d,a,b};});
+ if(!pr&&!normal&&!turn&&t.service.type==='はくたか')total*=westName==='kanazawa'?1.65:westName==='toyama'?1.45:westName==='fukui'?(up?1.45:1.25):1; total=Math.round(total* (westName==='komatsu'?1:factor));let a=Math.round(total*(1-share)),b=total-a;if(turn){a=Math.round(total*rand(.65,.95));b=Math.round(total*rand(.72,1.14));}if(!normal&&!turn&&t.service.type==='かがやき'&&['toyama','kanazawa','fukui'].includes(westName)&&!pr){a=ri(5,13);b=ri(13,25);}return {d,a,b};});
  if(normal&&Math.random()<(westName==='komatsu'?.1:.2)){
   let car=ri(t.service.freeCount+1,10),n=ri(westName==='komatsu'?20:30,westName==='komatsu'?50:80),kind=westName==='fukui'?(up?'board':'alight'):Math.random()<.5?'board':'alight',ds=counts.filter(o=>o.d.car===car);t.group={car,n,kind};ds.forEach((o,i)=>o[kind==='board'?'b':'a']+=Math.floor(n/ds.length)+(i<n%ds.length?1:0));
  }
  for(let car=1;car<=12;car++)for(let k of ['a','b']){let ds=counts.filter(o=>o.d.car===car),sum=ds.reduce((n,o)=>n+o[k],0);if(sum>98){let left=98;ds.forEach((o,i)=>{o[k]=i===ds.length-1?left:Math.min(left,Math.floor(o[k]*98/sum));left-=o[k]});}}
  const target=!normal&&!turn&&['toyama','kanazawa','fukui'].includes(westName)?t.service.type==='かがやき'?rand(40,70):t.service.type==='はくたか'?(westName==='kanazawa'?rand(120,150):westName==='fukui'&&!up?rand(60,90):rand(90,120)):0:0;
  const maxCount=Math.max(1,...counts.map(o=>o.a+o.b));
- if(target&&t.service.type==='はくたか'){const scale=Math.max(1,(target-7)/(.94*maxCount));for(const o of counts){o.a=Math.round(o.a*scale);o.b=Math.round(o.b*scale);}}
+ if(target&&t.service.type==='はくたか'){const scale=Math.max(1,(target-7)/(.94*maxCount));for(const o of counts){if(o.d.car>=11)continue;o.a=Math.round(o.a*scale);o.b=Math.round(o.b*scale);}}
+ const hak=!normal&&!turn&&t.service.type==='はくたか';
+ if(hak&&['toyama','kanazawa','fukui'].includes(westName))for(let car=1;car<=10;car++){
+  const ds=counts.filter(o=>o.d.car===car),free=car<=t.service.freeCount;
+  let k=up?'b':'a',n=null;
+  if(free&&!up)n=westName==='fukui'?ri(20,40):ri(40,60);
+  if(free&&up&&westName==='fukui')n=ri(40,65);
+  if(!free&&westName==='kanazawa')n=ri(60,100);
+  if(!free&&!up&&westName==='toyama')n=ri(60,100);
+  if(n!==null)ds.forEach((o,i)=>o[k]=Math.floor(n/ds.length)+(i<n%ds.length?1:0));
+  if(!free&&westName==='kanazawa'){let m=ri(20,35),other=up?'a':'b';if(!up)ds.forEach((o,i)=>o[other]=Math.floor(m/ds.length)+(i<m%ds.length?1:0));}
+  if(free&&!up&&westName==='fukui')ds.forEach(o=>o.b=Math.min(o.b,10));
+ }
+ for(const o of counts)if(o.d.car===1){o.a=Math.round(o.a*.7);o.b=Math.round(o.b*.7);}
  for(let {d,a,b} of counts){let step=rand(.66,1.2),st=westStair(d,t.track),first=rand(.2,1.9);
   for(let i=0;i<a;i++){let at=first+i*step;t.people.push({kind:'alight',d,i,at,end:at+1.5,st,model:passengerModel(),luggage:Math.random()<(normal?.50:.55)});t.alightFinish=Math.max(t.alightFinish,at+1.5)}
   let base=turn?2:Math.max(1.1,first+a*step+1.6),rate=rand(.74,1.14);
   for(let i=0;i<b;i++){let pt=westQueue(t,d,i,b);if(!pt)continue;let at=base+i*rate,p={kind:'board',d,i,at,end:at+1.9,st,model:passengerModel(),queueX:pt.x,queueZ:pt.z,luggage:Math.random()<(normal?.50:.55)};t.people.push(p);t.boardFinish=Math.max(t.boardFinish,p.end)}
+ }
+ if(hak&&t.service.freeCount>1){
+  const {T,L}=westWorld(),q=T[t.track],boards=t.people.filter(p=>p.kind==='board'&&p.d.car<=t.service.freeCount),by=Array.from({length:t.service.freeCount+1},(_,i)=>boards.filter(p=>p.d.car===i).sort((a,b)=>a.at-b.at)),load=by.map(v=>v.length);
+  for(let car=1;car<by.length;car++){let threshold=car===1?35:50,src=by[car];if(src.length<=threshold)continue;let trigger=src[threshold-1].at+2;
+   for(const p of src.slice(threshold)){if(p.at<=trigger||Math.random()>.48)continue;let dest=by.map((_,i)=>i).filter(i=>i>0&&i!==car&&Math.abs(i-car)<=2&&load[i]<(i===1?35:50)).sort((a,b)=>Math.abs(a-car)-Math.abs(b-car)||load[a]-load[b])[0];if(!dest)continue;
+    let d=doors.filter(d=>d.car===dest).sort((a,b)=>Math.abs(a.z-p.d.z)-Math.abs(b.z-p.d.z))[0],pt=westQueue(t,d,load[dest],load[dest]+1);if(!pt)continue;
+    let lane=westQueueLane(q,p.d.z),from=ngPt(p.queueX,p.queueZ,L.floor),to=ngPt(pt.x,pt.z,L.floor),path=[from,ngPt(lane,from.z,L.floor),ngPt(lane,to.z,L.floor),to];
+    // Toyama has a walkable strip between the platform gates and edge.
+    // Cross the fence only at the two passenger door apertures.
+    if(westName==='toyama'&&Math.random()<.5){const outer=q.gate-q.s*.68,sz=p.d.z,dz=d.z;
+     path=[from,ngPt(lane,from.z,L.floor),ngPt(lane,sz,L.floor),ngPt(outer,sz,L.floor),ngPt(outer,dz,L.floor),ngPt(lane,dz,L.floor),ngPt(lane,to.z,L.floor),to];
+    }
+    let speed=Math.random()<.5?2.1:(p.luggage?1:1.2),dur=path.slice(1).reduce((n,v,i)=>n+Math.hypot(v.x-path[i].x,v.z-path[i].z),0)/speed;
+    p.transfer={path,speed,start:trigger,end:trigger+dur};p.d=d;p.queueX=pt.x;p.queueZ=pt.z;p.st=westStair(d,t.track);p.at=Math.max(trigger+dur+3,...by[dest].map(v=>v.at+1));by[dest].push(p);load[dest]++;load[car]--;
+   }
+  }
  }
  for(const p of t.people){const r=westPassengerRoute(p,t),speed=1.0;if(p.kind==='alight'){p.crossDuration=Math.hypot(r.door.x-r.exitEdge.x,r.door.z-r.exitEdge.z)/speed;p.end=p.at+p.crossDuration;t.alightFinish=Math.max(t.alightFinish,p.end);}else if(p.kind==='board'){p.edgeDelay=.38;p.end=p.at+p.edgeDelay+Math.hypot(r.edge.x-r.door.x,r.edge.z-r.door.z)/speed;t.boardFinish=Math.max(t.boardFinish,p.end);}}
  delete t.queueOccupied;
@@ -10652,7 +10690,7 @@ function westPassengerRoute(p,t){
  return p.exchangeRoute={wait:q.queue,door:q.door,edge:q.edge,exitEdge:q.aisle,
  speed:p.luggage?1.0:1.2,exitSpeed:p.luggage?1.0:1.2,exit:[q.aisle,q.lane,q.entry,q.bottom],entry:[q.bottom,q.entry,q.lane,ngPt(q.lane.x,q.queue.z,q.queue.y),q.queue],late:[q.entry,q.lane,q.aisle],lateEnd:q.aisle};
 }
-function westPerson(p,t,now){return sharedExchangePosition(p,t,now,westPassengerRoute(p,t),1);}
+function westPerson(p,t,now){if(p.transfer){let c=t.boardClock??0,m=p.transfer;if(c<m.start)return m.path[0];if(c<m.end)return ngWalkPath(m.path,c-m.start,m.speed)||m.path.at(-1);}return sharedExchangePosition(p,t,now,westPassengerRoute(p,t),1);}
 function westCleaner(p,t,now){let q=westPts(t,{...p,st:westStair(p.d,t.track),queueX:westQueueLane(westWorld().T[t.track],p.d.z),queueZ:p.d.z-.65});
  if(t.phase==='waiting'&&now<t.actual-75)return null;if(['arrival','alighting','cleanClosing'].includes(t.stage)){let e=t.alightClock-p.entryAt;return e<0?q.queue:e<2.5?ngAlong(q.queue,q.door,e/2.5):null;}
  if(t.cleanRecall==null)return null;let d=westWorld().doors.find(d=>d.car===p.exitCar&&d.j===0),pt=westPts(t,{d,st:westStair(d,t.track)}),e=now-t.cleanRecall-2.15-(p.i%6)*.76;if(e<0)return null;if(e<1.75)return ngAlong(pt.door,pt.aisle,e/1.75);return ngWalkPath([pt.aisle,pt.lane,pt.entry],e-1.75,1.6)
