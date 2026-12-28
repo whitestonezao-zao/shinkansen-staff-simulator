@@ -9942,7 +9942,7 @@ function kanaIndicatorGeometry(){
   const stand=wPanelPos[tr].z,z=5*(d>0?Math.ceil((stand+8)/5):Math.floor((stand-8)/5));
   const x=t.gate+t.s*.38,cx=x+t.s*(fukui?1.28:.73),y=F+3.08,cy=y-.045;
   railRound(staticMesh,x,y,z,d);railSquare(staticMesh,cx,cy,z,d);
-  const roof=fukui?ROOF-.22:kanaHeight(z)-.465;
+  const roof=fukui||!kana?ROOF-.22:kanaHeight(z)-.465;
   for(let [xx,top] of [[x,y+.225],[cx,cy+.21]])r(xx,(roof+top)/2,z,.075,Math.max(.04,roof-top),.08,'#9da7a3',5);
   kanaIndicators.push({tr,x,cx,d,z,y,cy});
  }
@@ -9995,7 +9995,7 @@ function buildToyama(){
   for(let zz of [LO+.09,HI-.09]){b(cx,F+.08,zz,2*EDGE,.16,.13,silver,5);b(cx,F+1.15,zz,2*EDGE,.09,.15,silver,5);for(let x=cx-EDGE+.10;x<cx+EDGE;x+=.15)b(x,F+.63,zz,.04,1.03,.06,silver,5);}
  }
  TRACKS.forEach(kana?kanaGates:gates);
- if(kana){kanaRoofAndWalls();kanaIndicatorGeometry();}else{
+ if(kana){kanaRoofAndWalls();kanaIndicatorGeometry();}else{kanaIndicatorGeometry();
  // Main roof: deep steel trusses, secondary purlins and individual pendant lights.
  // 14 side envelope: closed lower fascia, window band, sheet-metal spandrel and clerestory.
  const wallBase=-.24,win0=F+.84,win1=F+3.30,cler=ROOF-1.03,wallTop=ROOF-.08;
@@ -10259,14 +10259,14 @@ function buildFukui(){
 }
 
 let toyWorld=null;
-function build(){if(!toyWorld){toyWorld=fukui?buildFukui():buildToyama();staticMesh=glassMesh=roofMesh=detailMesh=null;}return {...toyWorld,leaves,panels:wPanelParts,doors:wPanelDoors,panelPositions:wPanelPos,staffPositions:wStaffPos,blockers,signs:wFaces,indicators:kana?kanaIndicators:[],officeDoors:wOfficeDoors,seats:wSeats};}
+function build(){if(!toyWorld){toyWorld=fukui?buildFukui():buildToyama();staticMesh=glassMesh=roofMesh=detailMesh=null;}return {...toyWorld,leaves,panels:wPanelParts,doors:wPanelDoors,panelPositions:wPanelPos,staffPositions:wStaffPos,blockers,signs:wFaces,indicators:kanaIndicators,officeDoors:wOfficeDoors,seats:wSeats};}
 function drawToyama({night=false,states={},trainDraw=null}={}){
  const world=build(),{vp}=beginWorldFrame();gl.uniform1f(loc.szLight,fukui?11:kana?10:9);gl.uniform1f(loc.night,night?1:0);gl.uniform1f(loc.covered,0);gl.uniform1f(loc.railDirection,1);sceneRail=1;
  draw(sky,eye[0],0,eye[2]);drawVisibleStationChunks(world.opaque);drawVisibleStationChunks(world.roof);drawVisibleStationChunks(world.detail,0,110);
  for(const q of leaves){const t=T[q.tr],val=clamp(states[q.tr]?.gate?.value??0,0,1);draw(kana?world.leaf[q.tr][q.size]:world.leaf,t.gate,F,q.z+q.dir*(q.slide??GATE_SLIDE)*val);}
  for(const tr of TRACKS){const t=states[tr]||{},p=wPanelParts[tr],q=wPanelDoors[tr],s=T[tr].s*(kana?-1:1),val=t.gate?.value??0,lamp=val===1?'red':val===0?'green':'none';
   draw(p.knobs[t.bellOn?1:0]);draw(p.cap,s*.012*Number(!!t.cueHeld),0,0);for(let i=0;i<2;i++)draw(p.lamps[i][lamp===(i?'green':'red')?'on':'off']);draw(q.mesh,q.x,F,q.z,clamp(t.cupboard??0,0,1)*Math.PI*.53);}
- for(const tr of TRACKS){const q=T[tr];drawStaffSwing(q.gate,wStaffPos[tr],(kana||fukui)?q.s:-q.s,states[tr]?.staffOpen??0);}if(kana)for(const q of kanaIndicators){const t=states[q.tr]||{},train=t.train,rot=q.d<0?Math.PI:0;
+ for(const tr of TRACKS){const q=T[tr];drawStaffSwing(q.gate,wStaffPos[tr],(kana||fukui)?q.s:-q.s,states[tr]?.staffOpen??0);}for(const q of kanaIndicators){const t=states[q.tr]||{},train=t.train,rot=q.d<0?Math.PI:0;
   const active=train?.west?westReady(train,sim?.time??0):train?.phase==='stopped';
   draw(active?lampOn:lampOff,q.x,q.y,q.z-q.d*.16,rot);
   draw(t.cueHeld?cueOn:cueOff,q.cx,q.cy,q.z-q.d*.151,rot);
@@ -10569,7 +10569,7 @@ function westMake(tr,arr){
  arr=westRoundTime(arr);
  let {cfg,T,doors}=westWorld(),turn=tr===cfg.turn,auto=!sim.west.group.includes(tr),type=westType(tr),up=cfg.up.includes(tr),key=type+up,nums=sim.west.numbers;
  let num=nums[key]??((type==='つるぎ'?1:type==='はくたか'?551:501)+(up?1:0));nums[key]=num+2;
- let service=westService(tr,type,num),jitter=westJitter(),dwell=turn?ri(10,15)*60:cfg.stop;
+ let service=westService(tr,type,num),jitter=mode!=='normal'&&['はくたか','かがやき'].includes(type)&&Math.random()<.7?ri(30,120):westJitter(),dwell=turn?ri(10,15)*60:cfg.stop;
  arr=westFitTimetable(tr,arr,dwell);
  let actual=arr+jitter,dep=arr+dwell,dir=T[tr].dir;
  let t={track:tr,n:12,service,arrivalName:type+(num+(up?-1:1))+'号',arr,dep,actual,jitter,phase:'waiting',stage:'arrival',dir:turn?-dir:dir,departureDir:dir,offset:0,speed:0,door:0,approach:rand(44,48),openAt:actual+rand(3,5),signalAt:turn?dep-73:actual+rand(2,6),closeStart:null,closeAt:null,departAt:null,bell:false,signal:false,taps:[],paAt:null,paPlayed:true,sounds:{},played:{},people:[],alightClock:0,boardClock:0,boardStart:turn?Infinity:0,alightFinish:0,boardFinish:0,cleaners:[],cleanDoor:0,cleanRecall:null,cleanReopen:null,guideStage:0,guideGroups:[],group:null,guideEnabled:false,connection:null,md:mode,west:true,autoWest:auto,turnWest:turn,frontCrew:westName!=='kanazawa'&&Math.random()<.2,crewInside:['kanazawa','fukui'].includes(westName)};
@@ -10587,7 +10587,7 @@ function westQueue(t,d,i,b){
  let row=Math.floor(i/cols),z=d.z+sg*(.82+row*.54),x=lane+q.s*.54*(i%cols);
  let limit=d.z+sg*9.4; if(Math.abs(z-d.z)>9.4){z=limit;x=lane+q.s*Math.min(inside,.58*((i%3)+1));}
  const occupied=t.queueOccupied??=new Set(),key=(xx,zz)=>Math.round(xx/.27)+':'+Math.round(zz/.27),valid=(xx,zz)=>Math.abs(xx-lane)<=inside&&zz>L.lo+.5&&zz<L.hi-.5&&!westBlocked(xx,zz)&&!occupied.has(key(xx,zz));
- let pt=stationSafeQueue(x,z,(xx,zz)=>!valid(xx,zz),[lane,lane+q.s*.54,lane+q.s*1.08]);if(!pt)return null;occupied.add(key(pt.x,pt.z));return pt;
+ let pt=stationSafeQueue(x,z,(xx,zz)=>!valid(xx,zz),[lane,lane+q.s*.54,lane+q.s*1.08]);if(!pt){for(let j=1;j<=72&&!pt;j++)for(const zz of [z+j*.55,z-j*.55]){for(let k=0;k<=Math.floor(inside/.48);k++){let xx=lane+q.s*k*.48;if(valid(xx,zz)){pt={x:xx,z:zz};break;}}if(pt)break;}}if(!pt)return null;occupied.add(key(pt.x,pt.z));return pt;
 }
 function westTraffic(t){
  let {doors,cfg}=westWorld(),normal=t.md==='normal',up=cfg.up.includes(t.track),turn=t.turnWest;
@@ -10606,6 +10606,7 @@ function westTraffic(t){
  for(let car=1;car<=12;car++)for(let k of ['a','b']){let ds=counts.filter(o=>o.d.car===car),sum=ds.reduce((n,o)=>n+o[k],0);if(sum>98){let left=98;ds.forEach((o,i)=>{o[k]=i===ds.length-1?left:Math.min(left,Math.floor(o[k]*98/sum));left-=o[k]});}}
  const target=!normal&&!turn&&['toyama','kanazawa','fukui'].includes(westName)?t.service.type==='かがやき'?rand(40,70):t.service.type==='はくたか'?(westName==='kanazawa'?rand(120,150):westName==='fukui'&&!up?rand(60,90):rand(90,120)):0:0;
  const maxCount=Math.max(1,...counts.map(o=>o.a+o.b));
+ if(target&&t.service.type==='はくたか'){const scale=Math.max(1,(target-7)/(.94*maxCount));for(const o of counts){o.a=Math.round(o.a*scale);o.b=Math.round(o.b*scale);}}
  for(let {d,a,b} of counts){let step=rand(.66,1.2),st=westStair(d,t.track),first=rand(.2,1.9);
   for(let i=0;i<a;i++){let at=first+i*step;t.people.push({kind:'alight',d,i,at,end:at+1.5,st,model:passengerModel(),luggage:Math.random()<(normal?.50:.55)});t.alightFinish=Math.max(t.alightFinish,at+1.5)}
   let base=turn?2:Math.max(1.1,first+a*step+1.6),rate=rand(.74,1.14);
@@ -10792,7 +10793,7 @@ function westAmbient(){
  function add(x,z,rot,seated=false){if(!seated&&(westBlocked(x,z,.4)||ids.some(tr=>Math.abs(z-T[tr].panel.z)<2.5&&Math.abs(x-T[tr].gate)<2)||ids.some(tr=>Math.abs(z-T[tr].staff)<1.1&&Math.abs(x-T[tr].gate)<1.4)))return;
   if(rows.some(p=>Math.hypot(p.x-x,p.z-z)<.64))return;rows.push({x,z,rot,seated,model:passengerModel()});}
  for(const cx of [...new Set(ids.map(tr=>T[tr].cx))]){
-  const q=ids.map(tr=>T[tr]).find(q=>q.cx===cx),count=busy?(['kanazawa','toyama','fukui'].includes(westName)?(westName==='kanazawa'?170:120):90):12;
+  const q=ids.map(tr=>T[tr]).find(q=>q.cx===cx),count=busy?(['kanazawa','toyama','fukui'].includes(westName)?(westName==='kanazawa'?255:180):135):12;
   for(let i=0,n=0;i<count*20&&n<count;i++){const z=q.panel.z+rand(-65,65),x=kom?q.s*rand(L.gate+1.8,L.wallN-.45):cx+rand(-2.5,2.5);let before=rows.length;add(x,z,rand(-Math.PI,Math.PI));n+=rows.length-before;}
  }
  for(const p of world.seats||[])if(Math.random()<(busy?.48:.18))add(p.x,p.z,p.rot,true);
@@ -10812,10 +10813,10 @@ function westStaticOppRows(tr,t){
 }
 function westDrawStatic(tr,t,follow=false){
  const w=sim.west,ctx=westWorld(),slot=follow?((w.followBatches??={})[tr]??={}):t||((w.staticBatches??={})[tr]??={});
- if(!slot.westStaticGroups){const g=new Map();for(const p of (follow?w.followRows?.[tr]||[]:westStaticOppRows(tr,t))){let k=Math.floor(p.z/8);if(!g.has(k))g.set(k,{rows:[],x:0,z:0});g.get(k).rows.push(p);}slot.westStaticGroups=[...g.values()];for(const b of slot.westStaticGroups){let m=new Mesh();for(const p of b.rows){b.x+=p.x;b.z+=p.z;crowdAppend(m,ngFarModels()[p.model].data,p.x,ctx.L.floor,p.z,Math.cos(p.rot),Math.sin(p.rot));}b.x/=b.rows.length;b.z/=b.rows.length;b.mesh=m.upload();}}
- for(const b of slot.westStaticGroups)if(ngVisible(b.x,b.z,9))draw(b.mesh);
+ if(!slot.westStaticGroups){const g=new Map();for(const p of (follow?w.followRows?.[tr]||[]:westStaticOppRows(tr,t))){let k=Math.floor(p.z/8);if(!g.has(k))g.set(k,{rows:[],x:0,z:0});g.get(k).rows.push(p);}slot.westStaticGroups=[...g.values()];for(const b of slot.westStaticGroups){sharedWaitBatchBuild(b,p=>({x:p.x,y:ctx.L.floor,z:p.z,rot:p.rot}));}}
+ for(const b of slot.westStaticGroups)if(ngVisible(b.x,b.z,9)){let d=Math.hypot(b.x-eye[0],b.z-eye[2]);draw(b.meshes[d<19?0:d<36?1:2]);}
 }
-function westReleaseStatic(t){for(const b of t?.westStaticGroups||[])releaseMesh(b.mesh);if(t)t.westStaticGroups=null;}
+function westReleaseStatic(t){for(const b of t?.westStaticGroups||[])for(const m of b.meshes||[])releaseMesh(m);if(t)t.westStaticGroups=null;}
 function westRender(){
  let ctx=westWorld(),w=sim?.west,states=w?.states||{},night=nightScene();
  if(w)westBoardUpdate(ctx);
