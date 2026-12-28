@@ -2900,6 +2900,9 @@ function e7Car(nose,premium,lightDir=1){
  e7StraightShell(m,lo,hi,nose);
  for(let s of [-1,1]){
   e7BodySide(m,s,lo,hi,features);
+  const lampZ=e7IndicatorZ(nose===-1?0:nose===1?11:1);
+  m.box(s*(sideX(3.12)+.012),3.12,lampZ,.040,.075,.13,'#62696c',5);
+  m.box(s*(sideX(3.12)+.034),3.12,lampZ,.012,.050,.095,'#541e20',3);
   // Sill joint and individually spaced inspection panels. Leave door vestibules clear.
   for(let z=lo+.7;z<hi-.42;z+=1.55){
    if(e7Slots(nose).some(d=>Math.abs(d-z)<.65))continue;
@@ -2947,12 +2950,13 @@ function getE7Models(lightDir=1){
 function e7DoorPlug(open){return .043*smooth(open/.18);}
 function e7DoorSlide(open,dz){return Math.sign(dz)*(PASS_W+.05)*smooth(clamp((open-.18)/.82,0,1));}
 function e7NumberZ(i){const d=i===11?slotsFor(i,12)[1]:slotsFor(i,12)[0];return d-Math.sign(d)*.66;}
-function e7IndicatorZ(i){const d=i===0?slotsFor(i,12)[1]:slotsFor(i,12)[0];return d+Math.sign(d)*.62;}
+function e7IndicatorZ(i){const d=i===0?slotsFor(i,12)[1]:slotsFor(i,12)[0];return d-Math.sign(d)*.62;}
 
 
 function carNumber(n,mirror=false){let m=new Mesh(),digits=String(n),segments={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgecd',7:'abc',8:'abcdefg',9:'abfgcd'};m.box(0,0,0,.008,.19,.13*digits.length,'#3a7778',3);for(let k=0;k<digits.length;k++){let z=-(k-(digits.length-1)/2)*.073,ss=segments[digits[k]];for(let [seg,y,z0,w,h] of [['a',.052,0,.055,.009],['g',0,0,.055,.009],['d',-.052,0,.055,.009],['f',.026,-.031,.009,.043],['b',.026,.031,.009,.043],['e',-.026,-.031,.009,.043],['c',-.026,.031,.009,.043]])if(ss.includes(seg))m.box(.007,y,z-z0,.008,h,w,'#f0f4eb',6)}if(mirror)for(let i=0;i<m.a.length;i+=10){m.a[i+2]*=-1;m.a[i+8]*=-1}return m.upload()}
 const carNumbers=Array.from({length:12},(_,i)=>carNumber(i+1)),omiyaCarNumbers=Array.from({length:12},(_,i)=>carNumber(i+1,true));
 function lightMesh(){let m=new Mesh();m.panel(0,0,0,.085,.045,.016,'#ff2823',6);return m.upload()}const sideLight=lightMesh();
+function e7LightMesh(){let m=new Mesh();m.box(0,0,0,.014,.050,.095,'#ff2823',6);return m.upload()}const e7SideLight=e7LightMesh();
 function pantoMesh(){let m=new Mesh();m.box(0,.03,0,.8,.10,.8,'#527d77',5);for(let s of [-1,1]){let a=s*.76,b=s*1.03;let p=[a,.04,-3.3],q=[a,.60,-1.65],r=[a,.60,1.55],t=[a,.04,3.20];let P=[b,.04,-3.3],Q=[b,.60,-1.65],R=[b,.60,1.55],T=[b,.04,3.20];m.quad(p,q,r,t,'#9daeb1',5);m.quad(P,T,R,Q,'#9daeb1',5);m.quad(p,P,Q,q,'#a9b8ba',5);m.quad(q,Q,R,r,'#bac7c9',5);m.quad(r,R,T,t,'#aab9bd',5)}m.beam([-.25,.09,-.36],[-.25,.84,.14],.04,.045,'#737c76',5);m.beam([.25,.09,-.36],[.25,.84,.14],.04,.045,'#737c76',5);m.beam([-.25,.84,.14],[0,1.65,-.22],.045,.045,'#65716e',5);m.beam([.25,.84,.14],[0,1.65,-.22],.045,.045,'#65716e',5);m.box(0,1.65,-.22,1.20,.045,.14,'#303c3c',5);return m.upload()}const panto=pantoMesh();
 // Rounded body / clothing models, precomputed walk cycles.
 const personColors=['#778b9b','#4b6265','#b09b83','#8c9292','#304a68','#bcb9ae','#b17d79','#394957','#a49a6f'],skinColors=['#dcaf8e','#d0a17f','#e1bb9f','#ae805f'];
@@ -4943,7 +4947,7 @@ function renderTrain(t,now,placement=null){
   if(i===2||i===6||e7&&i===9)at(panto,trainX,3.66,z);
   for(let dz of slotsFor(i,n))for(let j=0;j<2;j++){let side=j===0?-1:1,open=side===(placement?placement.side*placement.dir:1)?t.door:0;at(models.doors[j],trainX-side*(e7?e7DoorPlug(open):doorPlug(open)),0,z+dz+(e7?e7DoorSlide(open,dz):doorSlide(open,dz)))}
   at((isOmiya()?omiyaCarNumbers:carNumbers)[number-1],trainX+(placement?placement.side*placement.dir:1)*(sideX(2.80)+.004),2.80,z+(e7?e7NumberZ(i):i===n-1?-1.43:i===0?1.43:-9.38),placement&&placement.side*placement.dir===-1?Math.PI:0);
-  if(t.door>.015){at(sideLight,trainX+sideX(2.97)+.005,2.97,z+(e7?e7IndicatorZ(i):nose===1?-6.1:nose===-1?6.1:.15));at(sideLight,trainX-sideX(2.97)-.005,2.97,z+(e7?e7IndicatorZ(i):nose===1?-6.1:nose===-1?6.1:.15))}
+  if(t.door>.015){if(e7){for(let side of [-1,1])at(e7SideLight,trainX+side*(sideX(3.12)+.043),3.12,z+e7IndicatorZ(i));}else{at(sideLight,trainX+sideX(2.97)+.005,2.97,z+(nose===1?-6.1:nose===-1?6.1:.15));at(sideLight,trainX-sideX(2.97)-.005,2.97,z+(nose===1?-6.1:nose===-1?6.1:.15));}}
  }
  if(t.through)return;
  if(placement){let z=placement.z+placement.dir*CENTER(0,n),side=placement.side;if(t.phase==='approach'||t.phase==='depart')draw(crewMonitor,placement.x+side*1.63,2.69,z-placement.dir*(e7?5.62:.42),(placement.dir===1?0:Math.PI)+(t.phase==='approach'?-.18:Math.PI-.18));else if(t.door>.05)draw(staff,placement.x+side*2.28,1.13+PLATFORM_RISE,z+placement.dir*slotsFor(0,n)[0],-side*Math.PI/2);return;}
@@ -6294,7 +6298,7 @@ function ngDrawTrain(t,now){
   }
   let dz=e7NumberZ(i);
   draw(q.s===1?carNumbers[car-1]:ngNegNumbers[car-1],q.x+q.s*(sideX(2.80)+.006),2.80,z+dz,q.s===1?0:Math.PI);
-  if(t.door>.015||t.cleanDoor>.015&&(car===3||car===7))draw(sideLight,q.x+q.s*(sideX(2.97)+.005),2.97,z+e7IndicatorZ(i))
+  if(t.door>.015||t.cleanDoor>.015&&(car===3||car===7))for(let side of [-1,1])draw(e7SideLight,q.x+side*(sideX(3.12)+.043),3.12,z+e7IndicatorZ(i))
  }
  let rear=t.dir===1?0:11,rz=ngCarZ(rear)+t.offset;
  if(t.phase==='approach'||t.phase==='depart')draw(crewMonitor,q.x+q.s*1.63,2.69,rz+(rear===0?-5.62:5.62),t.dir===1?-.18:Math.PI-.18);
