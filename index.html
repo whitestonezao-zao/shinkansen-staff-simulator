@@ -10777,6 +10777,14 @@ function westTraffic(t){
   if(free&&!up&&westName==='fukui')ds.forEach(o=>o.b=Math.min(o.b,10));
  }
  for(const o of counts)if(o.d.car===1){o.a=Math.round(o.a*.7);o.b=Math.round(o.b*.7);}
+ // Busy upbound Hakutaka: preserve the 35/50 transfer rule while limiting excess free-seat demand.
+ if(hak&&up&&['toyama','kanazawa'].includes(westName))for(let car=1;car<=t.service.freeCount;car++){
+  const ds=counts.filter(o=>o.d.car===car),sum=ds.reduce((n,o)=>n+o.b,0),
+   cap=car===1?ri(42,50):car===2?ri(58,78):ri(62,82),n=Math.min(sum,cap);
+  if(sum>n){let left=n;ds.forEach((o,i)=>{o.b=i===ds.length-1?left:Math.min(left,Math.round(n*o.b/sum));left-=o.b;});}
+ }
+
+
  // Premium cars: total board + alight per car, independent of season and demand multipliers.
  for(let car of [11,12]){const ds=counts.filter(o=>o.d.car===car),n=ri(8,12),a=turn?Math.round(n*.5):Math.round(n*(1-share)),b=n-a;
   ds.forEach((o,i)=>{o.a=Math.floor(a/ds.length)+(i<a%ds.length?1:0);o.b=Math.floor(b/ds.length)+(i<b%ds.length?1:0);});}
@@ -10852,7 +10860,7 @@ function westPassengerRoute(p,t){
 }
 function westPerson(p,t,now){
  if(p.gateMove){let m=p.gateMove,e=(t.gateWalkClock??0)-m.start;if(e<m.duration)return ngWalkPath(m.path,Math.max(0,e),m.speed)||m.path.at(-1);}
- if(p.transfer){let c=t.boardClock??0,m=p.transfer;if(c<m.end)return ngWalkPath(m.path,Math.max(0,c-m.start),m.speed)||m.path.at(-1);}
+ if(p.transfer){let c=t.boardClock??0,m=p.transfer;return c<m.end?ngWalkPath(m.path,Math.max(0,c-m.start),m.speed)||m.path.at(-1):null;}
  return sharedExchangePosition(p,t,now,westPassengerRoute(p,t),1);
 }
 // The first two passengers at each Toyama opening advance once the platform gate
@@ -10884,41 +10892,34 @@ function westDisperse(t,now){
   if(src.filter(p=>p.d.car===car&&p.end<=clock&&!(p.waitReady>now)).length<35)continue;
   t.dispersionDone.add(car);
   // Standing passengers disperse only into ordinary reserved-seat cars (never premium cars).
-  const load=Array(11).fill(0),tail=new Map();
-  for(const p of t.people)if(p.kind==='board'){if(p.d.car<=10&&p.end>clock)load[p.d.car]++;tail.set(p.d,Math.max(tail.get(p.d)??0,p.at));}
-  const key=(x,z)=>Math.round(x/.27)+':'+Math.round(z/.27);
-  t.queueOccupied=new Set(t.people.filter(p=>p.kind==='board'&&p.end>clock).map(p=>key(p.queueX,p.queueZ)));
+  const load=Array(11).fill(0),doorLoad=new Map();
+  for(const p of t.people)if(p.kind==='board'&&p.end>clock){if(p.d.car<=10)load[p.d.car]++;if(p.transfer)doorLoad.set(p.d,(doorLoad.get(p.d)??0)+1);}
   let moved=0;
   for(const p of src.slice(50)){
    if(p.transfer||p.end<=clock||p.at<=clock||p.waitReady>now||p.appearAt>now)continue;
    const from=westPerson(p,t,now);if(!from||(from.x-q.gate)*q.s<.15)continue;
-   // Prefer nearby reserved cars; cap walking distance from the Tokyo end.
-   // The first car uses 4/5, and the other free-seat cars use 4–6 on Hakutaka.
+   // Choose nearby ordinary reserved cars. A transfer uses the destination door directly,
+   // without reserving a queue position or taking a turn behind the destination queue.
    const lastReserved=Math.min(10,free+(car===1?2:3));
    const dests=Array.from({length:lastReserved-free},(_,i)=>free+1+i)
     .sort((a,b)=>(a-car)*18+load[a]-((b-car)*18+load[b]));
-   let dest,d,pt;
-   for(const candidate of dests){
-    for(const door of doors.filter(v=>v.car===candidate).sort((a,b)=>Math.abs(a.z-from.z)-Math.abs(b.z-from.z))){
-     const i=t.people.filter(v=>v.kind==='board'&&v.d===door&&v.end>clock).length;
-     const pos=westQueue(t,door,i,i+1);
-     if(pos){if(Math.abs(pos.z-door.z)>13){t.queueOccupied.delete(key(pos.x,pos.z));continue;}dest=candidate;d=door;pt=pos;break;}
-    }
-    if(pt)break;
-   }
-   if(!pt)continue;
-   const lane=westQueueLane(q,p.d.z),to=ngPt(pt.x,pt.z,L.floor),outside=westName!=='toyama'||Math.random()<.5;
-   let path=[from,ngPt(lane,from.z,L.floor),ngPt(lane,to.z,L.floor),to];
+   const dest=dests[0];if(dest==null)continue;
+   const d=doors.filter(v=>v.car===dest).sort((a,b)=>
+    Math.abs(a.z-from.z)+(doorLoad.get(a)??0)*2.5-(Math.abs(b.z-from.z)+(doorLoad.get(b)??0)*2.5))[0];
+   if(!d)continue;
+   const lane=westQueueLane(q,p.d.z),to=ngPt(q.x+q.s*1.32,d.z,L.floor),outside=westName!=='toyama'||Math.random()<.5;
+   // Move along the aisle to the aperture and cross directly into the carriage.
+   let path=[from,ngPt(lane,from.z,L.floor),ngPt(lane,d.z,L.floor),to];
    if(!outside){const inner=q.gate-q.s*.68,sz=p.d.z,dz=d.z;
-    path=[from,ngPt(lane,from.z,L.floor),ngPt(lane,sz,L.floor),ngPt(inner,sz,L.floor),ngPt(inner,dz,L.floor),ngPt(lane,dz,L.floor),ngPt(lane,to.z,L.floor),to];}
+    path=[from,ngPt(lane,from.z,L.floor),ngPt(lane,sz,L.floor),ngPt(inner,sz,L.floor),ngPt(inner,dz,L.floor),to];}
    path=westAvoidStaff(t.track,path);
    const speed=Math.random()<.5?(p.luggage?1.65:2.1):(p.luggage?1:1.2),duration=westPathLength(path)/speed;
-   p.transfer={path,start:clock,end:clock+duration,speed,fromCar:car,toCar:dest,inside:!outside};p.standing=true;p.d=d;p.gateMove=null;p.gateFront=null;p.queueX=pt.x;p.queueZ=pt.z;p.st=westStair(d,t.track);p.exchangeRoute=null;
-   const r=westPassengerRoute(p,t),gap=rand(.9,1.3);
-   p.at=Math.max(clock+duration+r.approachLength/r.speed+.2,(tail.get(d)??0)+gap);p.end=p.at+(p.edgeDelay??.38)+Math.hypot(r.edge.x-r.door.x,r.edge.z-r.door.z);
-   tail.set(d,p.at);load[dest]++;load[car]--;moved++;
+   p.transfer={path,start:clock,end:clock+duration,speed,fromCar:car,toCar:dest,inside:!outside,direct:true};
+   p.standing=true;p.d=d;p.gateMove=null;p.gateFront=null;p.queueX=lane;p.queueZ=d.z;p.st=westStair(d,t.track);p.exchangeRoute=null;
+   // end is the instant of entry into the carriage, not a second queue's boarding time.
+   p.end=p.transfer.end;p.at=Math.max(clock,p.end-Math.hypot(path.at(-1).x-path.at(-2).x,path.at(-1).y-path.at(-2).y,path.at(-1).z-path.at(-2).z)/speed);
+   doorLoad.set(d,(doorLoad.get(d)??0)+1);load[dest]++;load[car]--;moved++;
   }
-  delete t.queueOccupied;
   if(moved)t.boardFinish=t.people.reduce((v,p)=>p.kind==='board'?Math.max(v,p.end):v,0);
  }
 }
