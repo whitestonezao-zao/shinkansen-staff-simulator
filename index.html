@@ -3445,7 +3445,7 @@ function chooseStation(v){
 const routeDefinitions={
  tohoku:{name:'東北新幹線',color:'#006b45',stations:[['東京'],['上野'],['大宮','omiya'],['小山～新白河'],['郡山','koPreview'],['福島','fkPreview'],['白石蔵王','szPreview'],['仙台'],['古川'],['くりこま高原','kurikomaPreview'],['一ノ関','ichinoseki'],['水沢江刺','mizusawa'],['北上','kitakami'],['新花巻','hanamaki'],['盛岡','morioka'],['いわて沼宮内～新青森']]},
  joetsu:{name:'上越新幹線',color:'#e88b99'},
- hokuriku:{name:'北陸新幹線',color:'#8054b3',stations:[['東京'],['上野'],['大宮','omiya'],['熊谷～軽井沢'],['佐久平','sakudaira'],['上田','ueda'],['長野','nagano'],['飯山','iiyama'],['上越妙高'],['糸魚川'],['黒部宇奈月温泉','unazuki'],['富山','toyama'],['新高岡'],['金沢','kanazawa'],['小松','komatsu'],['加賀温泉'],['芦原温泉'],['福井','fukui'],['越前たけふ'],['敦賀']]}
+ hokuriku:{name:'北陸新幹線',color:'#8054b3',stations:[['東京'],['上野'],['大宮','omiya'],['熊谷～軽井沢'],['佐久平','sakudaira'],['上田','ueda'],['長野','nagano'],['飯山','iiyama'],['上越妙高'],['糸魚川'],['黒部宇奈月温泉'],['富山','toyama'],['新高岡'],['金沢','kanazawa'],['小松','komatsu'],['加賀温泉'],['芦原温泉'],['福井','fukui'],['越前たけふ'],['敦賀']]}
 };
 function routeChoice(name,color,action,arrow=true,selected=false){const b=document.createElement('button');b.type='button';b.className='route-choice';const stripe=document.createElement('span');stripe.className='route-stripe';stripe.style.background=color;const label=document.createElement('span');label.className='route-name';label.textContent=name;b.append(stripe,label);if(!action){b.disabled=true;const status=document.createElement('span');status.className='route-status';status.textContent='準備中';b.append(status)}else{b.onclick=action;if(selected){const status=document.createElement('span');status.className='route-status';status.textContent='選択中';b.append(status)}else if(arrow){const a=document.createElement('span');a.className='route-arrow';a.setAttribute('aria-hidden','true');b.append(a)}}return b}
 let kitSelected=false;
@@ -11406,39 +11406,76 @@ function westPassengerRoute(p,t){
 }
 function westPrepareUnazukiTransfers(t,doors){
  const {T,L}=westWorld(),q=T[t.track],slots=new Map(),transfers=[];
+ // A portion of peak trains arrive with more tightly packed vestibules.
+ const extraJam=Math.random()<.43?rand(.65,2.55):0;
  for(const d of doors){
   const list=t.people.filter(p=>p.kind==='board'&&p.d===d).sort((a,b)=>a.i-b.i),free=d.car<=3;
-  let last=0;const windows=[];
+  let last=0,untilJam=ri(2,3);const windows=[],cohort=[];
   for(const p of list){
-   if(p.unazukiDisperse){transfers.push(p);continue;}
+   if(p.unazukiDisperse){cohort.push(p);continue;}
    const r=westPassengerRoute(p,t),duration=Math.hypot(r.edge.x-r.door.x,r.edge.z-r.door.z);
    if(free){
-    // Nearly full vestibule: move gradually and pause immediately at the threshold.
-    const first=Math.max(p.at,r.approachLength/r.speed,1.1),start=Math.max(first,last+rand(1.0,2.0)),jam=rand(4.2,6.0);
+    const first=Math.max(p.at,r.approachLength/r.speed,1.1),start=Math.max(first,last+rand(1.0,2.0)),jam=rand(4.2,6.0)+extraJam;
     p.boardJam=jam;p.at=start+jam;p.end=p.at+p.edgeDelay+duration;last=p.end;
-   }else if(d.car<=5){
-    const start=Math.max(p.at,last+.10);p.at=start;p.end=start+p.edgeDelay+duration;last=p.end;
+   }else if(d.car<=10){
+    const start=Math.max(p.at,last+.10);let jam=0;
+    if(--untilJam<=0){jam=rand(1.2,2.5)+extraJam*.45;untilJam=ri(2,4);}
+    p.boardJam=jam;p.at=start+jam;p.end=p.at+p.edgeDelay+duration;last=p.end;
    }
    windows.push([p.at-(p.boardJam??0)+(p.edgeDelay??.38),p.end]);
   }
   slots.set(d,windows.sort((a,b)=>a[0]-b[0]));
+  // A cohort enters at its own open platform gate. Equal longitudinal speeds
+  // and a short headway keep its members close instead of creating stragglers.
+  const speed=rand(2.85,3.15),lane=q.gate-q.s*.67;
+  const approaches=cohort.map(p=>{const from=westPassengerRoute(p,t).wait,
+    outside=ngPt(q.gate+q.s*.42,d.z,L.floor),inside=ngPt(lane,d.z,L.floor),
+    path=[from,ngPt(outside.x,from.z,L.floor),outside,inside];
+   return {p,path,seconds:westPathLength(path)/speed};});
+  approaches.sort((a,b)=>a.seconds-b.seconds);
+  const maxApproach=Math.max(0,...approaches.map(v=>v.seconds)),first=3.0+rand(0,.40)+maxApproach;
+  approaches.forEach((v,i)=>{const joinAt=first+i*.28;transfers.push({...v,speed,joinAt,start:joinAt-v.seconds});});
  }
- // Longest routes depart earliest; the transfer is directly to a reserved car,
- // not to its queue. Choose a free crossing slot before anyone starts walking.
- const lane=q.gate+q.s*1.63,dests=doors.filter(d=>d.car===4||d.car===5);
- transfers.sort((a,b)=>a.d.car-b.d.car||a.i-b.i);
- for(const p of transfers){
-  const from=westPassengerRoute(p,t).wait,origin=p.d.car,speed=p.luggage?rand(2.75,3.10):rand(3.0,3.40),start=origin===1?rand(3,5.5):rand(3,10);
+ const lane=q.gate-q.s*.67,dests=doors.filter(d=>d.car===4||d.car===5);
+ const counts=new Map(),nextJam=new Map();
+ for(const d of dests){counts.set(d,0);nextJam.set(d,ri(2,3));}
+ // Preserve source order and reserve each destination doorway once, not per frame.
+ transfers.sort((a,b)=>a.p.d.car-b.p.d.car||a.joinAt-b.joinAt);
+ for(const v of transfers){
+  const {p,path:approach,speed,start,joinAt}=v,origin=p.d.car;
   let best=null;
   for(const d of dests){
    if(origin===1&&d.car===5)continue;
-   const edge=ngPt(lane,d.z,L.floor),to=ngPt(q.x+q.s*1.32,d.z,L.floor),path=[from,ngPt(lane,from.z,L.floor),edge],boardPath=[edge,to],
-    runEnd=start+westPathLength(path)/speed,boardSpeed=1.3,duration=westPathLength(boardPath)/boardSpeed,boardStart=westTransferCrossingSlot(slots.get(d),runEnd,duration),end=boardStart+duration;
-   if(!best||end<best.end)best={unazuki:true,path,boardPath,start,speed,runEnd,boardSpeed,boardStart,end,fromCar:origin,toCar:d.car,destDoor:d,direct:true,wait:{...edge,rot:-q.s*Math.PI/2,moving:false}};
+   const edge=ngPt(lane,d.z,L.floor),to=ngPt(q.x+q.s*1.32,d.z,L.floor),
+    path=[...approach,edge],boardPath=[edge,to],
+    runEnd=joinAt+Math.abs(d.z-p.d.z)/speed,boardSpeed=1.15,
+    jam=counts.get(d)+1>=nextJam.get(d)?1.8+extraJam*.45:0,duration=westPathLength(boardPath)/boardSpeed,
+    slotStart=westTransferCrossingSlot(slots.get(d),runEnd,jam+duration),boardStart=slotStart+jam,end=boardStart+duration;
+   if(!best||end<best.end)best={unazuki:true,path,boardPath,start,speed,joinAt,runEnd,boardSpeed,slotStart,boardStart,boardJam:jam,end,fromCar:origin,toCar:d.car,destDoor:d,direct:true,wait:{...edge,rot:-q.s*Math.PI/2,moving:false}};
   }
   if(!best)continue;
   p.transfer=best;p.standing=true;p.at=Infinity;p.end=best.end;
-  const windows=slots.get(best.destDoor);windows.push([best.boardStart,best.end]);windows.sort((a,b)=>a[0]-b[0]);
+  const d=best.destDoor,n=counts.get(d)+1;counts.set(d,n);if(best.boardJam)nextJam.set(d,n+ri(2,3));
+  const windows=slots.get(d);windows.push([best.slotStart,best.end]);windows.sort((a,b)=>a[0]-b[0]);
+ }
+ // Door congestion can hold several transfers at once. Allocate distinct
+ // holding points back along the lane (rather than drawing them piled up).
+ for(const d of dests){
+  const list=transfers.map(v=>v.p.transfer).filter(m=>m?.destDoor===d).sort((a,b)=>a.runEnd-b.runEnd);
+  const occupied=[];
+  for(const m of list){
+   const longWait=m.boardStart-m.runEnd;
+   if(longWait<.9)continue;
+   const used=new Set(occupied.filter(v=>v.boardStart>m.runEnd).map(v=>v.holdIndex));
+   let k=0;while(used.has(k))k++;
+   m.holdIndex=k;occupied.push(m);
+   if(!k)continue;
+   const from=m.path.at(-2),edge=m.path.at(-1),dir=Math.sign(edge.z-from.z)||1,offset=Math.min(k*.66,Math.abs(edge.z-from.z)*.5,longWait*.75);
+   if(offset<.1)continue;
+   const hold=ngPt(lane,edge.z-dir*offset,L.floor,-q.s*Math.PI/2,false);
+   m.path[m.path.length-1]=hold;m.runEnd-=offset/m.speed;
+   m.wait=hold;m.joinBoardAt=m.boardStart-offset/1.0;m.joinBoardPath=[hold,edge];
+  }
  }
  t.boardFinish=t.people.reduce((v,p)=>p.kind==='board'?Math.max(v,p.end):v,0);
 }
@@ -11460,10 +11497,10 @@ function westTransferCrossingSlot(intervals,arrival,duration){
 function westPerson(p,t,now){
  if(p.gateMove){let m=p.gateMove,e=(t.gateWalkClock??0)-m.start;if(e<m.duration)return ngWalkPath(m.path,Math.max(0,e),m.speed)||m.path.at(-1);}
  if(p.transfer?.unazuki){
-  const m=p.transfer,run=t.unazukiRunClock??0,clock=t.boardClock??0;
+  const m=p.transfer,clock=t.boardClock??0,run=clock;
   if(run<m.start)return sharedExchangePosition(p,t,now,westPassengerRoute(p,t),1);
   if(run<m.runEnd){const pos=ngWalkPath(m.path,run-m.start,m.speed)||m.path.at(-1);return {...pos,runner:true};}
-  if(clock<m.boardStart)return m.wait;
+  if(clock<m.boardStart){if(m.joinBoardPath&&clock>=m.joinBoardAt)return ngWalkPath(m.joinBoardPath,clock-m.joinBoardAt,1.0)||m.joinBoardPath.at(-1);return m.wait;}
   if(clock>=m.end)return null;
   const pos=ngWalkPath(m.boardPath,clock-m.boardStart,m.boardSpeed)||m.boardPath.at(-1);return {...pos,runner:false};
  }
@@ -11572,7 +11609,7 @@ function westAdvance(dt,move=true){
  if(!sim.tour){westActivate();for(let tr of westWorld().ids){let t=sim.nag.active[tr],s=w.states[tr];s.train=t;if(!t)continue;
    if(t.autoWest&&t.phase==='stopped'){if(['boarding','alighting'].includes(t.stage)&&!s.gate.target&&(!['toyama','kanazawa'].includes(westName)||!t.played.cue))westGate(tr,1);if(t.stage==='closing'&&t.door<=.001&&s.gate.target)westGate(tr,0);}
    westArrivalSlot(t,now);
-   let previous=t.phase;westGateAdvance(t,dt,now);ngAdvanceTrain(t,dt,now);if(westName==='unazuki'&&t.md==='busy'&&t.phase==='stopped'&&(t.door>=.999||t.unazukiRunClock!=null))t.unazukiRunClock=(t.unazukiRunClock??0)+dt;westDisperse(t,now);
+   let previous=t.phase;westGateAdvance(t,dt,now);ngAdvanceTrain(t,dt,now);westDisperse(t,now);
    if(previous==='approach'&&t.phase==='stopped'){westNoteEvent(tr,now);westArrivalArm(s,t,now);}
    if(t.phase==='depart'){(w.lastDepart??={})[tr]=t.departAt;if(previous!=='depart')westNoteEvent(tr,now);}
  }}
@@ -11687,24 +11724,26 @@ function westSeatModel(i){
 }
 function westAmbient(){
  const {T,L,ids,world}=westWorld(),w=sim.west,rows=[],busy=mode!=='normal',kom=westRelative();
+ if(westName==='unazuki'&&!busy){w.ambient=[];w.followRows=Object.fromEntries(ids.map(tr=>[tr,[]]));w.followBatches={};return;}
  function add(x,z,rot,seated=false){if(!seated&&(westBlocked(x,z,.4)||ids.some(tr=>Math.abs(z-T[tr].panel.z)<2.5&&Math.abs(x-T[tr].gate)<2)||ids.some(tr=>Math.abs(z-T[tr].staff)<1.1&&Math.abs(x-T[tr].gate)<1.4)))return;
   if(rows.some(p=>Math.hypot(p.x-x,p.z-z)<.64))return;rows.push({x,z,rot,seated,model:passengerModel()});}
  for(const cx of [...new Set(ids.map(tr=>T[tr].cx))]){
-  const q=ids.map(tr=>T[tr]).find(q=>q.cx===cx),count=busy?(['kanazawa','toyama','fukui'].includes(westName)?(westName==='kanazawa'?255:180):135):12;
+  const q=ids.map(tr=>T[tr]).find(q=>q.cx===cx),count=busy?(westName==='unazuki'?ri(6,10):['kanazawa','toyama','fukui'].includes(westName)?(westName==='kanazawa'?255:180):135):12;
   for(let i=0,n=0;i<count*20&&n<count;i++){const z=q.panel.z+rand(-65,65),x=kom?q.s*rand(L.gate+1.8,L.wallN-.45):cx+rand(-2.5,2.5);let before=rows.length;add(x,z,rand(-Math.PI,Math.PI));n+=rows.length-before;}
  }
- for(const p of world.seats||[])if(Math.random()<(busy?.48:.18))add(p.x,p.z,p.rot,true);
+ for(const p of world.seats||[])if(Math.random()<(busy?(westName==='unazuki'?.12:.48):.18))add(p.x,p.z,p.rot,true);
  w.ambient=rows;
  w.followRows={};w.followBatches={};
- for(const tr of ids){const q=T[tr],out=[];for(const d of westWorld().doors){const lane=westQueueLane(q,d.z),sg=d.j===0?1:-1,n=busy?(d.car<=3?5:3):(d.car<=3?2:1);for(let i=0;i<n;i++){const x=lane+q.s*.65,z=d.z+sg*(2.1+i*.58);if(westBlocked(x,z,.3)||Math.abs(z-q.staff)<1.4||Math.abs(z-q.panel.z)<2.5)continue;out.push({x,z,rot:-q.s*Math.PI/2,model:passengerModel()});}}w.followRows[tr]=out;}
+ for(const tr of ids){const q=T[tr],out=[];for(const d of westWorld().doors){const lane=westQueueLane(q,d.z),sg=d.j===0?1:-1,n=busy?(westName==='unazuki'?(Math.random()<.23?1:0):d.car<=3?5:3):(d.car<=3?2:1);for(let i=0;i<n;i++){const x=lane+q.s*.65,z=d.z+sg*(2.1+i*.58);if(westBlocked(x,z,.3)||Math.abs(z-q.staff)<1.4||Math.abs(z-q.panel.z)<2.5)continue;out.push({x,z,rot:-q.s*Math.PI/2,model:passengerModel()});}}w.followRows[tr]=out;}
 
 }
 function westStaticOppRows(tr,t){
  const {T,L,doors}=westWorld(),q=T[tr],w=sim.west;
  if(t)return t.people.filter(p=>p.kind==='board').map(p=>({...p,x:p.queueX,z:p.queueZ,rot:-q.s*Math.PI/2}));
  if(w.staticRows?.[tr])return w.staticRows[tr];
+ if(westName==='unazuki'&&mode==='normal')return (w.staticRows??={})[tr]=[];
  const rows=[],fake={track:tr,arr:sim.time,md:mode,service:{freeCount:2},people:[],boardFinish:0,alightFinish:0};
- if(westRelative())for(let car=1;car<=12;car++){let ds=doors.filter(d=>d.car===car);for(let k=0,n=ri(5,10);k<n;k++){let d=ds[k%ds.length],pt=westQueue(fake,d,Math.floor(k/ds.length),n);if(pt)rows.push({x:pt.x,z:pt.z,rot:-q.s*Math.PI/2,model:passengerModel(),car});}}
+ if(westRelative())for(let car=1;car<=12;car++){let ds=doors.filter(d=>d.car===car);for(let k=0,n=westName==='unazuki'&&mode!=='normal'?ri(0,2):ri(5,10);k<n;k++){let d=ds[k%ds.length],pt=westQueue(fake,d,Math.floor(k/ds.length),n);if(pt)rows.push({x:pt.x,z:pt.z,rot:-q.s*Math.PI/2,model:passengerModel(),car});}}
  else{westTraffic(fake);for(const p of fake.people)if(p.kind==='board')rows.push({...p,x:p.queueX,z:p.queueZ,rot:-q.s*Math.PI/2});}
  (w.staticRows??={})[tr]=rows;return rows;
 }
@@ -11779,7 +11818,7 @@ syncTourMenu();showRoutes();requestAnimationFrame(guardedFrame);
 
 </script>
 <script>
-(()=>{const descriptions={"黒部宇奈月温泉":"所定45秒停車です。繁忙期は1番のりば（上り）のみで、自由席から指定席車両への分散乗車があります。通常期は一定確率で団体乗降があります。","富山":"所定60秒停車です。安全柵の駅員用通路を通ってホームを移動して島の両番線を取り扱ってください。通路扉はクリックで開閉できます。つるぎ号は到着後、車内清掃となります。清掃員が乗車したらUキーで閉扉してください。発車約5分前に自動でドアが開きます。一定確率で団体乗降があります。","金沢":"所定120秒停車です。発着前後に操作盤横の扉を開けて線路の安全確認を行ってください。扉はクリックで開閉できます。はくたか・かがやき号折り返し便は到着後、車内清掃となります。清掃員が乗車したらUキーで閉扉してください。発車約5分前に自動でドアが開きます。一定確率で団体乗降があります。","小松":"所定45秒停車です。一定確率で団体乗降があります。","福井":"所定60秒停車です。島の両番線を取り扱ってください。発着前後に操作盤横の扉を開けて線路の安全確認を行ってください。扉はクリックで開閉できます。一定確率で団体乗降があります。","福島":"所定60秒停車です。12・13番線を担当し、一定確率で待避が発生します。11番線には回送列車が発着します。","くりこま高原":"所定45秒停車です。朝モードでは早着する列車が多くなります。","北上":"所定45秒停車です。一定確率で待避が発生します。当駅は立川式のため右上にランプが表示されます（モバイルモードではワイヤレスマイクの青ボタン左）。点灯中はスイッチがONの状態となります。","大宮（13・14番線）":"13・14番線の上り列車を取り扱います。","大宮（18番線）": "所定60秒停車です。最繁忙期モードでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホーム上を一定範囲移動することができます。", "郡山": "所定60秒停車です。繁忙期は一定確率で指定席誘導が発生します。ホームを一定範囲移動することができます。一定確率で待避が発生します。", "白石蔵王": "所定45秒停車です。一定確率で待避、空待避が発生します。空待避は到着後発車80秒前までスキップできます。", "一ノ関": "所定45秒停車です。一定確率で待避が発生します。ホーム上を一定範囲移動することができます。", "水沢江刺": "所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。", "新花巻": "所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。当駅は立川式のため右上にランプが表示されます（モバイルモードではワイヤレスマイクの青ボタン左）。点灯中はスイッチがONの状態となります。", "盛岡": "はやぶさ号は所定90秒停車・120秒停車のいずれかです。ホームを移動して島の両番線を取り扱ってください。やまびこは到着後車内清掃となります。清掃員が乗車したらUキーで閉扉してください。発車約5分前に自動でドアが開きます。ホーム上を一定範囲移動することができます。", "佐久平": "所定45秒停車です。一定確率で団体乗降があります。発車メロディはJR-SH1-3に変更可能です。ホーム上を一定範囲移動することができます。", "上田": "所定45秒停車です。一定確率で団体乗降があります。発車メロディはJR-SH1-1に変更可能です。ホーム上を一定範囲移動することができます。", "長野": "所定120秒停車です。最繁忙期モードでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホームを移動して島の両番線を取り扱ってください。あさまは到着後、車内清掃となります。清掃員が乗車したらUキーで閉扉してください。発車約5分前に自動でドアが開きます。ホーム上を一定範囲移動することができます。", "飯山": "所定45秒停車です。通常期モード・スキーシーズンモードでは一定確率で団体乗降があります。", "デフォルト": "架空駅です。発車メロディの音源を自前の音源に変更できます。"};const times={"福島":"45秒前～15秒前","くりこま高原":"30秒前～0秒前","北上": "30秒前～0秒前", "大宮": "40秒前～10秒前", "郡山": "35秒前～15秒前", "白石蔵王1番線": "30秒前～12秒前", "白石蔵王2番線": "30秒前～15秒前", "白石蔵王3番線": "なし", "一ノ関": "30秒前～0秒前", "水沢江刺": "30秒前～0秒前", "新花巻": "30秒前", "盛岡": "40秒前～0秒前", "佐久平": "35秒前～5秒前", "上田": "35秒前～5秒前", "長野": "45秒前～15秒前", "飯山": "25秒前～10秒前"};const name=document.getElementById('selectedStationName'),out=document.getElementById('selectedStationDescription');function update(){const n=name.textContent.trim();let lines=[n.startsWith('大宮')?'所定60秒停車です。最繁忙期モード下りでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホーム上を一定範囲移動することができます。':descriptions[n]||''];const entries=Object.entries(times).filter(([k])=>k===n||k.startsWith(n+'1番線')||k.startsWith(n+'2番線')||k.startsWith(n+'3番線'));if(entries.length){lines.push('発車メロディ推奨取り扱い（所定発車時刻前・レピーター点灯確認後）');for(const [k,v] of entries)lines.push((k===n?'':k.slice(n.length)+'：')+v);}out.replaceChildren();lines.forEach((v,i)=>{if(!v)return;const d=document.createElement('div');if(i===1){d.className='recTitle';d.style.marginTop='8px';}d.textContent=v;out.append(d)});}new MutationObserver(update).observe(name,{childList:true,characterData:true,subtree:true});update();})();
+(()=>{const descriptions={"黒部宇奈月温泉":"所定45秒停車です。通常期は一定確率で団体乗降があります。","富山":"所定60秒停車です。安全柵の駅員用通路を通ってホームを移動して島の両番線を取り扱ってください。通路扉はクリックで開閉できます。つるぎ号は到着後、車内清掃となります。清掃員が乗車したらUキーで閉扉してください。発車約5分前に自動でドアが開きます。通常期は一定確率で団体乗降があります。","金沢":"所定120秒停車です。発着前後に操作盤横の扉を開けて線路の安全確認を行ってください。扉はクリックで開閉できます。はくたか・かがやき号折り返し便は到着後、車内清掃となります。清掃員が乗車したらUキーで閉扉してください。発車約5分前に自動でドアが開きます。通常期は一定確率で団体乗降があります。","小松":"所定45秒停車です。通常期は一定確率で団体乗降があります。","福井":"所定60秒停車です。島の両番線を取り扱ってください。発着前後に操作盤横の扉を開けて線路の安全確認を行ってください。扉はクリックで開閉できます。通常期は一定確率で団体乗降があります。","福島":"所定60秒停車です。12・13番線を担当し、一定確率で待避が発生します。11番線には回送列車が発着します。","くりこま高原":"所定45秒停車です。朝モードでは早着する列車が多くなります。","北上":"所定45秒停車です。一定確率で待避が発生します。当駅は立川式のため右上にランプが表示されます（モバイルモードではワイヤレスマイクの青ボタン左）。点灯中はスイッチがONの状態となります。","大宮（13・14番線）":"13・14番線の上り列車を取り扱います。","大宮（18番線）": "所定60秒停車です。最繁忙期モードでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホーム上を一定範囲移動することができます。", "郡山": "所定60秒停車です。繁忙期は一定確率で指定席誘導が発生します。ホームを一定範囲移動することができます。一定確率で待避が発生します。", "白石蔵王": "所定45秒停車です。一定確率で待避、空待避が発生します。空待避は到着後発車80秒前までスキップできます。", "一ノ関": "所定45秒停車です。一定確率で待避が発生します。ホーム上を一定範囲移動することができます。", "水沢江刺": "所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。", "新花巻": "所定45秒停車です。修学旅行モードでは60％の確率で修学旅行団体があります。当駅は立川式のため右上にランプが表示されます（モバイルモードではワイヤレスマイクの青ボタン左）。点灯中はスイッチがONの状態となります。", "盛岡": "はやぶさ号は所定90秒停車・120秒停車のいずれかです。ホームを移動して島の両番線を取り扱ってください。やまびこは到着後車内清掃となります。清掃員が乗車したらUキーで閉扉してください。発車約5分前に自動でドアが開きます。ホーム上を一定範囲移動することができます。", "佐久平": "所定45秒停車です。一定確率で団体乗降があります。発車メロディはJR-SH1-3に変更可能です。ホーム上を一定範囲移動することができます。", "上田": "所定45秒停車です。一定確率で団体乗降があります。発車メロディはJR-SH1-1に変更可能です。ホーム上を一定範囲移動することができます。", "長野": "所定120秒停車です。最繁忙期モードでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホームを移動して島の両番線を取り扱ってください。あさまは到着後、車内清掃となります。清掃員が乗車したらUキーで閉扉してください。発車約5分前に自動でドアが開きます。ホーム上を一定範囲移動することができます。", "飯山": "所定45秒停車です。通常期モード・スキーシーズンモードでは一定確率で団体乗降があります。", "デフォルト": "架空駅です。発車メロディの音源を自前の音源に変更できます。"};const times={"福島":"45秒前～15秒前","くりこま高原":"30秒前～0秒前","北上": "30秒前～0秒前", "大宮": "40秒前～10秒前", "郡山": "35秒前～15秒前", "白石蔵王1番線": "30秒前～12秒前", "白石蔵王2番線": "30秒前～15秒前", "白石蔵王3番線": "なし", "一ノ関": "30秒前～0秒前", "水沢江刺": "30秒前～0秒前", "新花巻": "30秒前", "盛岡": "40秒前～0秒前", "佐久平": "35秒前～5秒前", "上田": "35秒前～5秒前", "長野": "45秒前～15秒前", "飯山": "25秒前～10秒前"};const name=document.getElementById('selectedStationName'),out=document.getElementById('selectedStationDescription');function update(){const n=name.textContent.trim();let lines=[n.startsWith('大宮')?'所定60秒停車です。最繁忙期モード下りでははくたかで指定席誘導が発生します。Iキーを押すと指定席誘導が開始されます。ホーム上を一定範囲移動することができます。通常期は一定確率で団体乗降があります。':descriptions[n]||''];const entries=Object.entries(times).filter(([k])=>k===n||k.startsWith(n+'1番線')||k.startsWith(n+'2番線')||k.startsWith(n+'3番線'));if(entries.length){lines.push('発車メロディ推奨取り扱い（所定発車時刻前・レピーター点灯確認後）');for(const [k,v] of entries)lines.push((k===n?'':k.slice(n.length)+'：')+v);}out.replaceChildren();lines.forEach((v,i)=>{if(!v)return;const d=document.createElement('div');if(i===1){d.className='recTitle';d.style.marginTop='8px';}d.textContent=v;out.append(d)});}new MutationObserver(update).observe(name,{childList:true,characterData:true,subtree:true});update();})();
 </script>
 
 <style>
