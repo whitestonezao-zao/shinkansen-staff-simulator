@@ -132,7 +132,7 @@ body.mobile-mode.west-ui #westMobileToggle:not([hidden]){display:block;position:
 <body>
 <canvas id="world" aria-label="3D新幹線ホーム"></canvas>
 <div id="hud"><button id="tourChannelPC" class="tourChannel" hidden type="button">番線切り替え</button><div id="tourNav" style="display:none;position:absolute;top:12px;left:12px;z-index:40;pointer-events:auto;max-width:45vw;flex-direction:column;gap:5px"><div id="tourTrackButtons" style="display:flex;gap:5px"></div><div id="tourIslandButtons" style="display:flex;flex-wrap:wrap;gap:5px"></div><span id="tourMouseHint" style="font-size:12px;color:white;text-shadow:0 1px 3px black">左Alt：カーソル切替／画面クリック：視点操作</span></div><div id="mobileHUD"><div id="mobileStick" aria-label="移動ジョイスティック"><div id="mobileStickKnob"></div></div><div id="mobileTop"><button id="mobileMenu" type="button">メニュー</button><button id="mobileGate" type="button" hidden>安全柵開</button><button id="mobileSkip" type="button">スキップ</button></div><div id="mobileMic"><button id="tourChannelMobile" class="tourChannel" hidden type="button">番線切り替え</button><div class="micFace"><div class="micRow"><span class="micIndicators"><span class="micDummy" aria-hidden="true"></span><span id="mobileMelodyLamp" class="micLamp"></span></span><button id="mobileMelody" class="micButton" type="button" aria-label="発車メロディ"></button></div><div class="micRow"><span class="micIndicators"><span class="micDummy" aria-hidden="true"></span><span id="mobileCueLamp" class="micLamp"></span></span><button id="mobileCue" class="micButton" type="button" aria-label="乗降終了合図"></button></div><div class="micBlank"><button id="mobileMicHide" type="button" aria-expanded="true">非表示</button></div></div></div><div id="westMobileControls" hidden><div id="westMobilePanel" hidden role="group" aria-label="発車操作盤"><span id="westMobileTrack"></span><div class="westMobileColumn"><span id="westMobileOpenLamp" class="westMobileLamp">開</span><button id="westMobileOpen" class="westMobileButton" type="button" aria-label="安全柵を開く"></button><span id="westMobileCloseLamp" class="westMobileLamp">閉</span><button id="westMobileClose" class="westMobileButton" type="button" aria-label="安全柵を閉じる"></button></div><div class="westMobileColumn"><span class="westMobileLabel">乗終合図</span><button id="westMobileCue" class="westMobileButton" type="button" aria-label="乗終合図（長押し）" aria-pressed="false"></button><span class="westMobileLabel">発車ベル</span><button id="westMobileMelody" class="westMobileButton" type="button" aria-label="発車ベル" aria-pressed="false"><span class="westKnob" aria-hidden="true"></span></button></div></div><button id="westMobileToggle" type="button" hidden aria-expanded="true" aria-controls="westMobilePanel">非表示</button></div></div><div id="scheduleStack"><div class="hud-schedule" id="schedule">12:01:00-12:01:45</div><div id="ngTracks" style="display:none"><span id="ng13"></span><span id="ng14"></span></div></div><div class="hud-clock" id="clock">12:00:00</div><div id="gateStatus" style="display:none"></div><div id="bellLamp" title="メロディースイッチ" style="display:none"></div><div id="trainInfo"><b id="serviceName"></b><span id="freeSeats"></span><span id="nagDelay" style="display:none;color:#ff4545;font-size:14px;font-weight:700"></span><span id="schoolInfo" style="display:none"></span><span id="schoolRadio" style="display:none"></span><button id="guideButton" style="display:none">指定席誘導（I）</button><button id="wheelButton" style="display:none"></button></div><div id="cross"></div><div id="notice"></div><div id="radio"><small>無線連絡</small><span id="radioText"></span><div class="radio-dir"><b id="radioArrow">↑</b><span id="radioDirection">階段から</span></div></div><div id="hint"><span id="nagKeys" style="display:none"><kbd>WASD</kbd> 移動　 </span><kbd>マウス</kbd> 視点　 <kbd>B</kbd> メロディー　 <kbd>N</kbd> 乗降終了合図・3連打で再開扉　 <span id="gateKeys" style="display:none"><kbd>O</kbd> 柵開　 <kbd>P</kbd> 柵閉　 </span><span class="eastFlagKey"><kbd>M</kbd> <span id="flagHint">フライ旗</span>　</span> <kbd>T</kbd> 時間スキップ　 <kbd>Esc</kbd> メニュー</div></div>
-<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">v3.1.0</p><div id="menuStation"><span id="menuStationStripe"></span><span id="menuStationName">デフォルト</span></div><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="ski" style="display:none">スキーシーズン</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><button class="secondary" id="infoOpen">ゲーム情報</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b class="eastFlagKey"><kbd>M</kbd> <span id="flagMenuHint">フライ旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
+<div class="overlay" id="menu"><div class="panel"><h1>新幹線駅員シミュレーター</h1><p class="sub">v3.1.1</p><div id="menuStation"><span id="menuStationStripe"></span><span id="menuStationName">デフォルト</span></div><div class="field"><label>混雑度</label><div class="modes" id="crowdModes"><button data-mode="quiet">閑散期</button><button data-mode="normal" class="active">通常期</button><button data-mode="busy">繁忙期</button><button data-mode="peak">最繁忙期</button><button data-mode="ski" style="display:none">スキーシーズン</button><button data-mode="school" style="display:none">修学旅行</button></div></div><div class="field interval-track"><div class="interval-field"><label for="interval">列車間隔（分）</label><div class="inputrow"><input type="number" id="interval" min="1.5" max="120" step="0.25" value="5"></div></div><div class="track-field" id="trackField"><label for="mizTrack">番線</label><div class="inputrow"><select id="mizTrack"><option value="11" selected>11番線</option></select></div></div></div><div class="field"><label for="startTime">開始時刻</label><div class="inputrow"><input type="time" id="startTime" step="1" value="12:00"></div></div><label id="sound"><input type="checkbox" id="soundOn" checked> 音声・効果音</label><button class="primary" id="start">勤務開始</button><button class="secondary" id="audioOpen">設定</button><button class="secondary" id="infoOpen">ゲーム情報</button><div class="keys"><b><kbd>B</kbd> メロディー切替</b><b><kbd>N</kbd> 合図・3連打で再開扉</b><b class="eastFlagKey"><kbd>M</kbd> <span id="flagMenuHint">フライ旗</span></b><b><kbd>T</kbd> 時間スキップ</b><b><kbd>Esc</kbd> 停止・終了</b></div><p class="foot">マウスで視点を操作。クリックで視点固定、矢印キーでも見回し可能。</p></div></div>
 <div class="overlay" id="pause"><div class="panel"><h2>一時停止</h2><button class="primary" id="resume">勤務に戻る</button><button class="secondary" id="skip">次の列車までスキップ</button><button class="secondary" id="end">勤務終了</button></div></div>
 <div class="overlay" id="audioMenu" style="display:none"><div class="panel"><h2>設定</h2><div class="settingsScroll"><div class="field"><label for="deviceMode">操作モード</label><select id="deviceMode"><option value="auto">自動</option><option value="pc">PC</option><option value="mobile">モバイル</option></select><label for="mobileQuality">モバイル画質</label><select id="mobileQuality"><option value="high">高</option><option value="medium" selected>中</option><option value="low">低</option></select><label for="touchSensitivity">視点操作感度 <span id="touchSensitivityValue">100%</span></label><input id="touchSensitivity" type="range" min="50" max="200" step="10" value="100"></div>
 <div class="field"><label>選択中の駅</label><div id="selectedStationName">デフォルト</div><div id="selectedStationDescription" aria-live="polite"></div><button type="button" class="secondary" id="stationPickerOpen">駅選択</button><select id="stationType"><option value="open">デフォルト</option><option value="omiya">大宮</option><option value="ichinoseki">一ノ関</option><option value="mizusawa">水沢江刺</option><option value="hanamaki">新花巻</option><option value="morioka">盛岡</option><option value="sakudaira">佐久平</option><option value="ueda">上田</option><option value="nagano">長野</option><option value="iiyama">飯山</option></select></div><div class="field" id="tourField"><label><input type="checkbox" id="tourMode"> 駅設備体験モード</label></div>
@@ -146,7 +146,7 @@ body.mobile-mode.west-ui #westMobileToggle:not([hidden]){display:block;position:
 <div class="overlay" id="stationPickerMenu" style="display:none"><div class="panel" id="routePicker"><h2 id="routeTitle">路線選択</h2><div id="routeChoices"></div><button type="button" class="secondary" id="routeBack">設定に戻る</button></div></div>
 <div class="overlay" id="infoMenu" style="display:none">
  <div class="panel info-panel" role="dialog" aria-modal="true" aria-labelledby="infoTitle">
-  <div class="info-head"><h2 id="infoTitle">ゲーム情報</h2><p class="sub">新幹線駅員シミュレーター　v3.1.0</p></div>
+  <div class="info-head"><h2 id="infoTitle">ゲーム情報</h2><p class="sub">新幹線駅員シミュレーター　v3.1.1</p></div>
   <div class="info-tabs" role="tablist" aria-label="ゲーム情報の項目">
    <button class="secondary active" id="infoAboutTab" role="tab" aria-controls="infoAbout" aria-selected="true">ゲームについて</button>
    <button class="secondary" id="infoHistoryTab" role="tab" aria-controls="infoHistory" aria-selected="false">アップデート履歴</button>
@@ -198,6 +198,7 @@ body.mobile-mode.west-ui #westMobileToggle:not([hidden]){display:block;position:
    <p>ホーム上の操作盤スイッチは右下の赤、緑色のスイッチです。</p>
   </div>
   <div class="info-body" id="infoHistory" role="tabpanel" aria-labelledby="infoHistoryTab" hidden>
+   <div class="info-history-row"><strong>v3.1.1</strong><span>列車のドア動作バグの修正</span></div>
    <div class="info-history-row"><strong>v3.1.0</strong><span>糸魚川駅・黒部宇奈月温泉駅・新高岡駅追加</span></div>
    <div class="info-history-row"><strong>v3.0.2</strong><span>小松駅到着放送導入</span></div>
    <div class="info-history-row"><strong>v3.0.1</strong><span>乗降客のモーションバグ修正</span></div>
@@ -3543,7 +3544,7 @@ function setBell(v){if(sim?.west){let tr=westSelect();if(sim.west.states[tr].bel
 }
 function resetPA(keepMelody=false){const preserve=keepMelody&&(bell||isHana()&&melodyAudio&&!melodyAudio.paused);if(cueAudio?._u){cueAudio._u.dispose();cueAudio._u=null}if(!preserve&&melodyAudio?._u){melodyAudio._u.dispose();melodyAudio._u=null}resetArrivalAudio();if(!preserve)bell=false;announceDue=null;announceActive=false;bellPaused=false;announcePaused=false;if(melodyAudio){if(!preserve){melodyAudio.pause();melodyAudio.currentTime=0;melodyAudio.loop=true;}melodyAudio.volume=.8;}if(announceAudio){announceAudio.pause();announceAudio.currentTime=0}}
 function tickPA(){if(omUpperDuty()){if(announceDue!==null&&sim.time>=announceDue&&!announceActive){announceDue=null;announceActive=true;let src=OM_UP_AUDIO[sim.omPATrack===13?1:2];if(announceAudio.src!==src)announceAudio.src=src;announceAudio.currentTime=0;melodyAudio.volume=.24;safePlay(announceAudio,announceAudio.onended);if(!soundEnabled){announceActive=false;melodyAudio.volume=.8;}}return;}if(!sim?.train||sim.train.phase!=='stopped'||(sim.train.service.empty&&stationMode!=='ichinoseki')){announceDue=null;return}if(announceDue!==null&&sim.time+1e-7>=announceDue&&!announceActive){announceDue=null;announceActive=true;let src=selectedAnnouncement();if(announceAudio.src!==src)announceAudio.src=src;announceAudio.currentTime=0;melodyAudio.volume=.8*(isHana()?1:isIiyama()?.40:isMiz()?.50:.30);safePlay(announceAudio,announceAudio.onended);if(!soundEnabled){announceActive=false;melodyAudio.volume=.8*(1)}}}
-function setSignal(v){if(sim?.west){if(v)westCue(westSelect(),true);else westRelease();return;}if(omUpperDuty()){if(signal===v)return;signal=v;initAudio();if(v){cueAudio.currentTime=0;safePlay(cueAudio);let o=omUpperTarget(),now=sim.time;sim.omCueTrack=sim.omControlTrack||13;if(o&&now>=Math.max(o.actual+6,o.repeaterOn)){sharedCueTap(o,now,'taps',2);if(o.taps.length>=3&&o.manualClose!=null&&now<o.departAt){o.manualClose=null;o.closeAt=o.departAt=Infinity;o.taps=[];}else if(o.manualClose==null){o.manualClose=sharedCloseTiming(now).closeAt;o.closeAt=o.manualClose;o.departAt=Math.max(o.dep,o.closeAt+5);}}}else{cueAudio.pause();cueAudio.currentTime=0;}return;}if(stationMode==='morioka'){if(sim?.tour){mrTourControl('cue',v);return;}if(!v){for(let t of [...Object.values(sim?.mr?.active||{}),...Object.values(sim?.mr?.emptyAudio||{})])if(t.track!==12)mrCue(t,false);}else if(sim?.mr)mrHandle({code:'KeyN'});return;}if(isNagano()&&sim?.nag){let n=sim.nag;if(!v){if(n.cueTrain)ngSetCue(n.cueTrain,false);n.cueTrain=null}else{let t=n.active[ngSelect()];ngManualCue(n,t)}return}if(signal===v)return;signal=v;initAudio();cueAudio.volume=sim?.tour?1:.85;if(v){if(sim?.train)sim.train.fanCueAt??=sim.time;cueAudio.currentTime=0;safePlay(cueAudio);if(sim?.train?.phase==='stopped')signalTap()}else{cueAudio.pause();cueAudio.currentTime=0;if(sim?.train)sim.train.needRelease=false}}
+function setSignal(v){if(sim?.west){if(v)westCue(westSelect(),true);else westRelease();return;}if(omUpperDuty()){if(signal===v)return;signal=v;initAudio();if(v){cueAudio.currentTime=0;safePlay(cueAudio);let o=omUpperTarget(),now=sim.time;sim.omCueTrack=sim.omControlTrack||13;if(o&&now>=Math.max(o.actual+6,o.repeaterOn)){sharedCueTap(o,now,'taps',2);if(o.taps.length>=3&&o.manualClose!=null&&now<o.departAt){o.manualClose=null;o.closeAt=o.departAt=Infinity;o.taps=[];}else if(o.manualClose==null){o.manualClose=sharedCloseTiming(now).closeAt;o.closeAt=o.manualClose;o.departAt=Math.max(o.dep,o.closeAt+5);}}}else{cueAudio.pause();cueAudio.currentTime=0;}return;}if(stationMode==='morioka'){if(sim?.tour){mrTourControl('cue',v);return;}if(!v){for(let t of [...Object.values(sim?.mr?.active||{}),...Object.values(sim?.mr?.emptyAudio||{})])if(t.track!==12)mrCue(t,false);}else if(sim?.mr)mrHandle({code:'KeyN'});return;}if(isNagano()&&sim?.nag){let n=sim.nag;if(!v){if(n.cueTrain)ngSetCue(n.cueTrain,false);n.cueTrain=null}else{let t=n.active[ngSelect()];ngManualCue(n,t)}return}if(signal===v)return;signal=v;initAudio();cueAudio.volume=sim?.tour?1:.85;if(v){if(sim?.train)sim.train.fanCueAt??=sim.time;cueAudio.currentTime=0;safePlay(cueAudio);if(sim){const t=sim.train;sim.standardCueTrain=t?.phase==='stopped'&&(t.door>=.999||t.closeStart!=null)?t:null;if(sim.standardCueTrain)signalTap()}}else{cueAudio.pause();cueAudio.currentTime=0;if(sim){sim.standardCueTrain=null;if(sim.train)sim.train.needRelease=false}}}
 function setFlag(v){if(sim?.west){flag=false;return;}flag=v}
 function prepareRailAudio(){
  if(!railAudio){let roll=createSound(ROLL_DATA,true),idle=createSound(IDLE_DATA,true);for(let a of [roll,idle]){a.loop=true;a.volume=0;a.preload='auto'}railAudio={roll,idle,rv:0,iv:0}}
@@ -4008,7 +4009,7 @@ function nextArrival(t){return t.passingWait?Math.max(t.arr+sim.interval,ceilSlo
 function prepareNext(now){
  let old=sim.train;if(old.auto18)stopOppositeAudio(old.auto18);planFollowing(old,Math.min(now,old.departAt??now));standardBoardRows(now,isOmiya()?3:2);
  sim.exitPeople=(sim.exitPeople||[]).concat(old.people.filter(p=>p.kind==='alight'&&p.exitReal!==undefined&&p.exitReal+p.exitEnd-p.end>now));
- sim.train=sim.nextTrain;sim.nextTrain=null;spawnFans(sim.train);resetPA(true);if(announceAudio&&announceAudio.src!==selectedAnnouncement())announceAudio.src=selectedAnnouncement();
+ if(!omUpperDuty()){setSignal(false);sim.standardCueTrain=null;}sim.train=sim.nextTrain;sim.nextTrain=null;spawnFans(sim.train);resetPA(true);if(announceAudio&&announceAudio.src!==selectedAnnouncement())announceAudio.src=selectedAnnouncement();
  if(sim.train.service.empty){
   resetPA();sim.nextTrain=sim.afterEmpty;sim.afterEmpty=null;sim.next={arr:sim.nextTrain.arr,service:sim.nextTrain.service};
  }else{
@@ -4456,13 +4457,19 @@ function sharedCueDelay(){return rand(1,3);}
 function sharedCloseTiming(now,delay=sharedCueDelay(),duration=DOOR_SECONDS){const closeStart=now+delay;return {closeStart,closeAt:closeStart+duration};}
 function sharedSetClose(t,now,delay=sharedCueDelay(),duration=trainDoorSeconds(t)){Object.assign(t,sharedCloseTiming(now,delay,duration));return t;}
 function attemptCue(t){
- if(gimmickBlocked(t))return false;
+ if(!signal||sim?.standardCueTrain!==t||gimmickBlocked(t))return false;
  if(t.service.empty||t.phase!=='stopped'||t.closeStart!==null||t.reopenStart!==null||t.needRelease||sim.time<t.openAt+trainDoorSeconds(t)||t.door<.999||sim.time<t.repeaterOn)return false;
- t.handAt=sim.time+rand(.25,.45);sharedSetClose(t,sim.time);return true
+ t.handAt=sim.time+rand(.25,.45);t.manualCueAt=sim.time;sharedSetClose(t,sim.time);return true
 }
 function startDoorReopen(t,now,open){
  t.reopenFrom=open;t.reopenStart=now;t.reopenAt=now+Math.max(.15,trainDoorSeconds(t)*(1-open));
- t.closeStart=t.closeAt=t.departAt=null;t.taps=[];
+ t.closeStart=t.closeAt=t.departAt=null;t.manualCueAt=null;t.taps=[];
+}
+function cancelUncommandedClose(t,now){
+ const wasOpen=t.door>=.001||now>=(t.openAt??Infinity)+trainDoorSeconds(t);
+ t.closeStart=t.closeAt=t.departAt=null;t.manualCueAt=null;t.taps=[];
+ if(wasOpen)startDoorReopen(t,now,t.door);
+ if('handAt' in t)t.handAt=null;
 }
 function plannedDeparture(t){return Math.max(t.dep,t.closeAt+DEPART_WAIT);}
 function doorPlug(open){return Math.min(1,open/.14)*.063;}
@@ -4475,7 +4482,7 @@ function reopenTrain(t){
  notice('再開扉');return true
 }
 function signalTap(){
- const t=sim?.train;if(!t||t.phase!=='stopped')return false;
+ const t=sim?.train;if(!t||t.phase!=='stopped'||!signal||sim.standardCueTrain!==t)return false;
  sharedCueTap(t,sim.time,'taps',2.001);
  if(t.taps.length>=3){t.taps=[];if(reopenTrain(t))return true}
  attemptCue(t);return false
@@ -5069,16 +5076,17 @@ function wheelCommand(){if(!wheelAssistanceEnabled())return;if(krActive)return k
 function gimmickHUD(){let t=krActive?krWheelTrain():specialActive()?specialWheelTrain():gimmickTrain(),g=t?.gimmick,b=$('wheelButton');b.style.display='none';if((!running&&!specialActive()&&!krActive)||!g||t.phase==='depart')return;let msg=[];if(g.hold&&g.holdEnd!==null&&!g.released)msg.push('輸送指令　発車抑止中');if(wheelAssistanceEnabled()&&g.wheel&&g.state!==2){b.style.display='block';b.disabled=t.phase!=='stopped'||(g.state===1&&!g.ready);let k=document.body.classList.contains('mobile-mode')?'':'（K）';b.textContent=g.state===0?'車いす対応あり'+k:g.ready?'対応終了です'+k:'車いす対応中';if(g.state===0)msg.push('車いす対応あり');else if(g.ready)msg.push('対応終了です');}if(msg.length&&$('radio').style.display==='none'){$('radioText').textContent=msg.join('　');$('radio').style.display='block';$('radioArrow').textContent='';$('radioDirection').textContent='';}}
 $('wheelButton').onclick=wheelCommand;
 
-function advance(dt){if(sim?.west&&!paused)return westAdvance(dt);if(!sim||paused)return;if(sim.mr)return mrAdvance(dt);if(sim.tour){sim.time+=dt;if(isNagano())ngMove(dt);updateGate(sim.time);setHudText($('clock'),tourClock());if(hasGates())setHudText($('gateStatus'),'ホーム柵：'+gateStatus());return;}if(isNagano())return ngAdvance(dt);sim.time+=dt;omUpSchedule(sim.time);let t=sim.train,now=sim.time;if(omUpperDuty()){if(!t.auto18){let pattern=sim.omBellPattern||[40,10],start=Math.max(t.dep-pattern[0],t.openAt+trainDoorSeconds(t),t.repeaterOn),end=Math.max(t.dep-pattern[1],start+20);t.auto18={track:18,n:t.n,actual:t.actual,staffLead:rand(30,40),bellStart:start,bellEnd:end,cueStart:end+ri(5,10),cueEnd:end+ri(11,18),departAt:Infinity,sounds:{},played:{}};}let o=t.auto18;if(t.phase==='stopped'&&t.closeStart===null&&now>=sharedCloseTiming(o.cueStart,o.cueCloseDelay??=sharedCueDelay()).closeStart){sharedSetClose(t,now,0);}o.departAt=t.departAt??(t.closeAt==null?Infinity:plannedDeparture(t));if(soundEnabled){for(let [k,at,end,src,loop] of [['bell',o.bellStart,o.bellEnd,selectedMelody().src,true],['pa',o.bellStart+6,o.bellEnd+90,selectedAnnouncement(t.service),false],['cue',o.cueStart,o.cueEnd,SIGNAL_DATA,true]]){if(now>=at&&now<end&&src)oppPlay(o,k,src,loop,.3);if(now>=end&&loop)o.sounds[k]?.pause();}if(o.sounds.bell)o.sounds.bell.volume=.24*(o.sounds.pa&&!o.sounds.pa.paused?.3:1);}}if(t.phase!=='depart'&&sim.lastMainDeparture!=null)t.repeaterOn=Math.max(t.repeaterOn,sim.lastMainDeparture+180);gimmickTick(t,now);updateGate(now);tickPA();tickOpposite(now);if(t.radioAt!==null&&!t.radioSent&&now>=t.radioAt){radio(t.radioCount,t.connection);t.radioSent=true}
+function advance(dt){if(sim?.west&&!paused)return westAdvance(dt);if(!sim||paused)return;if(sim.mr)return mrAdvance(dt);if(sim.tour){sim.time+=dt;if(isNagano())ngMove(dt);updateGate(sim.time);setHudText($('clock'),tourClock());if(hasGates())setHudText($('gateStatus'),'ホーム柵：'+gateStatus());return;}if(isNagano())return ngAdvance(dt);sim.time+=dt;omUpSchedule(sim.time);let t=sim.train,now=sim.time;if(omUpperDuty()){if(!t.auto18){let pattern=sim.omBellPattern||[40,10],start=Math.max(t.dep-pattern[0],t.openAt+trainDoorSeconds(t),t.repeaterOn),end=Math.max(t.dep-pattern[1],start+20);t.auto18={track:18,n:t.n,actual:t.actual,staffLead:rand(30,40),bellStart:start,bellEnd:end,cueStart:end+ri(5,10),cueEnd:end+ri(11,18),departAt:Infinity,sounds:{},played:{}};}let o=t.auto18;if(t.phase==='stopped'&&t.door>=.999&&t.closeStart===null&&now>=sharedCloseTiming(o.cueStart,o.cueCloseDelay??=sharedCueDelay()).closeStart){sharedSetClose(t,now,0);}o.departAt=t.departAt??(t.closeAt==null?Infinity:plannedDeparture(t));if(soundEnabled){for(let [k,at,end,src,loop] of [['bell',o.bellStart,o.bellEnd,selectedMelody().src,true],['pa',o.bellStart+6,o.bellEnd+90,selectedAnnouncement(t.service),false],['cue',o.cueStart,o.cueEnd,SIGNAL_DATA,true]]){if(now>=at&&now<end&&src)oppPlay(o,k,src,loop,.3);if(now>=end&&loop)o.sounds[k]?.pause();}if(o.sounds.bell)o.sounds.bell.volume=.24*(o.sounds.pa&&!o.sounds.pa.paused?.3:1);}}if(t.phase!=='depart'&&sim.lastMainDeparture!=null)t.repeaterOn=Math.max(t.repeaterOn,sim.lastMainDeparture+180);gimmickTick(t,now);updateGate(now);tickPA();tickOpposite(now);if(t.radioAt!==null&&!t.radioSent&&now>=t.radioAt){radio(t.radioCount,t.connection);t.radioSent=true}
  if(now>=t.actual-t.approach&&t.phase==='waiting')sharedEnterApproach(t);
  if(t.phase==='approach'){trainMotion(t,now);if(now>=t.actual)sharedEnterStopped(t)}
  tickArrivalPA(t);
  if(t.phase==='stopped'){
  if(t.service.empty){let at=Math.max(t.dep,Math.ceil(t.repeaterOn+1));sharedEnterDeparture(t,now,at,true,at)}
  else {
+ if(!omUpperDuty()&&t.closeStart!=null&&!Number.isFinite(t.manualCueAt)){cancelUncommandedClose(t,now);t.needRelease=signal;}
  
  if(t.reopenStart!==null){t.door=sharedDoorMotion(now,t.reopenStart,Math.max(.001,t.reopenAt-t.reopenStart),t.reopenFrom,1);if(now+1e-7>=t.reopenAt){t.door=1;t.reopenStart=null;t.reopenAt=null;t.needRelease=signal}}
- else if(t.closeStart===null){let previous=t.door;t.door=sharedDoorMotion(now,t.openAt,trainDoorSeconds(t),0,1);if(previous===0&&t.door>0)beep(380,.18,.012);if(signal&&!omUpperDuty())attemptCue(t)}
+ else if(t.closeStart===null){let previous=t.door;t.door=sharedDoorMotion(now,t.openAt,trainDoorSeconds(t),0,1);if(previous===0&&t.door>0)beep(380,.18,.012);if(signal&&!omUpperDuty()&&sim.standardCueTrain===t)attemptCue(t)}
  else{t.door=sharedDoorMotion(now,t.closeStart,trainDoorSeconds(t),1,0);if(now+1e-7>=t.closeAt){t.departAt??=plannedDeparture(t);sharedEnterDeparture(t,now,t.departAt)}}
  }
  }
@@ -5091,7 +5099,7 @@ function gateStatus(){if(!hasGates()||!sim)return '';let g=sim.gate,v=gateValue(
 function setHudText(el,value){if(el.textContent!==value)el.textContent=value;}
 function dutySeatText(s){return s.empty?'':s.seat==='全車指定席'?'全車指定席':'自由席 '+s.seat;}
 function setDutyHeader(clock,schedule,service,seats){for(const [id,value] of Object.entries({clock,schedule,serviceName:service,freeSeats:seats}))setHudText($(id),value);}
-function updateHUD(){if(!sim)return;if(omUpperDuty())return omUpperHUD();if(isNagano())return ngHUD();let gsEl=$('gateStatus');gsEl.style.display=hasGates()?'block':'none';let gate=gateStatus();setHudText(gsEl,'ホーム柵：'+gate);gsEl.dataset.state=gate;updateTimeEquipment();let t=sim.train,rows=standardBoardRows(sim.time),shown=rows[0]??t;setDutyHeader(fmt(sim.time),fmt(shown.arr)+'-'+fmt(boardDeparture(shown)),shown.service.name+(shown.service.empty?'':' '+shown.service.dest+'行'),dutySeatText(shown.service));let gs=t.schoolGroups||[];$('schoolInfo').style.display='none';setHudText($('schoolInfo'),gs.map(g=>'修学旅行団体 '+g.car+'号車 '+(g.kind==='board'?'乗車':'降車')+' '+g.n+'名').join('\n'));let reports=gs.filter(g=>g.reported);$('schoolRadio').style.display='none';setHudText($('schoolRadio'),reports.map(g=>'無線：'+g.car+'号車、団体'+(g.kind==='board'?'乗車':'降車')+'終了です').join('\n'));let g=$('guideButton');g.style.display=manualGuidance(t)?'block':'none';g.disabled=t.guidePhase!=='ready'||t.phase!=='stopped'||t.door<.999||!t.flowStarted||t.closeStart!==null||t.flowPaused;let guideTo=[5,7,9][t.guideStage];setHudText(g,t.guidePhase==='done'?'指定席誘導完了':t.guidePhase==='moving'?guideTo+'号車まで指定席誘導中':t.guidePhase==='ready'?guideTo+'号車まで指定席誘導（I）':'指定席誘導（到着後）');if(rows.length>1)updateBoard(rows[0],rows[1])}
+function updateHUD(){if(!sim)return;if(omUpperDuty())return omUpperHUD();if(isNagano())return ngHUD();let gsEl=$('gateStatus');gsEl.style.display=hasGates()?'block':'none';let gate=gateStatus();setHudText(gsEl,'ホーム柵：'+gate);gsEl.dataset.state=gate;updateTimeEquipment();let t=sim.train,rows=standardBoardRows(sim.time),shown=rows[0]??t;setDutyHeader(fmt(sim.time),fmt(shown.arr)+'-'+fmt(boardDeparture(shown)),shown.service.name+(shown.service.empty?'':' '+shown.service.dest+'行'),dutySeatText(shown.service));let gs=t.schoolGroups||[];$('schoolInfo').style.display='none';setHudText($('schoolInfo'),gs.map(g=>'修学旅行団体 '+g.car+'号車 '+(g.kind==='board'?'乗車':'降車')+' '+g.n+'名').join('\n'));let reports=gs.filter(g=>g.type==='school'&&g.reported);$('schoolRadio').style.display=reports.length?'block':'none';setHudText($('schoolRadio'),reports.map(g=>'無線：'+g.car+'号車、団体'+(g.kind==='board'?'乗車':'降車')+'終了です').join('\n'));let g=$('guideButton');g.style.display=manualGuidance(t)?'block':'none';g.disabled=t.guidePhase!=='ready'||t.phase!=='stopped'||t.door<.999||!t.flowStarted||t.closeStart!==null||t.flowPaused;let guideTo=[5,7,9][t.guideStage];setHudText(g,t.guidePhase==='done'?'指定席誘導完了':t.guidePhase==='moving'?guideTo+'号車まで指定席誘導中':t.guidePhase==='ready'?guideTo+'号車まで指定席誘導（I）':'指定席誘導（到着後）');if(rows.length>1)updateBoard(rows[0],rows[1])}
 function skipTime(){if(sim?.west)return westSkip();if(!sim||sim.tour)return false;if(omUpperDuty()){let o=omUpperTarget();if(o&&sim.time<o.actual-46){let target=o.actual-46;while(sim.time<target)advance(Math.min(1,target-sim.time));populateActiveWaiting();return true;}notice('列車の取り扱い中はスキップできません');return false;}if(sim.mr)return mrSkip();if(isNagano())return ngSkip();let t=sim.train;if(t.phase==='waiting'){resetPA(true);let before=sim.time;sim.time=Math.max(sim.time,t.actual-t.approach);tickFans(t,sim.time-before,sim.time);t.flowTime=Math.min(t.flowStart??t.openAt,sim.time);tickOpposite(sim.time);populateActiveWaiting();updateHUD();return true}if(t.phase==='depart'){resetPA(true);let now=t.departAt+36;sim.time=now;prepareNext(now);sim.time=Math.max(now,sim.train.actual-sim.train.approach);tickFans(sim.train,sim.time-now,sim.time);sim.train.flowTime=Math.min(sim.train.flowStart??sim.train.openAt,sim.time);tickOpposite(sim.time);populateActiveWaiting();updateHUD();return true}notice('列車の取り扱い中はスキップできません');return false}
 function approachOffset(rem){return -430*Math.pow(rem,2.12)}
 function departureOffset(elapsed){return .48*elapsed*elapsed}
@@ -6040,12 +6048,12 @@ function ngBeginClose(t,now){
  if((t.west||t.track===14)&&t.connection&&!t.connection.done)t.departAt=Math.max(t.departAt,t.connection.radioAt+t.connection.delay+10);
 }
 function ngCueTap(t,now){
- if(!t||t.phase!=='stopped')return;
+ if(!t||t.phase!=='stopped'||(t.west?(t.autoWest||!sim.west.group.includes(t.track)||sim.nag.active[t.track]!==t||sim.west.states[t.track].cueTrain!==t):t.track===12))return;
  sharedCueTap(t,now,'taps',2);
  if(t.taps.length>=3&&t.stage==='closing'){
   t.taps=[];t.stage='boarding';startDoorReopen(t,now,t.door);notice('再開扉');return;
  }
- if(!gimmickBlocked(t)&&t.stage==='boarding'&&t.door>=.999&&ngReadySignal(t,now)&&!(t.connection&&!t.connection.done))ngBeginClose(t,now);
+ if(!gimmickBlocked(t)&&t.stage==='boarding'&&t.door>=.999&&ngReadySignal(t,now)&&!(t.connection&&!t.connection.done)){t.manualCueAt=now;ngBeginClose(t,now);}
 }
 function ngCleaningReady(t){return !!t&&t.phase==='stopped'&&t.stage==='alighting'&&t.door>=.999&&t.alightClock>=t.alightFinish&&t.cleaners.every(p=>t.alightClock>=p.entryAt+2.5)}
 function ngCleaningCommand(){
@@ -6099,7 +6107,7 @@ function ngSpawnConnection(t,now){if(t.west){westSpawnConnection(t,now);return;}
  }
 }
 function ngAdvanceTrain(t,dt,now){
- const turn=t.west?t.turnWest:t.track===14,auto=t.west?t.autoWest:t.track===12;
+ const turn=t.west?t.turnWest:t.track===14,auto=t.west?t.autoWest&&!sim.west.group.includes(t.track):t.track===12;
  if(!t.west)gimmickTick(t,now);
  if(t.phase==='waiting'&&now>=t.actual-t.approach)sharedEnterApproach(t);
  if(t.phase==='approach'){
@@ -6107,6 +6115,7 @@ function ngAdvanceTrain(t,dt,now){
   if(now>=t.actual){sharedEnterStopped(t);t.stage=turn?'alighting':'boarding'}
  }
  if(t.phase==='stopped'){
+   if(!auto&&t.stage==='closing'&&!Number.isFinite(t.manualCueAt)){cancelUncommandedClose(t,now);t.stage='boarding';}
   const prev=t.door;
   if(t.stage==='alighting'||t.stage==='boarding'){
    let a=t.reopenStart??(turn&&t.stage==='boarding'?t.cleanReopen:t.openAt);t.door=sharedDoorMotion(now,a,t.reopenStart!=null?t.reopenAt-t.reopenStart:trainDoorSeconds(t),t.reopenFrom||0,1);
@@ -6126,7 +6135,7 @@ function ngAdvanceTrain(t,dt,now){
    if(!t.played.bell){let ready=Math.max(t.signalAt,(t.west?-Infinity:(sim.nag.last12Departure??-Infinity)+180));if(ready>a.bellStart){let oldEnd=a.bellEnd;a.bellStart=ready;t.shortBell??=ri(12,18);a.bellEnd=Math.max(ready+t.shortBell,t.openAt+trainDoorSeconds(t)+Math.max(t.alightFinish,t.boardFinish));let shift=a.bellEnd-oldEnd;for(let k of ['cueStart','cueEnd','closeAt'])a[k]+=shift;}}
    if(!t.played.bell&&ngReadySignal(t,now)&&now>=a.bellStart){t.played.bell=true;ngSetBell(t,true,a.bellStart)}
    if(t.bell&&now>=a.bellEnd&&(!t.west||t.boardClock>=t.boardFinish&&t.alightClock>=t.alightFinish)){ngSetBell(t,false);t.bellStoppedAt=now;a.cueStart=now+(t.west?(westName==='kanazawa'?rand(2,5):rand(4,6)):ri(5,10));a.cueEnd=a.cueStart+a.cueDuration;a.closeAt=sharedCloseTiming(a.cueStart,sharedCueDelay(),trainDoorSeconds(t)).closeAt;}
-   if(!t.played.cue&&t.bellStoppedAt!=null&&ngReadySignal(t,now)&&now>=a.cueStart){let dur=a.cueDuration;a.cueStart=now;a.cueEnd=now+dur;a.closeAt=sharedCloseTiming(a.cueStart,sharedCueDelay(),trainDoorSeconds(t)).closeAt;t.played.cue=true;ngSetCue(t,true)}
+   if(!t.played.cue&&t.door>=.999&&t.bellStoppedAt!=null&&ngReadySignal(t,now)&&now>=a.cueStart){let dur=a.cueDuration;a.cueStart=now;a.cueEnd=now+dur;a.closeAt=sharedCloseTiming(a.cueStart,sharedCueDelay(),trainDoorSeconds(t)).closeAt;t.played.cue=true;ngSetCue(t,true)}
    if(t.played.cue&&now>=a.closeAt-trainDoorSeconds(t)&&t.closeStart==null){t.closeStart=a.closeAt-trainDoorSeconds(t);t.closeAt=a.closeAt;t.departAt=plannedDeparture(t);t.stage='closing'}
   }
   if(auto&&t.signal&&now>=t.auto.cueEnd)ngSetCue(t,false);
@@ -7618,7 +7627,7 @@ function specialBeginClose(p,now,ko){
 }
 function sharedDepartureDue(now,closeAt,departAt,permitted=true){return permitted&&closeAt!=null&&departAt!=null&&now+1e-7>=closeAt&&now+1e-7>=departAt;}
 function sharedEnterDeparture(t,now,due,permitted=true,closed=t.closeAt){
- if(t.phase!=='stopped'||!sharedDepartureDue(now,closed,due,permitted))return false;
+ if(t.phase!=='stopped'||(Number.isFinite(t.door)&&t.door>.001)||!sharedDepartureDue(now,closed,due,permitted))return false;
  t.phase='depart';t.stage='depart';t.door=0;t.departAt=now;return true;
 }
 function sharedEnterStopped(t){t.phase='stopped';t.offset=0;t.speed=0;}
@@ -11422,7 +11431,9 @@ function westArrivalSlot(t,now){
 function westNoteEvent(tr,now){(sim.west.lastWestEvent??={})[tr]=now;}
 function westCrossReady(t,now){
  const other=westTurnPartner(t.track);if(other==null)return true;
- return now>=(sim.west.lastWestEvent?.[other]??-Infinity)+WEST_TURN_HEADWAY
+ // Keep the timetable/arrival separation for through trains. Turnback departure
+ // readiness uses its own dep-73 and the 180-second actual departure headway in westReady.
+ return (t.turnWest||now>=(sim.west.lastWestEvent?.[other]??-Infinity)+WEST_TURN_HEADWAY)
   &&sim.nag.active[other]?.phase!=='approach';
 }
 function westMake(tr,arr){
@@ -11571,7 +11582,7 @@ function westSchedule(){
 }
 function westActivate(){
  let n=sim.nag,w=sim.west,now=sim.time;
- for(let tr of westWorld().ids){let a=n.active[tr];if(a?.phase==='depart'&&now-a.departAt>=36){retainIslandExits(n,a,now);westReleaseStatic(a);ngReleaseWaitBatches(a);releaseTrainSounds(a);for(const r of w.numberRecords)if(r.t===a){r.locked=true;r.t={phase:'depart',track:a.track};}n.active[tr]=a=null;}if(a)continue;
+ for(let tr of westWorld().ids){let a=n.active[tr];if(a?.phase==='depart'&&now-a.departAt>=36){if(w.group.includes(tr)&&w.states[tr].cueHeld)westCue(tr,false,true);retainIslandExits(n,a,now);westReleaseStatic(a);ngReleaseWaitBatches(a);releaseTrainSounds(a);for(const r of w.numberRecords)if(r.t===a){r.locked=true;r.t={phase:'depart',track:a.track};}n.active[tr]=a=null;}if(a)continue;
   let i=n.queue.findIndex(t=>t.track===tr);if(i<0)continue;let t=n.queue.splice(i,1)[0];if(t.actual-t.approach<now)westShiftArrival(t,now+t.approach);
   n.active[tr]=t;if(w.started)for(let p of t.people)if(p.kind==='board'){const duration=westWaitDuration(t,p);p.appearAt=Math.min(now+rand(0,Math.max(1,t.actual-now-50)),t.actual-.5-duration);p.waitReady=p.appearAt+duration;}
  }
@@ -11810,10 +11821,14 @@ function westPlay(tr,key){if(!soundEnabled||paused||(westCfg().geometryOnly&&(ke
 function westGate(tr,target=null,immediate=false){let s=sim.west.states[tr],g=s.gate,now=sim.time;if(!immediate&&now<g.start+g.duration||target===g.target)return false;g.from=g.value;g.target=target??1-g.target;g.start=now+(immediate?0:g.target?1.5:2);g.duration=5;westPlay(tr,g.target?'open':'close');return true;}
 function westRepeaterLit(t,now){return !!t&&(t.phase==='depart'?departureDisplayAlive(t.departAt,now):westReady(t,now));}
 function westReady(t,now){if(t&&!westCrossReady(t,now))return false;if(t&&['toyama','kanazawa'].includes(westName)&&sim?.west){let g=westCfg().groups.find(g=>g.includes(t.track));if(g.some(tr=>tr!==t.track&&now<(sim.west.lastDepart?.[tr]??-Infinity)+180))return false;}return !!t&&t.phase==='stopped'&&['boarding','closing'].includes(t.stage)&&now>=t.signalAt&&(!t.turnWest||now>=t.dep-73)}
-function westSelect(){let w=sim?.west;if(!w)return westGroup()[0];let locked=w.group.find(tr=>w.states[tr].bellOn||w.states[tr].cueHeld);if(locked!=null)return locked;let {T}=westWorld(),tr=w.group.reduce((a,b)=>Math.hypot(eye[0]-T[b].panel.x,eye[2]-T[b].panel.z)<Math.hypot(eye[0]-T[a].panel.x,eye[2]-T[a].panel.z)?b:a);w.control=tr;return tr}
+function westSelect(){let w=sim?.west;if(!w)return westGroup()[0];let locked=document.body.classList.contains('mobile-mode')?w.group.find(tr=>w.states[tr].bellOn||w.states[tr].cueHeld):null;if(locked!=null)return locked;let {T}=westWorld(),tr=w.group.reduce((a,b)=>Math.hypot(eye[0]-T[b].panel.x,eye[2]-T[b].panel.z)<Math.hypot(eye[0]-T[a].panel.x,eye[2]-T[a].panel.z)?b:a);w.control=tr;return tr}
 function westBell(tr,physical=false){let w=sim.west,s=w.states[tr];if(!physical&&w.group.some(k=>k!==tr&&(w.states[k].bellOn||w.states[k].cueHeld)))return;s.bellOn=!s.bellOn;if(s.train)s.train.bell=s.bellOn;s.pendingBell=s.bellOn;if(s.bellOn&&(westCfg().arrivalPA||westCfg().arrivalPAByService))westPAArm(tr);if(!s.bellOn){westPAStopBell(s);if(s.sounds.melody){s.sounds.melody.pause();s.sounds.melody.currentTime=0}}}
-function westCue(tr,on){let w=sim.west,s=w.states[tr];if(s.cueHeld===on||on&&w.group.some(k=>k!==tr&&(w.states[k].bellOn||w.states[k].cueHeld)))return;s.cueHeld=on;s.pendingCue=on;if(!on){if(s.sounds.cue){s.sounds.cue.pause();s.sounds.cue.currentTime=0}if(s.train)s.train.signal=false;return}
- if(s.train){s.train.signal=true;ngCueTap(s.train,sim.time);}
+function westCue(tr,on,physical=false){
+ let w=sim.west,s=w.states[tr];if(!s||!w.group.includes(tr)||s.cueHeld===on||on&&!physical&&w.group.some(k=>k!==tr&&(w.states[k].bellOn||w.states[k].cueHeld)))return;
+ const t=sim.nag.active[tr];s.cueHeld=on;s.pendingCue=on;
+ if(!on){if(s.sounds.cue){s.sounds.cue.pause();s.sounds.cue.currentTime=0}if(s.cueTrain)s.cueTrain.signal=false;s.cueTrain=null;return}
+ s.cueTrain=t&&!t.autoWest&&t.phase==='stopped'&&['boarding','closing'].includes(t.stage)?t:null;
+ if(s.cueTrain){t.signal=true;ngCueTap(t,sim.time);}
 }
 function westRelease(){westReleaseMobileCue();if(sim?.west)for(let tr of sim.west.group)westCue(tr,false);westCuePointer=null;westPointers.clear()}
 function westAfterDraw(){if(!sim?.west)return;let w=sim.west;for(let tr of w.group){let s=w.states[tr];for(let [p,k] of [['pendingBell','melody'],['pendingCue','cue']])if(s[p]){s[p]=false;let session=w;requestAnimationFrame(()=>{if(sim?.west===session&&!paused&&(k==='melody'?s.bellOn:s.cueHeld))westPlay(tr,k)})}}}
@@ -12013,9 +12028,9 @@ function westBoardUpdate(ctx){
  uploadMizTexture(f.tex,c);
  }
 }
-function westKey(e){if(e.code==='Escape'){if(!e.repeat)(paused?resume():pause());e.preventDefault();return}if(paused)return;keys.add(e.code);if(e.repeat)return;let tr=westSelect();switch(e.code){case 'KeyB':westBell(tr);break;case 'KeyN':westCue(tr,true);break;case 'KeyO':westGate(tr,1);break;case 'KeyP':westGate(tr,0);break;case 'KeyU':if(!sim.tour)westClean();break;case 'KeyT':westSkip();break;default:return}e.preventDefault()}
+function westKey(e){if(e.code==='Escape'){if(!e.repeat)(paused?resume():pause());e.preventDefault();return}if(paused)return;keys.add(e.code);if(e.repeat)return;let tr=westSelect(),physical=!document.body.classList.contains('mobile-mode');switch(e.code){case 'KeyB':westBell(tr,physical);break;case 'KeyN':westCue(tr,true,physical);break;case 'KeyO':westGate(tr,1);break;case 'KeyP':westGate(tr,0);break;case 'KeyU':if(!sim.tour)westClean();break;case 'KeyT':westSkip();break;default:return}e.preventDefault()}
 function westHit(event=null){let ray=[Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)];if(event?.pointerType==='touch'){let b=C.getBoundingClientRect(),v=(1-2*(event.clientY-b.top)/b.height)*Math.tan(Math.PI/6.10),h=(2*(event.clientX-b.left)/b.width-1)*Math.tan(Math.PI/6.10)*b.width/b.height;let r=[-Math.cos(yaw),0,Math.sin(yaw)],u=[-Math.sin(yaw)*Math.sin(pitch),Math.cos(pitch),-Math.cos(yaw)*Math.sin(pitch)];ray=ray.map((a,i)=>a+h*r[i]+v*u[i]);let l=Math.hypot(...ray);ray=ray.map(a=>a/l);}let ctx=westWorld(),w=sim.west,hits=[];for(let tr of w.group){let q=ctx.T[tr],s=w.states[tr],h=ctx.asset.hitPanel(tr,eye,ray,s);if(h)hits.push(h);if(westName!=='komatsu'&&Math.abs(ray[0])>.02){let d=(q.gate-eye[0])/ray[0],z=eye[2]+ray[2]*d,y=eye[1]+ray[1]*d;if(d>.03&&d<2.8&&Math.abs(z-q.staff)<.50&&y>ctx.L.floor+.08&&y<ctx.L.floor+1.36)hits.push({tr,key:'staff',d});}}return hits.sort((a,b)=>a.d-b.d)[0]}
-C.addEventListener('pointerdown',e=>{if(!sim?.west||paused||!running||e.button!==0||e.pointerType!=='touch'&&document.pointerLockElement!==C)return;let hit=westHit(e);if(!hit)return;westPointers.set(e.pointerId,{hit,x:e.clientX,y:e.clientY});if(hit.key==='cue'){westCuePointer=hit.tr;westCue(hit.tr,true)}});
+C.addEventListener('pointerdown',e=>{if(!sim?.west||paused||!running||e.button!==0||e.pointerType!=='touch'&&document.pointerLockElement!==C)return;let hit=westHit(e);if(!hit)return;westPointers.set(e.pointerId,{hit,x:e.clientX,y:e.clientY});if(hit.key==='cue'){westCuePointer=hit.tr;westCue(hit.tr,true,e.pointerType!=='touch')}});
 C.addEventListener('pointerup',e=>{let record=westPointers.get(e.pointerId);if(!record)return;westPointers.delete(e.pointerId);let {hit,x,y}=record;if(hit.key==='cue'){westReleasePointerCue(hit.tr);return}if(!sim?.west||paused||Math.hypot(e.clientX-x,e.clientY-y)>8)return;let s=sim.west.states[hit.tr];switch(hit.key){case 'cupboard':s.cupboardGoal=1-s.cupboardGoal;break;case 'staff':s.staffGoal=1-s.staffGoal;break;case 'gate':westGate(hit.tr);break;case 'melody':westBell(hit.tr,true);break;}});
 function westReleasePointerCue(tr){if(sim?.west&&![...westPointers.values()].some(p=>p.hit.key==='cue'&&p.hit.tr===tr))westCue(tr,false);westCuePointer=[...westPointers.values()].find(p=>p.hit.key==='cue')?.hit.tr??null;}
 window.addEventListener('blur',()=>{if(sim?.west)westRelease();});document.addEventListener('visibilitychange',()=>{if(document.hidden&&sim?.west)westRelease();});
@@ -12047,14 +12062,13 @@ syncTourMenu();showRoutes();requestAnimationFrame(guardedFrame);
 </style>
 <dialog id="updateAnnouncement" aria-labelledby="updateAnnouncementTitle">
 <h2 id="updateAnnouncementTitle"><svg aria-hidden="true" width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 15-5v16L3 15zM7 16l2 5h3l-2-4M21 9v6"/></svg>アップデートのお知らせ</h2>
-<p class="updateVersion">Version 3.1.0</p><hr>
-<h3>糸魚川駅・黒部宇奈月温泉駅・新高岡駅追加</h3>
-<strong>実装駅</strong><p class="updateStations">・糸魚川駅<br>・黒部宇奈月温泉駅<br>・新高岡駅</p><hr>
+<p class="updateVersion">Version 3.1.1</p><hr>
+<h3>列車のドア動作バグの修正</h3><hr>
 <button type="button" class="primary" id="updateAnnouncementClose">閉じる</button>
 </dialog>
 <script>
 (()=>{
- const key='shinkansen-staff:update-notice:3.1.0';
+ const key='shinkansen-staff:update-notice:3.1.1';
  const dialog=document.getElementById('updateAnnouncement');
  let seen=false;try{seen=localStorage.getItem(key)==='1';}catch(e){}
  if(seen)return;
